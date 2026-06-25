@@ -131,10 +131,18 @@ describe('package-agent.ps1 — packaging + signing command construction (DEC-WI
     expect(pkg).toMatch(/protocol_version/);
   });
 
-  it('constructs a deterministic single-signing-system signtool command', () => {
-    expect(pkg).toMatch(/function New-SignToolCommand/);
-    expect(pkg).toMatch(/'signtool',\s*'sign'/);
-    expect(pkg).toMatch(/\/fd['\s,]+.*SHA256/);
+  it('signs the MANIFEST with a detached CMS signature (GAP-3 C2 single signing system)', () => {
+    // Authenticode/signtool cannot sign a raw .zip (GAP-3). C2 signs manifest.json
+    // -- the anchor that hashes every file -- with a detached CMS/PKCS-7 signature
+    // (manifest.json.p7s), so one signature secures the whole package.
+    expect(pkg).toMatch(/function New-ManifestSignature/);
+    expect(pkg).toMatch(/SignedCms/);
+    expect(pkg).toMatch(/manifest\.json\.p7s/);
+    // SHA-256 digest OID (10.9). The broken signtool-sign-the-zip COMMAND is gone
+    // (prose may still explain why it cannot work — assert the command shape, not the word).
+    expect(pkg).toMatch(/2\.16\.840\.1\.101\.3\.4\.2\.1/);
+    expect(pkg).not.toMatch(/function New-SignToolCommand/);
+    expect(pkg).not.toMatch(/'signtool',\s*'sign'/);
   });
 
   it('does not fabricate a signature when no thumbprint is supplied (Gate W-B is manual)', () => {

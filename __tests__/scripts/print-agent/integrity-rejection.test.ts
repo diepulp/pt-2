@@ -140,6 +140,44 @@ describe('verifyPackageIntegrity — fail-closed supply-chain checks (NFR-7)', (
     });
     expect(result).toMatchObject({ ok: false, reason: 'unsafe_path' });
   });
+
+  // CLOSED-WORLD (GAP-3 security constraint 10.7). A listed-files-only check would
+  // pass a package with an EXTRA unlisted file planted next to the trusted binaries
+  // (e.g. a DLL the absolute-path-spawned helper could load). Reject any extra.
+  it('rejects a package containing a file NOT in the manifest (closed-world, unlisted_file)', () => {
+    const manifest = buildManifest();
+    writeFileSync(
+      join(pkgDir, 'planted.dll.txt'),
+      'MALICIOUS-SIDELOAD',
+      'utf8',
+    );
+    const result = verifyPackageIntegrity({
+      packageDir: pkgDir,
+      manifest,
+      verifySignature: validSignature,
+    });
+    expect(result).toMatchObject({ ok: false, reason: 'unlisted_file' });
+  });
+
+  it('exempts the signature artifacts (manifest.json + manifest.json.p7s) from the closed-world check', () => {
+    const manifest = buildManifest();
+    writeFileSync(
+      join(pkgDir, 'manifest.json'),
+      JSON.stringify(manifest),
+      'utf8',
+    );
+    writeFileSync(
+      join(pkgDir, 'manifest.json.p7s'),
+      'DETACHED-CMS-BYTES',
+      'utf8',
+    );
+    const result = verifyPackageIntegrity({
+      packageDir: pkgDir,
+      manifest,
+      verifySignature: validSignature,
+    });
+    expect(result.ok).toBe(true);
+  });
 });
 
 describe('loadAndVerifyPackage — manifest loading is fail-closed', () => {
@@ -187,6 +225,29 @@ describe('loadAndVerifyPackage — manifest loading is fail-closed', () => {
       verifySignature: validSignature,
     });
     expect(result).toMatchObject({ ok: true, packageVersion: '0.93.1' });
+  });
+
+  // GAP-4 / security 10.8: Windows PowerShell 5.1 `Set-Content -Encoding UTF8`
+  // prepends a UTF-8 BOM. The BOM-strip is for JSON.parse ONLY; verification must
+  // still succeed on a BOM-prefixed manifest written by the real packager.
+  it('loads a manifest.json written with a UTF-8 BOM (GAP-4) without breaking verification', () => {
+    const content = 'AGENT';
+    writeFileSync(join(pkgDir, 'agent.js'), content, 'utf8');
+    const manifest: PackageManifest = {
+      package_version: '0.93.2',
+      protocol_version: 1,
+      files: [{ path: 'agent.js', sha256: sha256(content) }],
+    };
+    writeFileSync(
+      join(pkgDir, 'manifest.json'),
+      '﻿' + JSON.stringify(manifest),
+      'utf8',
+    );
+    const result = loadAndVerifyPackage({
+      packageDir: pkgDir,
+      verifySignature: validSignature,
+    });
+    expect(result).toMatchObject({ ok: true, packageVersion: '0.93.2' });
   });
 });
 

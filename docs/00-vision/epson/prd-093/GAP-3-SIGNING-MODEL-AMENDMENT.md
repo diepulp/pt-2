@@ -2,7 +2,7 @@
 
 **Type:** FIB-H §L amendment to **DEC-WIN-04** (packaging / signing). The signing *mechanism* is a DEC-WIN-04 contract, so this is an architecture decision, not an EXEC patch (Decision Ledger line 136).
 
-**Status:** ☑ APPROVED (architecture) by Lead Architect 2026-06-25 — **conditional on the binding implementation constraints in §9 and the still-required mandatory rls-expert security consult before any code lands.** **Not yet implemented.**
+**Status:** ☑ APPROVED (architecture, Lead Architect 2026-06-25) + ☑ SECURITY APPROVED-WITH-CHANGES (rls-expert 2026-06-25) + ☑ **IMPLEMENTED 2026-06-25** (combined constraint set §9 + §10). Closed-world (10.7) validated live; CMS sign/verify is cert-host-only (code in place, driven by the injected seam in tests). **Residual follow-ups:** RFC-3161 timestamp tolerance (10.3) deferred — verifier is fail-closed on expiry; record the signer SHA-256 thumbprint in SUPPLY-CHAIN-ACCEPTANCE.md on the cert host; live cert-host CMS validation pending a real signing cert.
 
 **Raised by:** live Windows provisioning run, 2026-06-25 (commit `1c4cc28c`, branch `epson-win-dep`).
 
@@ -117,12 +117,14 @@ with:
 
 ## 7. Implementation checklist (post-approval)
 
-- [ ] `package-agent.ps1`: detached-CMS sign `manifest.json` → `manifest.json.p7s` when a thumbprint is supplied; exclude `*.p7s` from `files[]`.
-- [ ] `verify-integrity.ts`: `createManifestSignatureVerifier` (replaces `createSigntoolVerifier`); signer-thumbprint pin; keep `PRINT_AGENT_SKIP_SIGNATURE` validation seam.
-- [ ] `SUPPLY-CHAIN-ACCEPTANCE.md`: record accepted signer thumbprint + subject (the pin the verifier enforces).
-- [ ] Tests: extend `__tests__/scripts/print-agent/*-command-construction.test.ts` + a fail-closed unit (tampered manifest, wrong signer, absent `.p7s` → reject).
-- [ ] Runbook: state `-ValidationMode` is pre-cert only; Gate W-B requires a real `manifest.json.p7s`.
-- [ ] Decision Ledger: apply the §6 edit; re-affirm Gate-0 invariants.
+- [x] `package-agent.ps1`: detached-CMS sign `manifest.json` → `manifest.json.p7s` (`New-ManifestSignature`, SHA-256 digest, exact on-disk bytes) when a thumbprint is supplied; `*.p7s` excluded from `files[]`. **Done.**
+- [x] `verify-integrity.ts`: `createManifestSignatureVerifier` (replaces `createSigntoolVerifier`); signer SHA-256-thumbprint pin (`PRINT_AGENT_SIGNER_THUMBPRINT`, comma-set for rotation); CMS digest floor; closed-world (`unlisted_file`); `PRINT_AGENT_SKIP_SIGNATURE` seam retained. **Done.**
+- [x] Tests: `ps-command-construction` asserts the CMS shape; `integrity-rejection` adds closed-world (`unlisted_file`), signature-artifact exemption, and BOM cases; `provision-command-construction` updated for expand→verify. 73/73 pass. **Done.**
+- [x] Decision Ledger: §6 row edit applied; forward-reference + Gate-0 invariants intact. **Done.**
+- [ ] `SUPPLY-CHAIN-ACCEPTANCE.md`: record accepted signer **SHA-256** thumbprint + subject — **cert-host step, pending a real cert.**
+- [ ] RFC-3161 timestamp (10.3) — **deferred follow-up**; verifier currently fail-closed on cert expiry (safe direction).
+- [ ] Runbook: state `-ValidationMode` is pre-cert only; Gate W-B requires a real `manifest.json.p7s` — **pending (runbook untracked).**
+- [ ] Non-blocking hygiene 10.12 (`agent-config.json` ACL inheritance) — **separate follow-up.**
 
 ---
 
@@ -131,7 +133,7 @@ with:
 | Role | Decision | Date |
 |------|----------|------|
 | Lead Architect (DEC-WIN-04 owner) | ☑ **APPROVE** (architecture) — conditional on §9 constraints + rls-expert consult | 2026-06-25 |
-| rls-expert (mandatory security consult — supply-chain trust anchor) | ☐ REQUIRED before implementation | |
+| rls-expert (mandatory security consult — supply-chain trust anchor) | ☑ **APPROVE-WITH-CHANGES** (security) — adds binding constraints §10.7–10.11 | 2026-06-25 |
 | devops-pt2 (packaging/signing mechanism) | ☐ | |
 
 **Interim posture until approved + implemented:** the agent may be provisioned with `-ValidationMode` for functional validation ONLY (loopback-only, single operator). **No production certification (Gate W-B / Gate E2 signed artifact) may be claimed** against a stubbed signature.
@@ -169,4 +171,38 @@ Rollback always performs **real** verification (no skip seam). Once C2 lands, pa
 - **§6 Ledger edit:** correct and sufficient; add "(RFC-3161 timestamped)" for durability. **Apply on implementation, not now.** A forward-reference pointer has been added under DEC-WIN-04 so the binding ledger is not silently stale in the interim.
 - **SRL:** not triggered — `manifest signature` / CMS / `.p7s` are supply-chain/implementation vocabulary, not operator-visible canonical terms (no result state, surface label, or authority claim).
 - **Surface Classification (ADR-041):** not triggered (no UI surface).
-- **Next gate:** mandatory rls-expert security consult on constraints 1–3 (the trust-anchor + signer-pinning policy) before implementation begins.
+- **Next gate:** mandatory rls-expert security consult on constraints 1–3 (the trust-anchor + signer-pinning policy) before implementation begins. → **completed, see §10.**
+
+---
+
+## 10. rls-expert security consult — 2026-06-25
+
+**Verdict: APPROVE-WITH-CHANGES (security).** The C2 trust model (sign the manifest, pin the signer, hash every file) is sound and proportionate to the DEC-WIN-04 threat model. The Lead Architect's constraints 1–6 are necessary and I endorse them. However, the manifest-anchor model as written has **two real security gaps** that MUST be closed in the implementation, plus three hardening requirements. Constraints **10.7–10.11 are binding** and join §9 as conditions of approval.
+
+### Answers to the posed security questions
+
+**Q1 — Is signing the manifest a sound anchor? Any gap for a file not in the manifest?**
+Signing the manifest is sound for *listed* files. **But the current verifier (`verifyPackageIntegrity`, verify-integrity.ts:202) iterates `manifest.files` ONLY — it never enumerates the package directory to detect UNLISTED files.** An attacker who can tamper the package (the exact actor signing defends against) can ADD an unlisted file — e.g., a planted DLL next to the absolute-path-spawned `winspool-print-helper.exe` (Windows DLL search-order hijack) or a sideloaded `.js` — and the package still verifies clean. This is the headline finding → **constraint 10.7 (closed-world manifest)**.
+*Files written post-verify* (`agent-config.json`, the WinSW `.xml`) are correctly OUT of the signed set — they are generated locally at provision time (with local high-entropy credential), and their generator (`Provision-PrintAgent.ps1`) IS in the signed manifest, so the trust chain holds. Acceptable. (Adjacent non-blocking hygiene note in §10.12.)
+
+**Q2 — Is thumbprint pinning right? Rotation risk?**
+Thumbprint pinning is the correct, strongest choice for a single named authority in a pilot (vs Subject DN — forgeable/non-unique — or public-key — needs key-continuity). Rotation cost (re-pin in SUPPLY-CHAIN-ACCEPTANCE.md) is acceptable and audited. Two refinements: pin the **SHA-256** fingerprint, not SHA-1 (**10.10**); and to keep pinned rollback working across a rotation, allow a small **pinned set** (current + previous) rather than a single value (**10.11**).
+
+**Q3 — Canonicalization / BOM / encoding.**
+Sharpest issue. The detached CMS MUST be computed and verified over the **exact on-disk byte sequence** of `manifest.json` (BOM included — PS 5.1 writes one, GAP-4). The signer must sign the bytes it wrote to disk; the verifier must CMS-verify those same raw bytes. **The GAP-4 BOM-strip is for `JSON.parse` ONLY and MUST NOT be applied to the bytes fed to the CMS verify.** No JSON re-serialization/canonicalization in either path (that would open a normalization/same-parse-different-bytes seam). → **constraint 10.8**. With exact-byte sign+verify there is no same-hash-swap (identical bytes = identical; SHA-256 collision-infeasible; a duplicate-key/Unicode trick changes the bytes → breaks the CMS).
+
+**Q4 — Algorithm agility / weak hash.**
+Manifest file hashes are already SHA-256-pinned by the `^[0-9a-f]{64}$` schema (parseManifest) — keep that. The **CMS signature digest** must be floored at SHA-256 (reject SHA-1/MD5 CMS) → **constraint 10.9**. Cert key strength is delegated to the OS chain policy + the thumbprint pin (acceptable for the pilot).
+
+### Binding security constraints (join §9)
+7. **Closed-world manifest (no unlisted files).** `verifyPackageIntegrity` MUST enumerate the package directory and **reject if any file is present that is not in `manifest.files`** (excluding `manifest.json` and `manifest.json.p7s`). Add a bounded reason (`unlisted_file`). This closes DLL-planting / sideload-adjacent-to-trusted-binary, which the listed-files-only check misses. **Highest priority.**
+8. **Exact-bytes sign + verify; no canonicalization.** Sign and CMS-verify the literal on-disk `manifest.json` bytes (BOM included). The BOM-strip applies only to the `JSON.parse` step. The signer signs the exact bytes it writes. No re-serialization in either path.
+9. **CMS digest floor.** The verifier MUST assert the CMS uses SHA-256 or stronger and reject SHA-1/MD5. Keep the existing SHA-256-only file-hash schema.
+10. **SHA-256 thumbprint pin.** The pinned value in SUPPLY-CHAIN-ACCEPTANCE.md is the signer cert's **SHA-256** fingerprint; the verifier compares SHA-256. No SHA-1 thumbprint dependence.
+11. **Pinned set for rotation (operational).** SUPPLY-CHAIN-ACCEPTANCE.md MAY record a small set (current + previous) of accepted SHA-256 thumbprints to keep pinned rollback working across a cert rotation; default is a single pin, each entry dated with reason.
+
+### Non-blocking hygiene observation (out of GAP-3 scope, tracked for follow-up)
+**10.12 —** `agent-config.json` holds the loopback service credential (gates `/authorize`). `Set-LeastPrivilegeAcl` *adds* a Read grant for the service account but does not *remove* inherited `ProgramData` ACLs, so a local non-service user may be able to read the credential. Impact under this threat model is low (loopback-only; the worst case is a local user submitting receipt prints — no LAN, no cross-tenant data). Recommend a follow-up hardening to break inheritance / restrict `agent-config.json` to the service account + admins. **Not a GAP-3 blocker.**
+
+### Security verdict
+**APPROVE-WITH-CHANGES.** Cleared for implementation provided constraints 10.7–10.11 are implemented alongside §9.1–9.6. 10.7 (closed-world) and 10.8 (exact-bytes) are non-negotiable — without them the "manifest secures the whole package" claim is false. The fail-closed unit tests (§9.6) MUST add: an unlisted-file case (10.7) and a BOM/exact-bytes case (10.8).

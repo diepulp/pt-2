@@ -11,15 +11,18 @@
   `manifest.json` listing every file with its SHA-256, `package_version`, and
   `protocol_version`.
 
-  Signing is the cheap, deterministic part here; the REAL code-signing certificate
-  and the act of signing happen MANUALLY on the certification host with the named
-  signing authority (Gate W-B). This script constructs the deterministic signtool
-  command but treats an absent thumbprint as "package unsigned — sign on cert host",
-  it never fabricates a signature.
+  Signing (GAP-3 Option C2, approved 2026-06-25): Authenticode cannot sign a raw
+  ZIP, so the named authority signs `manifest.json` -- the anchor that hashes every
+  file -- with a DETACHED CMS/PKCS-7 signature `manifest.json.p7s` (one signature
+  secures the whole package). The REAL code-signing certificate and the act of
+  signing happen on the certification host (Gate W-B); an absent thumbprint means
+  "manifest unsigned -- sign on cert host", and this script NEVER fabricates a signature.
 
-  Fail-closed downstream: `verify-integrity.ts` re-verifies signature + every
-  manifest hash before install (NFR-7). There is NO self-update and NO side-loading
-  (DEC-WIN-04) — distribution is a manual managed update via Provision-PrintAgent.ps1.
+  Fail-closed downstream: `verify-integrity.ts` re-verifies the manifest signature
+  (signer PINNED to the recorded SHA-256 thumbprint), every manifest hash, AND
+  closed-world (no unlisted file) before install (NFR-7, GAP-3 §10). There is NO
+  self-update and NO side-loading (DEC-WIN-04) -- distribution is a manual managed
+  update via Provision-PrintAgent.ps1.
 
 .NOTES
   PowerShell parser validation + deterministic command construction are asserted by
@@ -53,9 +56,12 @@ function New-PackageManifest {
     [Parameter(Mandatory = $true)][int] $Protocol
   )
 
+  # Exclude the signature artifacts: manifest.json is the signed CONTENT and
+  # manifest.json.p7s is its detached signature (GAP-3 C2, security 10.4) — neither
+  # is a manifest entry, so the closed-world verifier exempts them too.
   $files = @()
   Get-ChildItem -Path $RootDir -Recurse -File |
-    Where-Object { $_.Name -ne 'manifest.json' } |
+    Where-Object { $_.Name -ne 'manifest.json' -and $_.Extension -ne '.p7s' } |
     ForEach-Object {
       $relative = $_.FullName.Substring($RootDir.Length).TrimStart('\', '/').Replace('\', '/')
       $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
@@ -69,25 +75,47 @@ function New-PackageManifest {
   }
 }
 
-function New-SignToolCommand {
+function New-ManifestSignature {
   <#
-    Construct the deterministic Authenticode signing command. Returns the argv
-    array (never executes here) so it is unit-assertable and so the real signing
-    is performed explicitly on the cert host.
+    GAP-3 Option C2 (Lead Architect + rls-expert approved 2026-06-25). Authenticode/
+    signtool CANNOT sign a raw .zip, so the named authority signs `manifest.json`
+    -- the integrity anchor that already hashes every file -- with a DETACHED
+    CMS/PKCS-7 signature written to `manifest.json.p7s`. One signature over the
+    manifest secures the whole package.
+
+    Security constraints realized here:
+      - 10.8 exact-bytes: signs the EXACT on-disk manifest bytes (BOM included),
+        the same bytes the verifier reads. No JSON re-serialization.
+      - 10.9 digest floor: SHA-256 digest.
+      - single signing system, fail-closed: executes ONLY on the cert host when a
+        real thumbprint resolves to a code-signing cert; never fabricates a signature.
+    The verifier PINS the signer's SHA-256 fingerprint (10.10), recorded separately
+    in SUPPLY-CHAIN-ACCEPTANCE.md. NOTE: RFC-3161 timestamp tolerance for expired
+    certs (10.3) is a documented follow-up; the verifier is fail-closed on expiry.
   #>
   [CmdletBinding()]
   param(
-    [Parameter(Mandatory = $true)][string] $Thumbprint,
-    [Parameter(Mandatory = $true)][string] $PackagePath
+    [Parameter(Mandatory = $true)][string] $ManifestPath,
+    # Store thumbprint (SHA-1, the conventional cert-selection id) of the signing cert.
+    [Parameter(Mandatory = $true)][string] $Thumbprint
   )
-  return @(
-    'signtool', 'sign',
-    '/sha1', $Thumbprint,
-    '/fd', 'SHA256',
-    '/tr', 'http://timestamp.digicert.com',
-    '/td', 'SHA256',
-    $PackagePath
-  )
+  $normalized = ($Thumbprint -replace '[^0-9A-Fa-f]', '').ToUpper()
+  $cert = Get-ChildItem Cert:\CurrentUser\My, Cert:\LocalMachine\My -CodeSigningCert -ErrorAction SilentlyContinue |
+    Where-Object { $_.Thumbprint.ToUpper() -eq $normalized } |
+    Select-Object -First 1
+  if ($null -eq $cert) {
+    throw "manifest signing aborted: no code-signing certificate found for thumbprint $Thumbprint (fail-closed, never fabricate a signature)"
+  }
+  $bytes = [System.IO.File]::ReadAllBytes($ManifestPath)
+  $content = New-Object System.Security.Cryptography.Pkcs.ContentInfo(, $bytes)
+  # detached = $true: the signature does NOT embed the content.
+  $cms = New-Object System.Security.Cryptography.Pkcs.SignedCms($content, $true)
+  $signer = New-Object System.Security.Cryptography.Pkcs.CmsSigner($cert)
+  $signer.DigestAlgorithm = New-Object System.Security.Cryptography.Oid('2.16.840.1.101.3.4.2.1')
+  $cms.ComputeSignature($signer)
+  $sigPath = "$ManifestPath.p7s"
+  [System.IO.File]::WriteAllBytes($sigPath, $cms.Encode())
+  return $sigPath
 }
 
 function Invoke-PackageAgent {
@@ -112,7 +140,20 @@ function Invoke-PackageAgent {
   $manifestPath = Join-Path $Stage 'manifest.json'
   $manifest | ConvertTo-Json -Depth 5 | Set-Content -Path $manifestPath -Encoding UTF8
 
-  # 2. One versioned ZIP.
+  # 2. Sign the MANIFEST (GAP-3 C2) — detached CMS -> manifest.json.p7s — BEFORE the
+  #    ZIP so the signature ships INSIDE the package. Only when a real thumbprint is
+  #    supplied (cert host); otherwise the manifest is emitted UNSIGNED (no .p7s) and
+  #    must be signed before acceptance (Gate W-B). Never fabricate a signature.
+  $signed = $false
+  if ($Thumbprint) {
+    $sigPath = New-ManifestSignature -ManifestPath $manifestPath -Thumbprint $Thumbprint
+    $signed = (Test-Path -Path $sigPath)
+  }
+  else {
+    Write-Warning 'No signing thumbprint supplied: manifest is UNSIGNED (no manifest.json.p7s). Sign on the certification host (Gate W-B) before acceptance.'
+  }
+
+  # 3. One versioned ZIP (includes manifest.json + manifest.json.p7s when signed).
   $packageName = "d3lt-print-agent-$Version.zip"
   $packagePath = Join-Path $Output $packageName
   if (Test-Path -Path $packagePath) {
@@ -120,24 +161,11 @@ function Invoke-PackageAgent {
   }
   Compress-Archive -Path (Join-Path $Stage '*') -DestinationPath $packagePath
 
-  # 3. Sign — only when a real thumbprint is supplied (cert host). Otherwise the
-  #    package is emitted UNSIGNED and must be signed before acceptance (Gate W-B).
-  if ($Thumbprint) {
-    $signCmd = New-SignToolCommand -Thumbprint $Thumbprint -PackagePath $packagePath
-    & $signCmd[0] $signCmd[1..($signCmd.Length - 1)]
-    if ($LASTEXITCODE -ne 0) {
-      throw "signtool sign failed (exit $LASTEXITCODE)"
-    }
-  }
-  else {
-    Write-Warning 'No signing thumbprint supplied: package is UNSIGNED. Sign on the certification host (Gate W-B) before acceptance.'
-  }
-
   return [pscustomobject]@{
     PackagePath  = $packagePath
     ManifestPath = $manifestPath
     Version      = $Version
-    Signed       = [bool]$Thumbprint
+    Signed       = $signed
     FileCount    = $manifest.files.Count
   }
 }
