@@ -37,7 +37,9 @@ import type { FulfillmentPayload } from '@/services/loyalty/dtos';
 import type { Database } from '@/types/database.types';
 
 import { createCupsAdapter } from './adapters/cups-adapter';
+import { createWindowsAdapter } from './adapters/windows-adapter';
 import {
+  createAuthorizingHttpLoopbackAgentClient,
   createHttpLoopbackAgentClient,
   type LoopbackAgentClient,
 } from './agent/loopback-agent';
@@ -161,6 +163,13 @@ export interface InstrumentPrintingHttpDeps {
   client: LoopbackAgentClient;
   /** Opaque, server-configured target id (never a raw device address). */
   printerTargetId: string;
+  /**
+   * OS realization selected at deployment (ADR-062 D3 — one realization per
+   * deployment). `cups` (Linux/`lp`) or `windows_spooler` (RAW winspool, PRD-093).
+   * Both are byte-identical at the adapter layer; the OS difference lives in the
+   * agent's spooler seam, not here. Defaults to `cups` for backward compatibility.
+   */
+  adapterKind?: 'cups' | 'windows_spooler';
   /** Canonical production renderer; defaults to the cups renderer (FR-7 subject). */
   renderer?: ReceiptRenderer;
   correlationId?: string | null;
@@ -288,8 +297,20 @@ export function resolveServerPrintConfig(): {
   }
   const printerTargetId =
     process.env.LOYALTY_PRINT_TARGET_ID ?? 'loopback-cups';
+  // The hardened Windows agent (ADR-063 D1–D4) enforces the /authorize → /print
+  // token handshake gated by the loopback service credential (DEC-WIN-03). When
+  // that credential is configured, use the authorizing client; otherwise the plain
+  // client (the Linux exemplar agent has no authorizer). Selecting by credential
+  // keeps both deployments backward-compatible without a second URL var.
+  const serviceCredential = process.env.LOYALTY_PRINT_AGENT_CREDENTIAL;
+  const client = serviceCredential
+    ? createAuthorizingHttpLoopbackAgentClient({
+        baseUrl: agentUrl,
+        serviceCredential,
+      })
+    : createHttpLoopbackAgentClient({ baseUrl: agentUrl });
   return {
-    client: createHttpLoopbackAgentClient({ baseUrl: agentUrl }),
+    client,
     printerTargetId,
   };
 }
@@ -303,6 +324,12 @@ export function createInstrumentPrintingHttpFromEnv(
   correlationId?: string | null,
 ): InstrumentPrintingHttp {
   const { client, printerTargetId } = resolveServerPrintConfig();
+  // OS realization selected at deployment (ADR-062 D3). `windows_spooler` for the
+  // PRD-093 Windows host (RAW winspool agent); anything else defaults to `cups`.
+  const adapterKind: 'cups' | 'windows_spooler' =
+    process.env.LOYALTY_PRINT_ADAPTER === 'windows_spooler'
+      ? 'windows_spooler'
+      : 'cups';
   // Deployment-tunable printable column count (default 42) so a narrower head
   // can be corrected without a code change — an over-wide line is clipped.
   const parsedWidth = Number(process.env.LOYALTY_PRINT_COLUMN_WIDTH);
@@ -312,6 +339,7 @@ export function createInstrumentPrintingHttpFromEnv(
     supabase,
     client,
     printerTargetId,
+    adapterKind,
     renderer: createCupsRenderer(columnWidth ? { columnWidth } : undefined),
     correlationId,
   });
@@ -341,7 +369,12 @@ export function createInstrumentPrintingHttp(
   }
 
   function adapter(): LoyaltyInstrumentPrinter<ReceiptDocument> {
-    return createCupsAdapter({ client: deps.client, renderer });
+    // ADR-062 D3: one OS realization per deployment, selected by config. Both
+    // adapters POST to the same loopback agent and return byte-identical canonical
+    // vocabulary (WS_W8 parity); the OS difference is in the agent's spooler seam.
+    return deps.adapterKind === 'windows_spooler'
+      ? createWindowsAdapter({ client: deps.client, renderer })
+      : createCupsAdapter({ client: deps.client, renderer });
   }
 
   async function fetchAttempt(

@@ -110,20 +110,43 @@ export function parseManifest(
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return { ok: false, reason: 'manifest_malformed', detail: 'manifest is not valid JSON' };
+    return {
+      ok: false,
+      reason: 'manifest_malformed',
+      detail: 'manifest is not valid JSON',
+    };
   }
   if (typeof parsed !== 'object' || parsed === null) {
-    return { ok: false, reason: 'manifest_malformed', detail: 'manifest is not an object' };
+    return {
+      ok: false,
+      reason: 'manifest_malformed',
+      detail: 'manifest is not an object',
+    };
   }
   const m = parsed as Partial<PackageManifest>;
   if (typeof m.package_version !== 'string' || m.package_version.length === 0) {
-    return { ok: false, reason: 'manifest_malformed', detail: 'package_version missing' };
+    return {
+      ok: false,
+      reason: 'manifest_malformed',
+      detail: 'package_version missing',
+    };
   }
-  if (typeof m.protocol_version !== 'number' || !Number.isInteger(m.protocol_version)) {
-    return { ok: false, reason: 'manifest_malformed', detail: 'protocol_version missing/not-integer' };
+  if (
+    typeof m.protocol_version !== 'number' ||
+    !Number.isInteger(m.protocol_version)
+  ) {
+    return {
+      ok: false,
+      reason: 'manifest_malformed',
+      detail: 'protocol_version missing/not-integer',
+    };
   }
   if (!Array.isArray(m.files) || m.files.length === 0) {
-    return { ok: false, reason: 'manifest_malformed', detail: 'files[] missing/empty' };
+    return {
+      ok: false,
+      reason: 'manifest_malformed',
+      detail: 'files[] missing/empty',
+    };
   }
   for (const entry of m.files) {
     if (
@@ -133,7 +156,11 @@ export function parseManifest(
       typeof (entry as ManifestFileEntry).sha256 !== 'string' ||
       !/^[0-9a-f]{64}$/.test((entry as ManifestFileEntry).sha256)
     ) {
-      return { ok: false, reason: 'manifest_malformed', detail: 'a files[] entry is malformed' };
+      return {
+        ok: false,
+        reason: 'manifest_malformed',
+        detail: 'a files[] entry is malformed',
+      };
     }
   }
   return { ok: true, manifest: m as PackageManifest };
@@ -174,15 +201,27 @@ export function verifyPackageIntegrity(opts: {
 
   for (const entry of opts.manifest.files) {
     if (!isPathSafe(entry.path)) {
-      return { ok: false, reason: 'unsafe_path', detail: `manifest path escapes package root: ${entry.path}` };
+      return {
+        ok: false,
+        reason: 'unsafe_path',
+        detail: `manifest path escapes package root: ${entry.path}`,
+      };
     }
     const absPath = join(opts.packageDir, entry.path);
     if (!fs.exists(absPath)) {
-      return { ok: false, reason: 'file_missing', detail: `manifest file missing on disk: ${entry.path}` };
+      return {
+        ok: false,
+        reason: 'file_missing',
+        detail: `manifest file missing on disk: ${entry.path}`,
+      };
     }
     const actual = createHash('sha256').update(fs.read(absPath)).digest('hex');
     if (actual !== entry.sha256) {
-      return { ok: false, reason: 'hash_mismatch', detail: `sha256 mismatch for ${entry.path}` };
+      return {
+        ok: false,
+        reason: 'hash_mismatch',
+        detail: `sha256 mismatch for ${entry.path}`,
+      };
     }
   }
 
@@ -206,9 +245,16 @@ export function loadAndVerifyPackage(opts: {
   const fs = opts.fs ?? NODE_FS;
   const manifestPath = join(opts.packageDir, 'manifest.json');
   if (!fs.exists(manifestPath)) {
-    return { ok: false, reason: 'manifest_missing', detail: 'manifest.json not found in package' };
+    return {
+      ok: false,
+      reason: 'manifest_missing',
+      detail: 'manifest.json not found in package',
+    };
   }
-  const parsed = parseManifest(fs.read(manifestPath).toString('utf8'));
+  // GAP-4: Windows PowerShell 5.1 `Set-Content -Encoding UTF8` prepends a UTF-8 BOM
+  // (U+FEFF). JSON.parse rejects a leading BOM, so strip it before parsing.
+  const manifestText = fs.read(manifestPath).toString('utf8').replace(/^﻿/, '');
+  const parsed = parseManifest(manifestText);
   if (!parsed.ok) {
     return { ok: false, reason: parsed.reason, detail: parsed.detail };
   }
@@ -245,12 +291,33 @@ export function createSigntoolVerifier(packagePath: string): SignatureVerifier {
 if (require.main === module) {
   const packageDir = process.argv[2];
   if (!packageDir || !isAbsolute(packageDir)) {
-    process.stderr.write('usage: node verify-integrity.js <absolute-package-dir>\n');
+    process.stderr.write(
+      'usage: node verify-integrity.js <absolute-package-dir>\n',
+    );
     process.exit(2);
+  }
+  // VALIDATION-MODE SEAM (PRD-093 GAP-3): Authenticode cannot sign a raw .zip, so the
+  // signtool path cannot pass during pipeline validation. When PRINT_AGENT_SKIP_SIGNATURE=1
+  // is set EXPLICITLY, signature is stubbed and ONLY the manifest-hash integrity is
+  // enforced. Production leaves this env unset → fail-closed signtool verification.
+  const skipSignature = process.env.PRINT_AGENT_SKIP_SIGNATURE === '1';
+  const verifySignature: SignatureVerifier = skipSignature
+    ? () => ({
+        valid: true,
+        detail:
+          'signature check stubbed (PRINT_AGENT_SKIP_SIGNATURE=1) — validation mode only, NOT for cert/production',
+      })
+    : createSigntoolVerifier(packageDir);
+  if (skipSignature) {
+    // NOTE: stdout, not stderr — a stderr write here is promoted to a terminating
+    // error by the caller's `$ErrorActionPreference='Stop'` even on exit 0.
+    process.stdout.write(
+      'NOTICE: PRINT_AGENT_SKIP_SIGNATURE=1 — signature verification STUBBED (validation mode only, NOT for cert/production)\n',
+    );
   }
   const result = loadAndVerifyPackage({
     packageDir,
-    verifySignature: createSigntoolVerifier(packageDir),
+    verifySignature,
   });
   if (result.ok) {
     process.stdout.write(
@@ -258,6 +325,8 @@ if (require.main === module) {
     );
     process.exit(0);
   }
-  process.stderr.write(`REJECT reason=${result.reason} detail=${result.detail}\n`);
+  process.stderr.write(
+    `REJECT reason=${result.reason} detail=${result.detail}\n`,
+  );
   process.exit(1);
 }

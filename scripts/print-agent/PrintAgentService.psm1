@@ -30,7 +30,11 @@ function New-PrintAgentServiceXml {
   param(
     [Parameter(Mandatory = $true)][string] $NodePath,
     [Parameter(Mandatory = $true)][string] $AgentEntryScript,
-    [Parameter(Mandatory = $true)][string] $LogDir
+    [Parameter(Mandatory = $true)][string] $LogDir,
+    # GAP-5: the SCM-launched service process does NOT inherit the provisioning
+    # shell's $env:PRINT_AGENT_CONFIG. It MUST be injected into the service env here
+    # via the WinSW <env> element, or agent-service-entry.js loadConfig() throws.
+    [Parameter(Mandatory = $true)][string] $AgentConfigPath
   )
 
   $xml = @"
@@ -40,6 +44,7 @@ function New-PrintAgentServiceXml {
   <description>Controlled loyalty-instrument RAW print agent (loopback only).</description>
   <executable>$NodePath</executable>
   <arguments>"$AgentEntryScript"</arguments>
+  <env name="PRINT_AGENT_CONFIG" value="$AgentConfigPath" />
   <serviceaccount>
     <username>$script:ServiceAccount</username>
     <allowservicelogon>true</allowservicelogon>
@@ -67,7 +72,9 @@ function Install-PrintAgentService {
     [Parameter(Mandatory = $true)][string] $WinSwPath,
     [Parameter(Mandatory = $true)][string] $NodePath,
     [Parameter(Mandatory = $true)][string] $AgentEntryScript,
-    [Parameter(Mandatory = $true)][string] $LogDir
+    [Parameter(Mandatory = $true)][string] $LogDir,
+    # GAP-5: forwarded into the WinSW <env> so the SCM-launched service sees it.
+    [Parameter(Mandatory = $true)][string] $AgentConfigPath
   )
 
   if (-not (Test-Path -Path $LogDir)) {
@@ -75,7 +82,7 @@ function Install-PrintAgentService {
   }
 
   $configPath = [System.IO.Path]::ChangeExtension($WinSwPath, '.xml')
-  $xml = New-PrintAgentServiceXml -NodePath $NodePath -AgentEntryScript $AgentEntryScript -LogDir $LogDir
+  $xml = New-PrintAgentServiceXml -NodePath $NodePath -AgentEntryScript $AgentEntryScript -LogDir $LogDir -AgentConfigPath $AgentConfigPath
   Set-Content -Path $configPath -Value $xml -Encoding UTF8
 
   # Idempotency: uninstall an existing registration before re-registering.
