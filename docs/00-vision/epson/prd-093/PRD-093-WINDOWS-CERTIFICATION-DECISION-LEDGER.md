@@ -100,6 +100,8 @@ short expiry, single-use consumption, pre-spool rejection, loopback-only exposur
 
 **Selection:** `signed_versioned_ZIP_with_hash_manifest`.
 
+> **AMENDMENT (GAP-3, Lead Architect-approved 2026-06-25 — pending rls-expert consult + implementation):** Authenticode/`signtool` cannot sign a raw `.zip`, so the "Integrity verification" row's *signing subject* is being corrected from "the release package is signed" to "**`manifest.json` is signed** (detached CMS/PKCS-7, `manifest.json.p7s`; signer pinned to the recorded authority)". This preserves the single-signing-system / SHA-256-manifest-anchor / fail-closed intent. The row text below changes on implementation. See `GAP-3-SIGNING-MODEL-AMENDMENT.md`.
+
 | Field | Value |
 |-------|-------|
 | Packaging | **One signed, versioned ZIP** `d3lt-print-agent-<version>.zip` containing the Node agent bundle, the native helper (DEC-WIN-01), the pinned WinSW wrapper + XML (DEC-WIN-02), the PowerShell scripts/modules, and a **`manifest.json`** listing every file + its **SHA-256**, `package_version`, and `protocol_version`. |
