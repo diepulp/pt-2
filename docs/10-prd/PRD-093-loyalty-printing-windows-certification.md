@@ -2,7 +2,7 @@
 id: PRD-093
 title: POS Loyalty Instrument Printing — Windows Production Certification (Gate E2)
 owner: Lead Architect
-status: Accepted
+status: local_transport_foundation  # reclassified 2026-07-04 per PRE-MERGE-DIRECTIVE (was: Accepted/EXEC-ready). Gate E2 NOT satisfied; production dispatch owned by FIB-H-POS-CLOUD-PRINT-CONNECTOR-001.
 affects: [ADR-062, ADR-063, ADR-024, PRD-092, FEATURE-loyalty-printing]
 created: 2026-06-22
 last_review: 2026-06-22
@@ -12,12 +12,35 @@ http_boundary: true
 renders_derived_value_surface: false
 ---
 
+> ## ⚠️ PRE-MERGE RECLASSIFICATION (2026-07-04) — READ FIRST
+>
+> Per [`PRE-MERGE-DIRECTIVE-PRD-093-LOCAL-TRANSPORT-FOUNDATION`](../00-vision/epson/cloud-print/PRE-MERGE-DIRECTIVE-PRD-093-LOCAL-TRANSPORT-FOUNDATION.md),
+> PRD-093 is merged to `main` **only as a Windows local transport foundation**, not as a
+> completed production printing feature. The title's "Production Certification (Gate E2)"
+> describes the PRD's *eventual* goal — it is **not** claimed as satisfied at merge.
+>
+> ```yaml
+> PRD_093_merge_classification:
+>   status: local_transport_foundation
+>   production_dispatch: not_delivered      # dispatch is server→loopback; Vercel cannot reach the operator workstation
+>   cloud_connector_delivery: out_of_scope  # owned by the successor arc
+>   Gate_E2: not_satisfied                  # production_certified = PENDING (see EXEC-093-DOD-REPORT)
+>   merge_role: reusable_windows_backend_for_future_connector
+> ```
+>
+> **Production cloud-to-local delivery is owned by the successor arc**
+> [`FIB-H-POS-CLOUD-PRINT-CONNECTOR-001`](../00-vision/epson/cloud-print/FIB-H-POS-CLOUD-PRINT-CONNECTOR-001.md).
+> This branch does **not** claim production-ready printing, Vercel-compatible dispatch,
+> production Gate E2 certification, or complete cloud-to-local delivery. See
+> [`MERGE-NOTE-PRD-093-LOCAL-TRANSPORT-FOUNDATION`](../00-vision/epson/cloud-print/MERGE-NOTE-PRD-093-LOCAL-TRANSPORT-FOUNDATION.md)
+> for the substantiated pre-merge reconciliation.
+
 # PRD-093 — POS Loyalty Instrument Printing: Windows Production Certification
 
 ## 1. Overview
 
 - **Owner:** Lead Architect (LoyaltyService.InstrumentPrinting submodule)
-- **Status:** Accepted (EXEC-ready)
+- **Status:** local_transport_foundation (reclassified 2026-07-04 — see the pre-merge banner above; the PRD content was authored as EXEC-ready but Gate E2 is **not** satisfied at merge)
 - **Summary:** Certify the controlled loyalty-instrument printing path — already proven on
   Linux/CUPS in PRD-092 — for the intended **Windows** production host, **without redesigning the
   printing architecture**. PRD-092 proved the *architecture* is correct (contract, `ReceiptDocument`,
