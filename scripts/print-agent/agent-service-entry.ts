@@ -52,9 +52,16 @@ const AGENT_VERSION = '0.93.0';
 function loadConfig(): AgentServiceConfig {
   const configPath = process.env.PRINT_AGENT_CONFIG;
   if (!configPath) {
-    throw new Error('PRINT_AGENT_CONFIG env var (path to agent config json) is required');
+    throw new Error(
+      'PRINT_AGENT_CONFIG env var (path to agent config json) is required',
+    );
   }
-  const parsed: unknown = JSON.parse(readFileSync(configPath, 'utf8'));
+  // GAP-4: the config is written by Provision-PrintAgent.ps1 via Windows PowerShell
+  // 5.1 `Set-Content -Encoding UTF8`, which prepends a UTF-8 BOM that JSON.parse
+  // rejects. Strip a leading BOM before parsing.
+  const parsed: unknown = JSON.parse(
+    readFileSync(configPath, 'utf8').replace(/^﻿/, ''),
+  );
   if (
     typeof parsed !== 'object' ||
     parsed === null ||
@@ -62,7 +69,9 @@ function loadConfig(): AgentServiceConfig {
     typeof (parsed as AgentServiceConfig).helperPath !== 'string' ||
     typeof (parsed as AgentServiceConfig).serviceCredential !== 'string'
   ) {
-    throw new Error('agent config json is malformed (port/helperPath/serviceCredential required)');
+    throw new Error(
+      'agent config json is malformed (port/helperPath/serviceCredential required)',
+    );
   }
   const cfg = parsed as AgentServiceConfig;
   return { ...cfg, queueMap: cfg.queueMap ?? {} };
@@ -86,8 +95,12 @@ function send(res: ServerResponse, status: number, body?: unknown): void {
   res.end(payload);
 }
 
-export function startAgentService(config: AgentServiceConfig): ReturnType<typeof createServer> {
-  const spooler = createWindowsCommandSpooler({ helperPath: config.helperPath });
+export function startAgentService(
+  config: AgentServiceConfig,
+): ReturnType<typeof createServer> {
+  const spooler = createWindowsCommandSpooler({
+    helperPath: config.helperPath,
+  });
   const authorizer = createJobTokenAuthorizer({ ttlMs: config.jobTokenTtlMs });
   const agent = createLoopbackAgent({
     spooler,
@@ -97,7 +110,8 @@ export function startAgentService(config: AgentServiceConfig): ReturnType<typeof
 
   const diagnostics = createDiagnosticsEndpoint({
     agentVersion: AGENT_VERSION,
-    authorize: (cred) => cred !== undefined && cred === config.serviceCredential,
+    authorize: (cred) =>
+      cred !== undefined && cred === config.serviceCredential,
     probes: {
       configuredTargetExists: () => Object.keys(config.queueMap).length > 0,
       // The native helper exe path was validated absolute at spooler construction.
@@ -111,7 +125,10 @@ export function startAgentService(config: AgentServiceConfig): ReturnType<typeof
     void handle(req, res).catch(() => send(res, 500));
   });
 
-  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  async function handle(
+    req: IncomingMessage,
+    res: ServerResponse,
+  ): Promise<void> {
     const url = req.url ?? '/';
     const method = req.method ?? 'GET';
 
@@ -149,7 +166,11 @@ export function startAgentService(config: AgentServiceConfig): ReturnType<typeof
 
     if (method === 'POST' && url.startsWith('/print')) {
       const body = (await readJsonBody(req)) as Partial<AgentPrintJobRequest>;
-      if (!body.jobKey || !body.printerTargetId || typeof body.body !== 'string') {
+      if (
+        !body.jobKey ||
+        !body.printerTargetId ||
+        typeof body.body !== 'string'
+      ) {
         return send(res, 400);
       }
       const response = await agent.submitJob({

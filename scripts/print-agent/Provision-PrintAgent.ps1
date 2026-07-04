@@ -41,11 +41,23 @@ param(
   [Parameter(Mandatory = $true)][string] $ConfigPath,
   [Parameter(Mandatory = $true)][string] $PackagePath,
   [Parameter(Mandatory = $false)][int] $Port = 9099,
-  [Parameter(Mandatory = $false)][string] $PrinterTargetId = 'loyalty-receipt-printer'
+  [Parameter(Mandatory = $false)][string] $PrinterTargetId = 'loyalty-receipt-printer',
+  # VALIDATION MODE (PRD-093 GAP-3): stub the package signature check (manifest-hash
+  # integrity still enforced) so the pipeline can be exercised before the cert host /
+  # Gate W-B. NEVER use for a real certification or production provision.
+  [Parameter(Mandatory = $false)][switch] $ValidationMode
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# GAP-1 GUARD: the WinSW service identity is the virtual account 'NT SERVICE\d3lt-print-agent'
+# (PrintAgentService.psm1). The ACLs MUST target that same principal. The runbook's
+# '.\d3lt-print-agent' form resolves to a non-existent LOCAL account and aborts ACL
+# application (IdentityNotMappedException). Fail fast with a clear message instead.
+if ($ServiceAccount -like '.\*' -or ($ServiceAccount -notlike '*\*')) {
+  throw "Invalid -ServiceAccount '$ServiceAccount': use the virtual service account 'NT SERVICE\d3lt-print-agent' (the '.\' local form does not exist and breaks ACL grants -- PRD-093 GAP-1)."
+}
 
 Import-Module (Join-Path $PSScriptRoot 'PrintAgentService.psm1') -Force
 Import-Module (Join-Path $PSScriptRoot 'PrintAgentEvidence.psm1') -Force
@@ -141,10 +153,27 @@ function Test-LoopbackOnlyListener {
 }
 
 function Invoke-HealthProbe {
+  <#
+    GAP-6: the WinSW 'start' returns once the service process is launched, but the
+    node agent binds the loopback socket a moment later. Probe with a short readiness
+    retry instead of a single immediate request so provisioning is not flaky.
+  #>
   [CmdletBinding()]
-  param([Parameter(Mandatory = $true)][int] $BindPort)
-  $resp = Invoke-RestMethod -Method Get -Uri "http://127.0.0.1:$BindPort/health" -TimeoutSec 5
-  return [bool]$resp.ok
+  param(
+    [Parameter(Mandatory = $true)][int] $BindPort,
+    [Parameter(Mandatory = $false)][int] $RetryCount = 10,
+    [Parameter(Mandatory = $false)][int] $RetryDelayMs = 500
+  )
+  for ($i = 0; $i -lt $RetryCount; $i++) {
+    try {
+      $resp = Invoke-RestMethod -Method Get -Uri "http://127.0.0.1:$BindPort/health" -TimeoutSec 5
+      return [bool]$resp.ok
+    }
+    catch {
+      Start-Sleep -Milliseconds $RetryDelayMs
+    }
+  }
+  return $false
 }
 
 function Invoke-DiagnosticsProbe {
@@ -180,7 +209,8 @@ function Invoke-ProvisionPrintAgent {
     [Parameter(Mandatory = $true)][string] $ConfigDir,
     [Parameter(Mandatory = $true)][string] $Package,
     [Parameter(Mandatory = $true)][int] $BindPort,
-    [Parameter(Mandatory = $true)][string] $TargetId
+    [Parameter(Mandatory = $true)][string] $TargetId,
+    [Parameter(Mandatory = $false)][bool] $Validation = $false
   )
 
   $report = New-EvidenceReport -Title 'PRD-093 Provisioning Evidence' -Parameters @{
@@ -199,21 +229,24 @@ function Invoke-ProvisionPrintAgent {
   Add-EvidenceStep -Report $report -Number 1 -Step 'Prerequisites validated' -Pass $prereqOk | Out-Null
   if (-not $prereqOk) { throw 'provisioning aborted: prerequisites failed (node missing or package not found)' }
 
+  # GAP-2: verify-integrity.js consumes an EXPANDED package DIRECTORY (it reads
+  # manifest.json + hashes member files on disk), not the .zip. Expand first, then
+  # verify the directory, then treat that same verified directory as the install.
+  $installDir = Join-Path $ConfigDir 'app'
+  Expand-Archive -Path $Package -DestinationPath $installDir -Force
+
   # 2. Verify package signature + manifest (fail-closed, WS_W4). ABORT on failure.
+  #    GAP-3: -ValidationMode stubs the signature (manifest hashes still enforced).
   $verifier = Join-Path $PSScriptRoot 'verify-integrity.js'
-  & $nodePath $verifier $Package
+  if ($Validation) { $env:PRINT_AGENT_SKIP_SIGNATURE = '1' } else { Remove-Item Env:PRINT_AGENT_SKIP_SIGNATURE -ErrorAction SilentlyContinue }
+  & $nodePath $verifier $installDir
   $verifyOk = ($LASTEXITCODE -eq 0)
+  Remove-Item Env:PRINT_AGENT_SKIP_SIGNATURE -ErrorAction SilentlyContinue
   Add-EvidenceStep -Report $report -Number 2 -Step 'Package signature + manifest verified (fail-closed)' -Pass $verifyOk | Out-Null
   if (-not $verifyOk) { throw "provisioning aborted: package integrity verification failed (exit $LASTEXITCODE)" }
 
-  # 3. Install files (expand the verified package into the install dir).
-  $installDir = Join-Path $ConfigDir 'app'
-  Expand-Archive -Path $Package -DestinationPath $installDir -Force
+  # 3. Files are installed (the verified expanded package IS the install dir).
   Add-EvidenceStep -Report $report -Number 3 -Step 'Files installed' -Pass $true -Evidence $installDir | Out-Null
-
-  # 4. Least-privilege ACLs.
-  Set-LeastPrivilegeAcl -Account $Account -ConfigDir $ConfigDir -LogDir $logDir
-  Add-EvidenceStep -Report $report -Number 4 -Step 'ACLs applied (least-privilege)' -Pass $true | Out-Null
 
   # 7 (config before service start so the entry can load it). Generate config.
   $credential = New-ServiceCredential
@@ -225,9 +258,15 @@ function Invoke-ProvisionPrintAgent {
   # 5 + 6. Install the Windows Service (startup + recovery encoded in the WinSW XML).
   $winSwPath = Join-Path $installDir 'winsw\d3lt-print-agent.exe'
   $entryScript = Join-Path $installDir 'agent-service-entry.js'
-  Install-PrintAgentService -WinSwPath $winSwPath -NodePath $nodePath -AgentEntryScript $entryScript -LogDir $logDir | Out-Null
+  Install-PrintAgentService -WinSwPath $winSwPath -NodePath $nodePath -AgentEntryScript $entryScript -LogDir $logDir -AgentConfigPath $configFile | Out-Null
   Add-EvidenceStep -Report $report -Number 5 -Step 'Windows Service installed (WinSW, DEC-WIN-02)' -Pass $true | Out-Null
   Add-EvidenceStep -Report $report -Number 6 -Step 'Startup + recovery configured' -Pass $true | Out-Null
+
+  # 4. Least-privilege ACLs. GAP-1/ordering: applied AFTER service install so the
+  #    'NT SERVICE\d3lt-print-agent' virtual account exists and its SID resolves
+  #    (pre-install it cannot be translated -> AddAccessRule throws).
+  Set-LeastPrivilegeAcl -Account $Account -ConfigDir $ConfigDir -LogDir $logDir
+  Add-EvidenceStep -Report $report -Number 4 -Step 'ACLs applied (least-privilege)' -Pass $true | Out-Null
 
   # 9. Printer queue exists.
   $queueOk = Test-PrinterQueueExists -Queue $Queue
@@ -263,4 +302,4 @@ function Invoke-ProvisionPrintAgent {
 
 # Entry point.
 Invoke-ProvisionPrintAgent -Queue $PrinterQueue -Account $ServiceAccount -ConfigDir $ConfigPath `
-  -Package $PackagePath -BindPort $Port -TargetId $PrinterTargetId
+  -Package $PackagePath -BindPort $Port -TargetId $PrinterTargetId -Validation $ValidationMode.IsPresent

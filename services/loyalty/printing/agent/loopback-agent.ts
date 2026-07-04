@@ -29,70 +29,43 @@
 import { spawn } from 'child_process';
 import { createHash } from 'crypto';
 
+import type {
+  AgentHealth,
+  AgentPrintJobRequest,
+  AgentPrintJobResponse,
+  CupsSubmitInput,
+  CupsSubmitResult,
+  SpoolerOutcome,
+} from './dtos';
 import { isCompatibleProtocolVersion } from './protocol-version';
 import type { JobTokenAuthorizer } from './request-auth';
 import type { WindowsSpooler } from './windows-spooler';
+
+// Wire-protocol DTOs live in ./dtos (service-layer DTO standard). Re-exported here
+// so existing consumers (adapters, the WS5 barrel, tests) keep importing them from
+// the agent module unchanged.
+export type {
+  AgentHealth,
+  AgentPrintJobRequest,
+  AgentPrintJobResponse,
+  CupsSubmitAccepted,
+  CupsSubmitInput,
+  CupsSubmitRejected,
+  CupsSubmitResult,
+  SpoolerOutcome,
+} from './dtos';
 
 /** The agent binds the loopback host ONLY (NFR-4). */
 export const LOOPBACK_HOST = '127.0.0.1';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Adapter ↔ agent wire protocol (transport-neutral above CUPS)
+//
+// The wire-protocol data shapes (AgentPrintJobRequest/Response, SpoolerOutcome,
+// AgentHealth) and the CUPS spooler-port data shapes (CupsSubmit*) live in ./dtos
+// and are re-exported above. Behavior types (the error class, the spooler/agent
+// ports) stay here.
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * A print job handed from the cups adapter to the agent. `jobKey` is the
- * adapter-derived D5 idempotency key (a digest of the rendered payload); the
- * agent dedupes submitted jobs on it.
- */
-export interface AgentPrintJobRequest {
-  /** D5 idempotency key — repeat submissions of the same key are not re-spooled. */
-  jobKey: string;
-  /** Opaque deployment-configured target id (the agent resolves it to a queue). */
-  printerTargetId: string;
-  /** MIME-ish content type of `body` (e.g. `text/plain`). */
-  contentType: string;
-  /** Serialized transport payload to spool. */
-  body: string;
-  /**
-   * DEC-WIN-03 (PRD-093): single-use authorization token bound to this
-   * `(jobKey, printerTargetId)`. REQUIRED when the agent is configured with an
-   * authorizer (Windows production); ignored by the Linux exemplar (no authorizer).
-   */
-  authToken?: string;
-  /**
-   * ADR-063 D4 caller<->agent protocol version. Checked fail-closed when the agent
-   * enforces auth; absent/incompatible is rejected pre-spool.
-   */
-  protocolVersion?: number;
-}
-
-/**
- * Spooler-level outcome the agent reports for a one-way submission.
- *   - `accepted`  — the spooler queued the job.
- *   - `completed` — the spooler reports the job left the queue. This is a
- *     SPOOLER-transport concept; the adapter collapses it to `submitted`
- *     (submitted ≠ printed). It is NEVER promoted to a stronger lifecycle state.
- *   - `rejected`  — the spooler refused the job (D6 truthful; no fabrication).
- */
-export type SpoolerOutcome = 'accepted' | 'completed' | 'rejected';
-
-/**
- * The agent's truthful response for a submission. `spoolerJobId` is present iff
- * the job reached the spooler (`accepted`/`completed`); `rejectionReason` is
- * present iff `rejected`.
- */
-export interface AgentPrintJobResponse {
-  spoolerOutcome: SpoolerOutcome;
-  spoolerJobId?: string;
-  rejectionReason?: string;
-}
-
-/** Agent health snapshot. `host` echoes the loopback bind for observability. */
-export interface AgentHealth {
-  ok: boolean;
-  host: string;
-}
 
 /**
  * The transport-error codes a loopback client raises (DEC-006). These are the
@@ -121,29 +94,9 @@ export class AgentTransportError extends Error {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CUPS spooler port (the agent's downstream seam; CUPS-specific by design)
+// The CupsSubmit* data shapes live in ./dtos (re-exported above); the port
+// interface and its implementations stay here.
 // ─────────────────────────────────────────────────────────────────────────────
-
-/** A successful spool: the job reached the queue. */
-export interface CupsSubmitAccepted {
-  outcome: 'accepted' | 'completed';
-  jobId: string;
-}
-
-/** A spooler refusal (D6 truthful — surfaced, never hidden). */
-export interface CupsSubmitRejected {
-  outcome: 'rejected';
-  reason: string;
-}
-
-export type CupsSubmitResult = CupsSubmitAccepted | CupsSubmitRejected;
-
-/** Arguments for a single spooler submission. */
-export interface CupsSubmitInput {
-  /** Resolved CUPS queue name (the agent maps `printerTargetId` → queue). */
-  queue: string;
-  contentType: string;
-  body: string;
-}
 
 /**
  * The downstream CUPS seam. The exemplar ships a deterministic simulated
@@ -577,6 +530,89 @@ export function createHttpLoopbackAgentClient(config: {
         );
       }
       return parsed;
+    },
+  };
+}
+
+/** Narrow the `/authorize` response to its single-use `token` (ADR-063 D3). */
+function readIssuedToken(value: unknown): string | undefined {
+  if (typeof value !== 'object' || value === null || !('token' in value)) {
+    return undefined;
+  }
+  const token: unknown = value.token;
+  return typeof token === 'string' && token.length > 0 ? token : undefined;
+}
+
+/**
+ * Authorizing HTTP client (PRD-093 WS_W3): the Windows-hardened transport. Unlike
+ * the Linux exemplar client, the production Windows agent enforces ADR-063 D1–D4,
+ * so a bare `/print` is rejected (`auth_rejected: missing_token`). This client
+ * performs the sanctioned handshake — POST `/authorize` (gated by the loopback
+ * service credential, DEC-WIN-03) to mint a single-use token bound to the job's
+ * `(jobKey, printerTargetId)`, then delegates `/print` to the plain client with the
+ * token injected. The token gates AUTHORIZATION; the agent's `jobKey` dedup (D5)
+ * remains the duplicate authority, so an idempotent replay still needs no token.
+ */
+export function createAuthorizingHttpLoopbackAgentClient(config: {
+  baseUrl: string;
+  serviceCredential: string;
+}): LoopbackAgentClient {
+  const baseUrl = config.baseUrl.replace(/\/$/, '');
+  // Reuse the plain client: it enforces the loopback-only guard (NFR-4) and owns
+  // the `/print` POST + fail-closed response parsing (DEC-006).
+  const inner = createHttpLoopbackAgentClient({ baseUrl });
+
+  return {
+    health: () => inner.health(),
+
+    async submitJob(
+      request: AgentPrintJobRequest,
+    ): Promise<AgentPrintJobResponse> {
+      let authResponse: Response;
+      try {
+        authResponse = await fetch(`${baseUrl}/authorize`, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'x-agent-credential': config.serviceCredential,
+          },
+          body: JSON.stringify({
+            jobKey: request.jobKey,
+            printerTargetId: request.printerTargetId,
+          }),
+        });
+      } catch (err) {
+        // Pre-submission connectivity fault — the job never reached the spooler.
+        throw new AgentTransportError(
+          'agent_unreachable',
+          `loopback agent authorize unreachable: ${err instanceof Error ? err.message : 'unknown'}`,
+        );
+      }
+      if (!authResponse.ok) {
+        // 401 = bad/absent credential (config fault); any non-200 means no token
+        // was minted, so the job never spooled — fail closed, never optimistic.
+        throw new AgentTransportError(
+          'agent_unreachable',
+          `loopback agent authorize returned HTTP ${authResponse.status}`,
+        );
+      }
+      let issued: unknown;
+      try {
+        issued = await authResponse.json();
+      } catch {
+        throw new AgentTransportError(
+          'malformed_agent_response',
+          'loopback agent authorize returned an unparseable body',
+        );
+      }
+      const authToken = readIssuedToken(issued);
+      if (!authToken) {
+        throw new AgentTransportError(
+          'malformed_agent_response',
+          'loopback agent authorize returned no token',
+        );
+      }
+      return inner.submitJob({ ...request, authToken });
     },
   };
 }

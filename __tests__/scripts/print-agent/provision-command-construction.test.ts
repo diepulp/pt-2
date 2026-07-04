@@ -44,12 +44,14 @@ describe('Provision-PrintAgent.ps1 — governed provisioning orchestration (WS_W
     }
   });
 
-  it('verifies package integrity (WS_W4) BEFORE installing files (fail-closed)', () => {
+  it('verifies package integrity (WS_W4) BEFORE installing/starting the service (fail-closed)', () => {
     const verifyIdx = code.indexOf('verify-integrity.js');
-    const installIdx = code.indexOf('Expand-Archive');
+    const serviceInstallIdx = code.indexOf('Install-PrintAgentService');
     expect(verifyIdx).toBeGreaterThanOrEqual(0);
-    expect(installIdx).toBeGreaterThan(verifyIdx); // verify precedes install
-    // Integrity failure aborts before any service install.
+    // GAP-2: verify-integrity consumes the EXPANDED package dir (not the .zip), so
+    // the archive is expanded first, then verified; the Windows Service is installed
+    // only AFTER a passing verification, and a failure throws before that.
+    expect(serviceInstallIdx).toBeGreaterThan(verifyIdx); // verify precedes service install
     expect(code).toMatch(/throw .*integrity verification failed/i);
   });
 
