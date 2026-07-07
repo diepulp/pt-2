@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://d3lt/constitution/organism.schema.json",
+  "title": "D3LT Organism Constitution Graph",
+  "description": "Frozen v0 schema for the machine-readable projection of D3LT-ORGANISM-CONSTITUTION-v0.md. Governed by ORG-GRAPH-DIRECTION-ALIGNMENT-001 (§4.2 node/edge taxonomy, §6 evidence discipline). Sequenced by ORG-GRAPH-PHASE-LEDGER-001 Phase 1. Node/edge taxonomies are FROZEN for v0: no additive types without a schema version bump. Structural validation lives here; semantic rules (e.g. 'cross-context relationship edges MUST carry a regulatory block') are enforced by validate_graph.py in Phase 2 and documented in the card-to-graph mapping note.",
+  "type": "object",
+  "required": [
+    "graph_version",
+    "generated_from",
+    "asserted_at",
+    "nodes",
+    "edges"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "graph_version": {
+      "type": "string",
+      "description": "Semantic version of THIS graph artifact. Bumps on any ratified constitution amendment. v0 = '0.1.0'.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_from": {
+      "type": "object",
+      "description": "Provenance of the source-of-truth this graph is derived from. The graph is DERIVED; the markdown constitution is authoritative (ORG-GRAPH-DIRECTION-ALIGNMENT-001 §5.1).",
+      "required": ["constitution", "srm_version"],
+      "additionalProperties": false,
+      "properties": {
+        "constitution": {
+          "type": "string",
+          "description": "Repo-relative path to the ratified constitution markdown."
+        },
+        "srm_version": {
+          "type": "string",
+          "description": "SRM nsversion the constitution was reconciled against, e.g. '4.27.0'."
+        },
+        "srm_schema_sha": {
+          "type": "string",
+          "description": "SRM schema_sha for tamper-evidence."
+        }
+      }
+    },
+    "asserted_at": {
+      "type": "string",
+      "format": "date",
+      "description": "Date this graph version was asserted (ratification date). Authored, not machine-generated."
+    },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/node" },
+      "description": "Constitutional entities. Relationships are edges, not nodes (see mapping note deviation D-1)."
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/edge" },
+      "description": "Typed connections between nodes. Cross-context relationship edges carry the regulatory block."
+    }
+  },
+  "$defs": {
+    "confidence": {
+      "type": "string",
+      "enum": ["explicit", "inferred", "disputed", "unknown"],
+      "description": "Evidence confidence (ORG-GRAPH-DIRECTION-ALIGNMENT-001 §6). Only 'explicit' and reviewed 'inferred' may be treated as Steward authority."
+    },
+    "evidence_item": {
+      "type": "object",
+      "description": "One evidence pointer. RAG is DELETED per ratified v0 posture: evidence is a repo path (+ optional anchor), never a retrieval doc id.",
+      "required": ["source_type", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "source_type": {
+          "type": "string",
+          "enum": [
+            "srm",
+            "adr",
+            "fib",
+            "prd",
+            "sec",
+            "exemplar",
+            "rollout",
+            "drift_diagnosis",
+            "precis",
+            "test_proof"
+          ],
+          "description": "Allowed evidence sources (ORG-GRAPH-DIRECTION-ALIGNMENT-001 §6)."
+        },
+        "path": {
+          "type": "string",
+          "description": "Repo-relative path to the evidence artifact."
+        },
+        "anchor": {
+          "type": "string",
+          "description": "Optional locator within the artifact: line range (e.g. 'L449-491'), section (e.g. '§5'), or grep string."
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Bi-temporal supersession fields. valid_* = when the fact holds in the organism; asserted_at = when the constitution recorded it. Amendment sets valid_to + superseded_by rather than deleting.",
+      "required": ["asserted_at"],
+      "additionalProperties": false,
+      "properties": {
+        "asserted_at": { "type": "string", "format": "date" },
+        "valid_from": { "type": "string", "format": "date" },
+        "valid_to": {
+          "type": ["string", "null"],
+          "description": "null = currently valid; a date = superseded/retired on that date."
+        },
+        "superseded_by": {
+          "type": ["string", "null"],
+          "description": "Node/edge id that replaces this one, or null."
+        }
+      }
+    },
+    "overlays": {
+      "type": "object",
+      "description": "NON-AUTHORITATIVE federation references (map-federation rule). The organism graph is the super-map; these overlays never confer authority. canon_register = maturity overlay; code_overlay = GitNexus code overlay.",
+      "additionalProperties": false,
+      "properties": {
+        "canon_register": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ref": { "type": "string" },
+            "maturity": {
+              "type": "string",
+              "enum": [
+                "exemplar",
+                "propagating",
+                "propagated",
+                "not_started",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "code_overlay": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "gitnexus_ref": { "type": "string" } }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "label",
+        "confidence",
+        "evidence",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable kebab-case slug. Never reused, never renamed (amend via superseded_by).",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "organism",
+            "organ",
+            "suborgan",
+            "actor",
+            "authored_meaning",
+            "accepted_input",
+            "emitted_output",
+            "memory_store",
+            "regulatory_mechanism",
+            "surface",
+            "invariant",
+            "fracture",
+            "exemplar",
+            "deferred_slice"
+          ],
+          "description": "FROZEN node taxonomy (ORG-GRAPH-DIRECTION-ALIGNMENT-001 §4.2, minus 'relationship' — see mapping deviation D-1)."
+        },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence_item" }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "declared",
+            "implemented",
+            "exercised",
+            "pressure_tested",
+            "fractured",
+            "viability_unknown"
+          ],
+          "description": "Restrained organ_status vocabulary (ORG-CONSTITUTION-DRAFT-001 §2). Required on organ nodes."
+        },
+        "srm_identity": {
+          "type": "string",
+          "description": "SRM bounded-context identity. Required on organ nodes."
+        },
+        "zachman": {
+          "$ref": "#/$defs/zachman_card",
+          "description": "Compact six-interrogative embedding. Required on organ nodes."
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Type-specific non-relational fields captured as attributes rather than edges (e.g. forbidden_authority, regulated_variables, tenant_scope, temporal_postures). Free-form by design to avoid inventing edge types.",
+          "additionalProperties": true
+        },
+        "fractures": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Fracture node ids attached to this node."
+        },
+        "overlays": { "$ref": "#/$defs/overlays" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "organ" } } },
+          "then": { "required": ["status", "srm_identity", "zachman"] }
+        }
+      ]
+    },
+    "zachman_card": {
+      "type": "object",
+      "description": "Compact mirror of the constitution organ card's six interrogatives. Keeps the node human-readable and round-trippable to the markdown.",
+      "additionalProperties": false,
+      "properties": {
+        "why": { "type": "object", "additionalProperties": true },
+        "what": { "type": "object", "additionalProperties": true },
+        "how": { "type": "object", "additionalProperties": true },
+        "where": { "type": "object", "additionalProperties": true },
+        "who": { "type": "object", "additionalProperties": true },
+        "when": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "from",
+        "to",
+        "confidence",
+        "evidence",
+        "provenance"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Stable id. Constitutional relationship edges reuse the register id (e.g. 'e3'); structural edges use '<from>--<type>-->​<to>' kebab form.",
+          "pattern": "^[a-z0-9]+([-_.:>a-z0-9]*[a-z0-9])?$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "owns",
+            "authors",
+            "consumes",
+            "emits",
+            "preserves",
+            "derives",
+            "renders",
+            "settles",
+            "propagates",
+            "regulates",
+            "detects_failure",
+            "recovers",
+            "violates",
+            "depends_on",
+            "deferred_to"
+          ],
+          "description": "FROZEN edge taxonomy (ORG-GRAPH-DIRECTION-ALIGNMENT-001 §4.2)."
+        },
+        "from": { "type": "string", "description": "Source node id." },
+        "to": { "type": "string", "description": "Target node id." },
+        "label": { "type": "string" },
+        "confidence": { "$ref": "#/$defs/confidence" },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence_item" }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "constitutional": {
+          "type": "boolean",
+          "description": "true = a cross-context relationship from the constitution's relationship register (Pass 3). When true, validate_graph.py (Phase 2) REQUIRES the regulation block to be present.",
+          "default": false
+        },
+        "regulation": { "$ref": "#/$defs/regulation_block" },
+        "fractures": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "regulation_block": {
+      "type": "object",
+      "description": "Physiological-connection attributes for a constitutional relationship (ORG-CONSTITUTION-DRAFT-001 §7). recovery_owner may be null to make an UNASSIGNED owner explicit and queryable (find_edges_without_recovery_owner).",
+      "required": [
+        "status",
+        "authority_owner",
+        "exchanged_meaning",
+        "recovery_owner"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "proven",
+            "implemented_unproven",
+            "partial",
+            "absent",
+            "unknown"
+          ],
+          "description": "Regulatory classification (ORG-CONSTITUTION-DRAFT-001 §8 Pass 4)."
+        },
+        "authority_owner": {
+          "type": "string",
+          "description": "Organ that remains authoritative for the exchanged meaning; 'contested' when the constitution records an authority dispute."
+        },
+        "contested": { "type": "boolean", "default": false },
+        "exchanged_meaning": { "type": "string" },
+        "recovery_owner": {
+          "type": ["string", "null"],
+          "description": "null = UNASSIGNED (a finding, not an omission)."
+        },
+        "transport": { "type": "string" },
+        "idempotency": { "type": "string" },
+        "failure_detection": { "type": "string" },
+        "recovery_mechanism": { "type": "string" },
+        "temporal_posture": { "type": "string" },
+        "ordering": { "type": "string" },
+        "completion_condition": { "type": "string" }
+      }
+    }
+  }
+}

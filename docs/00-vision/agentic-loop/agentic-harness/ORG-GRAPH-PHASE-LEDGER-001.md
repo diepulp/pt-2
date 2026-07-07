@@ -1,0 +1,280 @@
+# Phase Ledger — Constitutional Graph Steward Build Sequence
+
+**Ledger ID:** `ORG-GRAPH-PHASE-LEDGER-001`
+**Status:** Proposed
+**Purpose:** Reconcile the two governing directives into one executable, gated phase sequence so that "v0" has a single unambiguous meaning per phase.
+**Governs the execution order of:**
+
+- `ORG-CONSTITUTION-DRAFT-001` — static constitution drafting directive
+- `ORG-GRAPH-DIRECTION-ALIGNMENT-001` — static-authority / dynamic-access architecture directive
+
+**Authority posture:** This ledger is *sequencing authority only*. It does not
+change constitution content, graph authority rules, or remediation scope. Where
+it appears to conflict with either directive on *what* a layer is, the directive
+wins; this ledger governs only *when* each layer is built.
+
+---
+
+## 1. Why This Ledger Exists
+
+The two directives are coherent in intent but use the term **"v0"** for three
+different scopes:
+
+| Source | "v0" means |
+|---|---|
+| `ORG-CONSTITUTION-DRAFT-001` §9 | markdown constitution only — no graph, no tooling, no ruling |
+| `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §11 | constitution **+** YAML sidecar **+** schema **+** Python loader **+** 8 queries **+** Steward ruling |
+| `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §9 | prototype narrowed to a single edge: RatingSlip → Loyalty |
+
+An implementer reading these together hits a contradiction immediately. This
+ledger resolves it by declaring: **the alignment directive's §11 list is the
+sum of Phases 0–4 below, not a single deliverable.** Each phase has its own
+completion gate. No phase begins until the prior phase's gate passes.
+
+---
+
+## 2. Non-Negotiable Sequencing Invariants
+
+```text
+1. The markdown constitution is authored and human-ratified BEFORE any
+   machine-readable artifact is derived from it.
+2. The graph schema is frozen BEFORE any YAML sidecar is written against it.
+3. The card→graph mapping is defined BEFORE the YAML sidecar is populated,
+   so the two representations cannot silently drift.
+4. Traversal tooling is read-only from its first commit.
+5. The Steward is built LAST and consumes only ratified, validated artifacts.
+6. No phase may back-fill authority into an earlier phase's artifact
+   (e.g., the YAML may not introduce an organ the constitution does not name).
+```
+
+These invariants are the operational form of the alignment directive's §12
+non-negotiable invariant (static authority / dynamic access / consumer Steward /
+no agent-owned identity).
+
+---
+
+## 3. Phase Ledger
+
+### Phase 0 — Constitution Markdown
+
+| Field | Value |
+|---|---|
+| **Governing directive** | `ORG-CONSTITUTION-DRAFT-001` (in full) |
+| **Deliverable** | `D3LT-ORGANISM-CONSTITUTION-v0.md` |
+| **Scope** | All SRM bounded contexts as organ cards + relationship register + regulatory topology + fracture overlay |
+| **Explicitly excluded** | Graph sidecar, Python tooling, Steward ruling, code-topology discovery, remediation (per `ORG-CONSTITUTION-DRAFT-001` §1 Explicit Non-Goals) |
+| **Status** | **Ratified — gate passed 2026-07-07** |
+
+**Completion gate (Phase 0):** the gate defined in `ORG-CONSTITUTION-DRAFT-001`
+§9, verbatim — every organ card present, all six Zachman interrogatives
+addressed, every governance-known cross-context edge carries a relationship
+card, temporal posture visible, fractures attached, unknowns explicit, no new
+architecture, readable in one sitting.
+
+**Exit requires:** human ratification of the markdown. Phase 1 may not begin
+against an unratified draft.
+
+> **Ratified 2026-07-07.** `D3LT-ORGANISM-CONSTITUTION-v0.md` reconciled against
+> live SRM v4.27.0 (schema_sha `efd5cd6d…`): 15 services + 2 cross-cutting = 17
+> cards verified complete; planned/implemented labels correct; 8 non-organ
+> reclassifications grounded in SRM; 8 fractures recorded as findings with no
+> remediation. Gate passed. Phase 1 unblocked.
+
+---
+
+### Phase 1 — Freeze Schema + Card→Graph Mapping
+
+| Field | Value |
+|---|---|
+| **Governing directive** | `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §4.2, §6 |
+| **Deliverables** | `organism.schema.json` (frozen node/edge taxonomy + required fields + confidence/evidence field definitions); a written **card→graph mapping note** defining the deterministic transform from a constitution organ card to graph nodes/edges |
+| **Scope** | Definition only — no populated graph yet |
+| **Prerequisite** | Phase 0 gate passed and ratified |
+
+**Why this phase exists:** the alignment directive lists candidate node/edge
+types as "may include" (illustrative, not normative) and names
+`organism.schema.json` as an artifact without defining it. It also leaves the
+organ-card shape and the graph node/edge shape as two different structures with
+no stated transform. Both must be pinned before any YAML is written, or the two
+representations drift — the exact Failure Mode B the alignment directive warns
+against.
+
+**Completion gate (Phase 1):**
+
+- node and edge taxonomies are frozen (no "may include" ambiguity remains);
+- every field carries a required/optional marker;
+- `confidence` (`explicit` / `inferred` / `disputed` / `unknown`) and
+  `evidence` fields are defined per `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §6;
+- the card→graph mapping is deterministic and reviewed;
+- the schema round-trips the worked Loyalty example from
+  `ORG-CONSTITUTION-DRAFT-001` §12 without loss.
+
+---
+
+### Phase 2 — YAML Sidecar + Schema Validation
+
+| Field | Value |
+|---|---|
+| **Governing directive** | `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §4.2, §5.1, §10 |
+| **Deliverables** | `D3LT-ORGANISM-GRAPH-v0.yaml` (full-constitution mirror, derived via the Phase 1 mapping); `tools/organism-graph/validate_graph.py`; `requirements.txt`; `negative-test.yaml` |
+| **Scope** | Machine-readable representation of the **already-ratified** constitution — the FULL mirror (17 organs, 22 register edges, §4 regulatory topology, 8 fractures) per ALIGN-001, not the RS→Loyalty slice; no new authority introduced. RS→Loyalty (e3) is the deep exemplar. |
+| **Prerequisite** | Phase 1 gate passed |
+| **Status** | **Gate passed 2026-07-07** |
+
+**Completion gate (Phase 2):**
+
+- every node/edge in the YAML traces to an organ card or relationship card in
+  the ratified markdown (no orphan authority);
+- `validate_graph.py` passes against `organism.schema.json`;
+- every node/edge carries evidence and confidence;
+- the YAML does **not** model tables, DTOs, routes, components, migrations,
+  tests, commits, or files (per `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §4.2).
+
+> **Gate passed 2026-07-07 (ALIGN-001 scope).** `D3LT-ORGANISM-GRAPH-v0.yaml`
+> validates GREEN: 47 nodes (1 organism, 9 invariants, 17 organs, 4 mechanisms,
+> 2 suborgans, 1 input, exemplar entities, 8 fractures) + 34 edges (all 22
+> register edges e1..e22, 10 constitutional with full regulation blocks, +
+> structural). Tier A (mirror completeness) and Tier B (RS→Loyalty deep exemplar:
+> e3 absent-regulation + null recovery-owner + contested authorship modeled as
+> *disputed*) enforced by `validate_graph.py`; FR-4 negative test rejects a
+> malformed fixture. **Carried finding for Phase 3:** the mapping-note §1 suborgan
+> id rule (`.`→`--`) conflicts with the frozen schema node-id regex (single-hyphen
+> only); node ids were conformed to the schema (`table-context-service-tia`). Phase 3
+> should reconcile the mapping note or bump the schema, not silently re-diverge.
+
+---
+
+### Phase 3 — Read-Only Traversal Layer
+
+| Field | Value |
+|---|---|
+| **Governing directive** | `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §4.3, §10 |
+| **Deliverables** | `tools/organism-graph/load_graph.py`, `queries.py` (NetworkX), `golden_questions.yaml`, `run_golden.py` |
+| **Scope** | At least the 8 canned queries required by `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §11; read-only |
+| **Prerequisite** | Phase 2 gate passed |
+| **Status** | **Gate passed 2026-07-07** |
+
+**Completion gate (Phase 3):**
+
+- Python loads the ratified YAML;
+- at least 8 of the canned queries in `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §4.3
+  return correct results;
+- the layer performs **no** writes to the ratified graph (read-only proven);
+- outputs are YAML/markdown reports only.
+
+> **Gate passed 2026-07-07.** `load_graph.py` loads the ratified sidecar through
+> the Phase-2 validator (fail-closed: the malformed `negative-test.yaml` is
+> refused) into a **frozen** NetworkX `MultiDiGraph` (47 nodes / 34 edges, edges
+> keyed by constitutional id). `queries.py` exposes **12** pure traversals, each
+> returning `result` + `traversal_evidence` in the §5 machine-consumable shape.
+> `run_golden.py` asserts **11/11** golden questions GREEN against the built graph
+> (real ids, `must_include` **and** `must_exclude`) — exceeding the ≥8 bar — and
+> **proves read-only** (no writers; frozen graph rejects `add_node`; a full query
+> sweep leaves node/edge counts unchanged). Two honest limitations held, not faked:
+> `get_surfaces_rendering` returns `[]` (no `surface` nodes in v0) and asserts
+> nothing. **Carried Phase-2 finding RESOLVED:** the suborgan-id rule was
+> reconciled to single-hyphen in `ORG-GRAPH-CARD-TO-GRAPH-MAPPING-001` §1/§4 (D-5)
+> to match the frozen schema regex — the schema was **not** re-frozen/bumped.
+> Phase 4 unblocked.
+
+---
+
+### Phase 4 — Steward Ruling (RatingSlip → Loyalty Prototype)
+
+| Field | Value |
+|---|---|
+| **Governing directive** | `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §4.4, §9, §11 |
+| **Deliverable** | `tools/organism-graph/steward_report.py`; one admission ruling for the RatingSlip → Loyalty accrual fracture, in the §4.4 `steward_ruling` shape |
+| **Scope** | The narrow prototype edge only — RatingSlipService organ, LoyaltyService organ, accrual basis, close-time settlement, ledger movement, the known split-brain/settlement fracture, relevant surfaces, regulatory status, deferred slices |
+| **Explicitly excluded** | Full Neo4j, full repo ingestion, all bounded contexts, autonomous mutation, graph visualization, LangGraph, full RAG ingestion, automatic PRD/ADR generation, code modification (per `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §9 Out of scope) |
+| **Prerequisite** | Phase 3 gate passed |
+
+**Completion gate (Phase 4) — equals the alignment directive's §11 completion
+criteria, now fully satisfied across Phases 0–4:**
+
+- Steward consumes traversal output;
+- Steward produces one admission ruling for the RatingSlip → Loyalty fracture;
+- no agent can directly mutate the graph;
+- graph deltas require evidence and review (`ORG-GRAPH-DIRECTION-ALIGNMENT-001` §5.2);
+- RAG is treated as evidence retrieval, not authority (§7);
+- Git/code topology remains an overlay, not the constitution (§8).
+
+---
+
+## 4. Deferred (Post-v0, Explicitly Not Sequenced Here)
+
+These are named in the alignment directive as out of scope for the prototype
+and are **not** admitted by this ledger. They require a new directive before
+any phase is opened:
+
+- machine-readable graph delta *mutation* pipeline beyond manual review;
+- implementation-topology overlay / Git Nexus code graph (`ORG-GRAPH-DIRECTION-ALIGNMENT-001` §8);
+- full RAG ingestion and contradiction-discovery automation (§7);
+- expansion of the graph beyond the RatingSlip → Loyalty prototype to all organs;
+- graph visualization, Neo4j, LangGraph runtime.
+
+---
+
+## 5. Ledger State
+
+```yaml
+phases:
+  phase_0_constitution_markdown:
+    status: ratified
+    gate: passed
+    ratified_on: 2026-07-07
+  phase_1_schema_and_mapping:
+    status: gate_passed
+    gate: passed
+    completed_on: 2026-07-07
+    deliverables:
+      - organism.schema.json (valid Draft 2020-12; taxonomies frozen)
+      - ORG-GRAPH-CARD-TO-GRAPH-MAPPING-001.md (deterministic transform; §12 Loyalty round-trip validated)
+  phase_2_yaml_sidecar:
+    status: gate_passed
+    gate: passed
+    completed_on: 2026-07-07
+    scope: full_constitution_mirror   # ALIGN-001 (not the RS->Loyalty slice)
+    deliverables:
+      - D3LT-ORGANISM-GRAPH-v0.yaml (47 nodes / 34 edges; 17 organs, 22 register edges, 8 fractures; validates GREEN)
+      - tools/organism-graph/validate_graph.py (schema + referential + evidence-existence + Tier A/B checks)
+      - tools/organism-graph/requirements.txt (pyyaml, jsonschema)
+      - tools/organism-graph/negative-test.yaml (FR-4 malformed fixture; correctly rejected)
+    carried_findings:
+      - mapping-note-suborgan-id-rule-vs-schema-regex (single-hyphen conformed; reconcile in Phase 3)
+  phase_3_traversal_layer:
+    status: gate_passed
+    gate: passed
+    completed_on: 2026-07-07
+    deliverables:
+      - tools/organism-graph/load_graph.py (fail-closed loader -> frozen MultiDiGraph, edges keyed by id)
+      - tools/organism-graph/queries.py (12 pure traversals; result + traversal_evidence; §5 Phase-4 contract)
+      - tools/organism-graph/golden_questions.yaml (11 golden questions; real ids; must_include + must_exclude)
+      - tools/organism-graph/run_golden.py (11/11 GREEN; read-only proof)
+      - tools/organism-graph/requirements.txt (+= networkx>=3.0)
+    resolved_findings:
+      - mapping-note-suborgan-id-rule-vs-schema-regex -> reconciled to single-hyphen (MAPPING-001 §1/§4 D-5); schema NOT bumped
+      - three-maps-federation-id-namespace-split-brain -> pinned to as-built ids (loyalty-service/e3/meaning-accrual-basis). FIB federation examples corrected + id_namespace line added (FIB §Map federation, lines ~472/516); directive §8 gained a federation pointer; MAPPING-001 §1 declared the join-key authority + register→organ crosswalk. Prefixed-slug alt rejected (would violate ledger invariant #6). Canon-register re-key remains §16-deferred but its target is now decision-free.
+    known_limitations:
+      - get_surfaces_rendering returns [] (no surface nodes projected in v0; implemented, asserts nothing)
+  phase_4_steward_ruling:
+    status: ready_to_start
+    blocked_by: null
+
+current_actionable_phase: phase_4_steward_ruling
+```
+
+---
+
+## 6. Reading Order for an Implementer
+
+```text
+1. Read ORG-GRAPH-DIRECTION-ALIGNMENT-001  (the north star — what the stack is)
+2. Read this ledger                        (the order in which to build it)
+3. Read ORG-CONSTITUTION-DRAFT-001         (execute Phase 0 now)
+4. Return to this ledger between phases     (do not skip a gate)
+```
+
+> One line to remember: **the alignment directive's §11 "v0" is the sum of
+> Phases 0–4, not a single deliverable. Author the constitution, ratify it,
+> freeze the schema, then derive — never the reverse.**

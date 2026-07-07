@@ -1,0 +1,849 @@
+# D3LT-ORGANISM-GRAPH-v0.yaml
+# Machine-readable projection of D3LT-ORGANISM-CONSTITUTION-v0.md (ratified 2026-07-07).
+# Derived artifact — the markdown constitution is authoritative (ORG-GRAPH-DIRECTION-ALIGNMENT-001 §5.1).
+# Built per PRD-H-P2-organism-graph-sidecar-v0.md and ORG-GRAPH-CARD-TO-GRAPH-MAPPING-001.
+#
+# SCOPE (ALIGN-001): FULL-CONSTITUTION MIRROR, not the RS->Loyalty slice.
+#   Tier A (SC-M1..M5): all 17 organs, all 22 register edges (e1..e22), full §4
+#     regulatory topology, all 8 fractures (f-1..f-8). No invented nodes/edges.
+#   Tier B (SC-1..SC-4): RS->Loyalty (e3) is the DEEP exemplar — contested
+#     authorship modeled as *disputed*, e3 absent-regulation + null recovery-owner.
+#
+# v0 resolution (recorded, not hidden): cross-context dependencies are represented
+# by the 22 register edges. Intra-organ explosion (authors/preserves/regulates) is
+# performed only for the e3 deep exemplar + fracture `violates` edges — depth follows
+# the constitution (deep at e3/e17/e19, compact elsewhere). Evidence cites the SRM
+# (source of truth) + the on-disk loyalty split-brain diagnosis + the ADR-024 loyalty
+# migration; the phantom "2026-06-26 audit" is NOT referenced (it does not exist).
+#
+# Provenance field names: asserted_at / valid_from / valid_to / superseded_by
+# (frozen schema; FIB §7.1 ratified_by/invalidated_by naming superseded per ALIGN-001).
+
+graph_version: "0.1.0"
+generated_from:
+  constitution: docs/00-vision/agentic-loop/agentic-harness/D3LT-ORGANISM-CONSTITUTION-v0.md
+  srm_version: "4.27.0"
+asserted_at: 2026-07-07
+
+nodes:
+  # ---------------------------------------------------------------------------
+  # Organism header (§0) + constitutional invariants
+  # ---------------------------------------------------------------------------
+  - id: d3lt
+    type: organism
+    label: d3lt
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "Overview / constitution §0" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    attributes:
+      kind: "casino operational intelligence and accountability system"
+      existential_function: >
+        Preserve a coherent, auditable account of casino floor activity, player
+        participation, financial movement, compliance obligations, table operations,
+        and earned rewards so operators can act without manufacturing competing truths.
+
+  - { id: inv-01, type: invariant, label: "one authored meaning has one owner", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187 cross-context rules" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-02, type: invariant, label: "tenant and casino scope preserved across every exchange", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-03, type: invariant, label: "settled facts are not recomputed from mutable live inputs", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-04, type: invariant, label: "corrections preserve history", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-05, type: invariant, label: "derived surfaces retain provenance and completeness", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1095-1137 measurement" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-06, type: invariant, label: "cross-context obligations are detectable when unfulfilled", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-07, type: invariant, label: "consumers do not acquire authoring authority through convenience", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-08, type: invariant, label: "temporal posture remains explicit", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: inv-09, type: invariant, label: "recovery ownership exists for every critical obligation", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # ---------------------------------------------------------------------------
+  # Organ cards (§2.1–2.17) — all 17 (SC-M1)
+  # ---------------------------------------------------------------------------
+  - id: casino-service
+    type: organ
+    label: CasinoService
+    srm_identity: Foundational Context
+    status: exercised
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L140-186" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "tenant root; global policy and temporal authority; player enrollment" }
+      what:
+        authored_meanings: [casino identity, casino policy/settings, staff roster, enrollment, gaming-day close signal]
+        accepted_facts: []
+      who: { downstream_organs: [ALL tenant-scoped organs] }
+    attributes:
+      forbidden_authority: [domain telemetry, monetary ledger, reward ledger]
+      owned_stores: [casino, casino_settings, company, staff, game_settings, audit_log, report, player_casino, gaming_day_lifecycle]
+    fractures: [f-7]
+
+  - id: player-service
+    type: organ
+    label: PlayerService
+    srm_identity: Identity Context
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L189-279" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "identity source of truth + exclusion/ban/watchlist authority" }
+      what:
+        authored_meanings: [player identity, exclusion status]
+        accepted_facts: [enrollment context from CasinoService]
+      who: { upstream_organs: [CasinoService] }
+    attributes:
+      forbidden_authority: [enrollment, rewards, financial facts]
+      owned_stores: [player, player_exclusion, player_identity]
+    fractures: [f-8]
+
+  - id: visit-service
+    type: organ
+    label: VisitService
+    srm_identity: Operational Session Context
+    status: exercised
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L335-373" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "session lifecycle anchor across three archetypes" }
+      what:
+        authored_meanings: [visit session, visit_kind, session lifecycle]
+        accepted_facts: [player identity + exclusion]
+      who: { upstream_organs: [PlayerService, CasinoService] }
+    attributes:
+      forbidden_authority: [gameplay telemetry, rewards, financial facts]
+      owned_stores: [visit]
+
+  - id: rating-slip-service
+    type: organ
+    label: RatingSlipService
+    srm_identity: Telemetry Context
+    status: exercised
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L376-445" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "gameplay measurement; deterministic theo at close; stores telemetry only" }
+      what:
+        authored_meanings: [rating slip telemetry, pause intervals, pit cash observation, computed_theo_cents]
+        accepted_facts: [visit, table, casino policy snapshot]
+      who: { upstream_organs: [VisitService, TableContextService, CasinoService] }
+    attributes:
+      forbidden_authority: [reward balances/points, monetary ledger, its own player_id]
+      owned_stores: [rating_slip, rating_slip_pause, pit_cash_observation]
+      temporal_postures: [open (live), closed (settled telemetry)]
+    fractures: [f-1]
+
+  - id: loyalty-service
+    type: organ
+    label: LoyaltyService
+    srm_identity: Reward Context
+    status: fractured
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L449-491" }
+      - { source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "transform eligible play into immutable reward movement; govern spendability; sole reward SoT" }
+      what:
+        authored_meanings: [loyalty movement, accrual settlement, redemption, promo issuance, valuation policy, liability snapshot]
+        accepted_facts: [rated-play telemetry, visit_kind, casino policy]
+        preserved_memory: [loyalty_ledger, player_loyalty, loyalty_liability_snapshot]
+      how: { failure_detection: incomplete, recovery_actions: incomplete }
+      who: { upstream_organs: [RatingSlipService, VisitService, CasinoService] }
+    attributes:
+      forbidden_authority: [gameplay telemetry, visit lifecycle, financial ledger fact]
+      prohibited_writers: [recognition-service direct ledger mutation]
+      temporal_postures: [live estimate, settled movement, current position]
+      settlement_boundaries: [base accrual settlement, redemption settlement]
+    fractures: [f-1, f-2]
+
+  - id: table-context-service
+    type: organ
+    label: TableContextService
+    srm_identity: Operational Telemetry Context
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L495-635" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "table lifecycle, operational telemetry, non-monetary chip custody, TIA subdomain" }
+      what:
+        authored_meanings: [table state, session lifecycle, fills/credits/drops, attestations, TIA drop estimate]
+        accepted_facts: [floor_layout.activated, game config, open-slip guard, table_buyin_telemetry]
+      who: { upstream_organs: [FloorLayoutService, CasinoService, RatingSlipService] }
+    attributes:
+      forbidden_authority: [monetary ledgers, CTR/SAR thresholds, reward ledger, floor design]
+      note: "TIA subdomain implementation gate OPEN -> partial"
+    fractures: [f-3]
+
+  - id: floor-layout-service
+    type: organ
+    label: FloorLayoutService
+    srm_identity: Design & Activation Context
+    status: pressure_tested
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L639-696" }
+      - { source_type: sec, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "SEC-006 full RLS" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "floor design, versioning, single-active-layout activation authority" }
+      what:
+        authored_meanings: [floor layout, layout version, pit/slot geometry, activation]
+        accepted_facts: [casino scope]
+      who: { upstream_organs: [CasinoService] }
+    attributes:
+      forbidden_authority: [table operational state]
+      owned_stores: [floor_layout, floor_layout_version, floor_pit, floor_table_slot, floor_layout_activation]
+
+  - id: player-financial-service
+    type: organ
+    label: PlayerFinancialService
+    srm_identity: Finance Context
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L700-778" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "monetary ledger source of truth (append-only) + Wave 2 transport/projection substrate" }
+      what:
+        authored_meanings: [financial transaction, finance projection inputs, projection artifacts]
+        accepted_facts: [visit, narrow RatingSlip table_id lookup, gaming-day close signal]
+        preserved_memory: [player_financial_transaction, finance_outbox, processed_messages, visit_class_a_projection, shift_operational_projection]
+      who: { upstream_organs: [VisitService, RatingSlipService, CasinoService, TableContextService] }
+    attributes:
+      forbidden_authority: [gameplay telemetry, reward ledger, gaming-day lifecycle ownership]
+      note: "Wave 2 internal propagation partial (relay deviation)"
+    fractures: [f-4]
+
+  - id: mtl-service
+    type: organ
+    label: MTLService
+    srm_identity: Compliance Context
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L782-806" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "append-only compliance record with threshold semantics" }
+      what:
+        authored_meanings: [mtl entry, audit note, threshold breach state]
+        accepted_facts: [finance reconciliation, gaming_day + thresholds, optional visit/rating_slip anchors]
+      who: { upstream_organs: [PlayerFinancialService, CasinoService] }
+    attributes:
+      forbidden_authority: [monetary ledger authority, player identity]
+      owned_stores: [mtl_entry, mtl_audit_note]
+
+  - id: player-import-service
+    type: organ
+    label: PlayerImportService
+    srm_identity: Onboarding Context
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L810-866" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "staged import + controlled cross-context merge into identity/enrollment" }
+      what:
+        authored_meanings: [import batch, import row, merge outcome]
+        accepted_facts: [player reads, player_casino reads]
+      who: { upstream_organs: [PlayerService, CasinoService] }
+    attributes:
+      forbidden_authority: [player/enrollment authoring except via SECURITY DEFINER RPC]
+      note: "only sanctioned cross-organ write path (rpc_import_execute) — watch for authority drift"
+
+  - id: shift-intelligence-service
+    type: organ
+    label: ShiftIntelligenceService
+    srm_identity: Operational Context (Reporting / Shift Intelligence)
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L870-931" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "anomaly detection, rolling baselines, alert lifecycle + acknowledgment audit" }
+      what:
+        authored_meanings: [rolling baseline, shift alert, acknowledgment, alert-quality telemetry]
+        accepted_facts: [table metric RPCs, casino_settings, gaming-day derivation]
+      who: { upstream_organs: [TableContextService, CasinoService] }
+    attributes:
+      forbidden_authority: [source operational/monetary facts — read-only consumer]
+      owned_stores: [table_metric_baseline, shift_alert, alert_acknowledgment]
+
+  - id: email-service
+    type: organ
+    label: EmailService
+    srm_identity: Operational Context — Pilot (Delivery)
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L934-986" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "pilot delivery effector + append-only send-attempt log" }
+      what:
+        authored_meanings: [email send attempt outcome]
+        accepted_facts: [casino FK, shift report content]
+      who: { upstream_organs: [CasinoService, ShiftIntelligenceService] }
+    attributes:
+      forbidden_authority: [report content authorship]
+      note: "pilot-scoped; Printing (PRD-092/093) is a sibling delivery effector, not a distinct context"
+
+  - id: pilot-containment-service
+    type: organ
+    label: PilotContainmentService
+    srm_identity: Access Governance Context — Pilot
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L989-1055" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "allowlist-gated magic-link authorization (fail-closed)" }
+      what:
+        authored_meanings: [pilot access request state, allowlist entry state]
+        accepted_facts: []
+      who: { downstream_organs: ["/start gateway", sendMagicLinkAction, bootstrap guards] }
+    attributes:
+      forbidden_authority: [admin platform functions beyond approve/reject/revoke/list]
+      note: "expires_at stored but not enforced (DEC-3)"
+
+  - id: player-timeline-service
+    type: organ
+    label: PlayerTimelineService
+    srm_identity: Analytics Context
+    status: declared
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L282-331" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "unified read-only timeline across all organs (no cross-service writes)" }
+      what:
+        authored_meanings: [player_note, player_tag]
+        accepted_facts: [reads from visit, rating_slip, loyalty_ledger, PFT, mtl_entry, promo_coupon, player_casino]
+      who: { upstream_organs: [ALL organs] }
+    attributes:
+      forbidden_authority: [any source-fact authorship]
+      note: "declared / planned (ADR-029); viability_unknown"
+    fractures: [f-6]
+
+  - id: player360-dashboard-service
+    type: organ
+    label: Player360DashboardService
+    srm_identity: Analytics Context (aggregation)
+    status: declared
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L119 ftn 7" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "read-only aggregation across LoyaltyService (+ promo suborgan); owns no tables" }
+      what:
+        authored_meanings: []
+        accepted_facts: [loyalty_ledger, promo_coupon]
+      who: { upstream_organs: [LoyaltyService] }
+    attributes:
+      forbidden_authority: [all authorship]
+      note: "declared / planned (PRD-052); SRM references 'PromoService' which is not a distinct context"
+    fractures: [f-5, f-6]
+
+  - id: client-state-lifecycle
+    type: organ
+    label: Client State Lifecycle
+    srm_identity: Platform / Frontend (ADR-035)
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1058-1091" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "session reset contract — client counterpart to server auth hardening (ADR-030)" }
+      what:
+        authored_meanings: [client session-scoped store state, reset obligation]
+        accepted_facts: [auth state transitions]
+      who: { upstream_organs: [Staff/Auth] }
+    attributes:
+      forbidden_authority: [server-side domain authority]
+      note: "cross-cutting boundary, not a service"
+
+  - id: measurement-layer
+    type: organ
+    label: Measurement Layer
+    srm_identity: Cross-Cutting Read Models (ADR-039)
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1095-1137" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    zachman:
+      why: { constitutional_function: "governed read models spanning organ boundaries; provenance + completeness registry" }
+      what:
+        authored_meanings: [correlation lineage view, rating coverage view]
+        accepted_facts: [rating_slip, PFT, mtl_entry, loyalty_ledger, table_session]
+      who: { upstream_organs: [RatingSlipService, PlayerFinancialService, MTLService, LoyaltyService, TableContextService] }
+    attributes:
+      forbidden_authority: [authorship of any source fact]
+      note: "not owned by any single service; 1 blocked artifact (F-7)"
+    fractures: [f-7]
+
+  # ---------------------------------------------------------------------------
+  # Non-organs (§1.2) — regulatory mechanisms + suborgans + consumed input
+  # ---------------------------------------------------------------------------
+  - { id: mech-staff-auth, type: regulatory_mechanism, label: "Staff/Auth context injection (set_rls_context_from_staff)", confidence: explicit,
+      evidence: [{ source_type: adr, path: supabase/migrations/20251229154020_adr024_loyalty_rpcs.sql, anchor: "ADR-024 context derivation" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { classification: "regulatory mechanism + actor", basis: "staff table owned by CasinoService; stimulates every mutation boundary; authors no domain meaning" } }
+  - { id: mech-audit, type: regulatory_mechanism, label: "AuditService (audit_log append-only)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1119-1123" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { classification: "regulatory mechanism", note: "append-only immutability NOT yet enforced (F-7)" },
+      fractures: [f-7] }
+  - { id: mech-temporal-authority, type: regulatory_mechanism, label: "TemporalAuthority (gaming_day_lifecycle)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "gaming_day_lifecycle owned by CasinoService" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { classification: "regulatory mechanism", basis: "compute_gaming_day close-signal" } }
+  - { id: mech-loyalty-idempotency-key, type: regulatory_mechanism, label: "loyalty_ledger.idempotency_key (partial unique)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L465" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: table-context-service-tia, type: suborgan, label: "TableInventoryAccounting (TIA)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L495-635 ftn 14; SRL-TIA-001" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { parent: table-context-service, basis: "read-time derived semantic authority; ADR-059/060/061" },
+      fractures: [f-3] }
+  - { id: loyalty-service-promo, type: suborgan, label: "Promo (promo_program/coupon)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L449-491 promo tables" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { parent: loyalty-service, basis: "owned within LoyaltyService table set; no separate service" } }
+  - { id: input-table-buyin-telemetry, type: accepted_input, label: "table_buyin_telemetry (consumed input; no owner write)", confidence: inferred,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L495-635 TIA drop input" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # ---------------------------------------------------------------------------
+  # Deep exemplar entities (Tier B — RS->Loyalty accrual)
+  # ---------------------------------------------------------------------------
+  - id: meaning-accrual-basis
+    type: authored_meaning
+    label: "loyalty accrual basis / current balance"
+    confidence: disputed
+    evidence:
+      - { source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5 (L-03 current-balance multiple authors)" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    attributes:
+      contested: true
+      l_codes: [L-03]
+      note: "current-balance / accrual-basis computed in two places; authorship CONTESTED at the settlement boundary (not legitimate dual authorship)"
+
+  - { id: store-loyalty-ledger, type: memory_store, label: "loyalty_ledger (append-only)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L463-467" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  - { id: deferred-issuance, type: deferred_slice, label: "reward / promo issuance", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L449-491 (Loyalty sub-scope, deferred)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: deferred-liability, type: deferred_slice, label: "loyalty liability snapshot", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L449-491 (Loyalty sub-scope, deferred)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: deferred-balance-projection, type: deferred_slice, label: "balance projection", confidence: explicit,
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5 (deferred sub-scope)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # ---------------------------------------------------------------------------
+  # Fracture overlay (§5) — all 8 (SC-M4)
+  # ---------------------------------------------------------------------------
+  - { id: f-1, type: fracture, label: "RS->Loyalty accrual: authority contested at settlement boundary; failure detection + recovery incomplete", confidence: explicit,
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "authority ambiguity + missing regulation", l_codes: [L-03, L-06, L-07], attached_to: [e3, loyalty-service, rating-slip-service] } }
+  - { id: f-2, type: fracture, label: "Loyalty accrual gates A-E FAIL; verdict requires_architecture_decision", confidence: explicit,
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5 (accrual authority)" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "unresolved authority decision", note: "on-disk diagnosis is the proof baseline; the 2026-06-26 audit does not exist and is NOT cited" } }
+  - { id: f-3, type: fracture, label: "TableInventoryAccounting: SRL-TIA-001 admitted but implementation gate OPEN; derived drop-estimate authority not fully proven", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "SRL-TIA-001; ADR-059/060/061" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "projection drift risk", attached_to: [table-context-service-tia, e16] } }
+  - { id: f-4, type: fracture, label: "Finance outbox relay down in prod; GHA trigger deviates from ADR-056 (Vercel cron)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L740-766; ADR-052..056" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "durable-propagation degradation; recovery owner ambiguous", attached_to: [e17, player-financial-service] } }
+  - { id: f-5, type: fracture, label: "Player360Dashboard references 'PromoService' (not a distinct context; promo is a Loyalty suborgan)", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "ftn 7" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "vocabulary overload", attached_to: [player360-dashboard-service] } }
+  - { id: f-6, type: fracture, label: "Two planned analytics read models (Timeline, 360) will span nearly all organs — provenance concentration once built", confidence: inferred,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L282-331, L119" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "propagation/provenance risk (latent)", attached_to: [player-timeline-service, player360-dashboard-service] } }
+  - { id: f-7, type: fracture, label: "audit_log append-only immutability not enforced -> audit-enriched correlation view BLOCKED", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1119-1123" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "regulation absent", attached_to: [casino-service, measurement-layer] } }
+  - { id: f-8, type: fracture, label: "Exclusion enforcement delegated to every downstream consumer's write boundary — obligation completeness distributed, not centrally detectable", confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L257; ADR-042" }],
+      provenance: { asserted_at: 2026-07-07 },
+      attributes: { type: "reconciliation/enforcement leak", attached_to: [player-service, e10] } }
+
+edges:
+  # ===========================================================================
+  # Constitutional relationship register (§3.1) — all 22 (SC-M2)
+  # Pass-4-classified seams carry constitutional:true + a full regulation block (§4).
+  # The remaining register edges are constitutional:false with authority/transport/
+  # status captured in `label` (no §4 regulatory obligation carded for them in v0).
+  # ===========================================================================
+
+  # --- e1 CasinoService -> ALL (broadcast) — Pass 4 ---
+  - id: e1
+    type: propagates
+    from: casino-service
+    to: d3lt
+    label: "E1 CasinoService -> ALL: policy/settings, staff roster, gaming-day signal"
+    constitutional: true
+    confidence: explicit
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1167-1187 (E1)" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: proven
+      authority_owner: casino-service
+      exchanged_meaning: "policy/settings, staff roster, gaming-day signal"
+      recovery_owner: casino-service
+      transport: "DTOs/RPCs"
+
+  # --- e2 Visit -> RS (register) ---
+  - { id: e2, type: consumes, from: rating-slip-service, to: visit-service, constitutional: false, confidence: explicit,
+      label: "E2 Visit -> RS: visit anchor + identity | authority VisitService | visit_id FK + DTO | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L335-373 (E2)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e3 RS -> Loyalty (DEEP EXEMPLAR, Tier B) — Pass 4 (weakest seam) ---
+  - id: e3
+    type: consumes
+    from: loyalty-service
+    to: rating-slip-service
+    label: "E3 RatingSlip -> Loyalty accrual (consumer -> producer)"
+    constitutional: true
+    confidence: disputed
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L432-455, L482-488" }
+      - { source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5" }
+      - { source_type: adr, path: supabase/migrations/20251229154020_adr024_loyalty_rpcs.sql, anchor: "ADR-024 accrual rpc" }
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: absent
+      authority_owner: contested
+      contested: true
+      exchanged_meaning: "rated-play telemetry (basis for theo-derived points)"
+      recovery_owner: null
+      transport: "rating_slip_id FK + telemetry DTO; rpc at close"
+      idempotency: "loyalty_ledger.idempotency_key (partial unique)"
+      failure_detection: incomplete
+      recovery_mechanism: incomplete
+      temporal_posture: "live estimate -> settled movement"
+      ordering: "accrual after close settlement"
+      completion_condition: "ledger movement written idempotently (failure-visibility unproven)"
+    fractures: [f-1, f-2]
+
+  # --- e4 Visit -> Loyalty (register) ---
+  - { id: e4, type: consumes, from: loyalty-service, to: visit-service, constitutional: false, confidence: explicit,
+      label: "E4 Visit -> Loyalty: visit_kind accrual eligibility | authority VisitService | DTO check | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L335-373 (E4)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e5 Visit -> Finance (register) ---
+  - { id: e5, type: consumes, from: player-financial-service, to: visit-service, constitutional: false, confidence: explicit,
+      label: "E5 Visit -> Finance: visit anchor (required) | authority VisitService | visit_id FK | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L335-373 (E5)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e6 RS -> Finance narrow (register) ---
+  - { id: e6, type: consumes, from: player-financial-service, to: rating-slip-service, constitutional: false, confidence: inferred,
+      label: "E6 RS -> Finance: narrow producer-eligibility lookup (table_id) | authority RatingSlip | ADR-057 | implemented_unproven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L376-445 (E6, ADR-057)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e7 Finance -> MTL — Pass 4 ---
+  - id: e7
+    type: consumes
+    from: mtl-service
+    to: player-financial-service
+    label: "E7 Finance -> MTL: reconciliation"
+    constitutional: true
+    confidence: inferred
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L782-806 (E7)" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: partial
+      authority_owner: player-financial-service
+      exchanged_meaning: "reconciliation (Finance fact / MTL compliance)"
+      recovery_owner: null
+      transport: "triggers"
+      idempotency: unknown
+
+  # --- e8 RS -> TableContext open-slip guard (register) ---
+  - { id: e8, type: consumes, from: table-context-service, to: rating-slip-service, constitutional: false, confidence: explicit,
+      label: "E8 RS -> TableContext: open-slip guard | authority RatingSlip | hasOpenSlipsForTable published query | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L376-445 (E8)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e9 FloorLayout -> TableContext — Pass 4 ---
+  - id: e9
+    type: consumes
+    from: table-context-service
+    to: floor-layout-service
+    label: "E9 FloorLayout -> TableContext: active-layout signal"
+    constitutional: true
+    confidence: inferred
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L639-696 (E9)" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: partial
+      authority_owner: floor-layout-service
+      exchanged_meaning: "active-layout signal"
+      recovery_owner: table-context-service
+      transport: "floor_layout.activated event"
+
+  # --- e10 Player -> Visit exclusion — Pass 4 ---
+  - id: e10
+    type: consumes
+    from: visit-service
+    to: player-service
+    label: "E10 Player -> Visit: identity + exclusion status (enforcement delegated)"
+    constitutional: true
+    confidence: explicit
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L189-279 (E10); ADR-042" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: partial
+      authority_owner: player-service
+      exchanged_meaning: "identity + exclusion status"
+      recovery_owner: null
+      transport: "DTO / rpc_get_player_exclusion_status"
+      failure_detection: "enforcement delegated to downstream consumers"
+    fractures: [f-8]
+
+  # --- e11 PlayerImport -> Player (register) ---
+  - { id: e11, type: consumes, from: player-import-service, to: player-service, constitutional: false, confidence: explicit,
+      label: "E11 PlayerImport -> Player: identity reads + INSERT | authority PlayerService | reads + SECURITY DEFINER RPC | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L810-866 (E11)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e12 PlayerImport -> Casino (register) ---
+  - { id: e12, type: consumes, from: player-import-service, to: casino-service, constitutional: false, confidence: explicit,
+      label: "E12 PlayerImport -> Casino: enrollment reads + INSERT | authority CasinoService | reads + SECURITY DEFINER RPC | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L810-866 (E12)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e13 {RatingSlip, Finance, MTL, Loyalty, TableContext} -> Measurement — Pass 4 ---
+  - id: e13
+    type: derives
+    from: measurement-layer
+    to: d3lt
+    label: "E13 {RatingSlip, Finance, MTL, Loyalty, TableContext} -> Measurement Layer: lineage/coverage"
+    constitutional: true
+    confidence: explicit
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1095-1137 (E13)" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: partial
+      authority_owner: "source organs"
+      exchanged_meaning: "lineage/coverage"
+      recovery_owner: null
+      transport: "security_invoker views"
+    fractures: [f-7]
+
+  # --- e14 TableContext -> ShiftIntelligence (register) ---
+  - { id: e14, type: consumes, from: shift-intelligence-service, to: table-context-service, constitutional: false, confidence: explicit,
+      label: "E14 TableContext -> ShiftIntelligence: source metrics | authority TableContext | metric RPCs | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L870-931 (E14)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e15 Casino -> ShiftIntelligence (register) ---
+  - { id: e15, type: consumes, from: shift-intelligence-service, to: casino-service, constitutional: false, confidence: explicit,
+      label: "E15 Casino -> ShiftIntelligence: operational config | authority CasinoService | casino_settings | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L870-931 (E15)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e16 table_buyin_telemetry -> TableContext.TIA — Pass 4 ---
+  - id: e16
+    type: consumes
+    from: table-context-service-tia
+    to: input-table-buyin-telemetry
+    label: "E16 table_buyin_telemetry -> TableContext.TIA: drop estimate input (read-time)"
+    constitutional: true
+    confidence: inferred
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L495-635 (E16)" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: partial
+      authority_owner: table-context-service-tia
+      exchanged_meaning: "drop estimate input (consumed input; no owner write)"
+      recovery_owner: table-context-service
+      transport: "read-time SUM"
+    fractures: [f-3]
+
+  # --- e17 finance_outbox -> projections — Pass 4 ---
+  - id: e17
+    type: propagates
+    from: player-financial-service
+    to: player-financial-service
+    label: "E17 finance_outbox -> {visit_class_a_projection, shift_operational_projection}: Projection Inputs -> artifacts"
+    constitutional: true
+    confidence: explicit
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L740-766 (E17); ADR-052..056" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: partial
+      authority_owner: player-financial-service
+      exchanged_meaning: "immutable semantic envelopes (Projection Inputs -> artifacts)"
+      recovery_owner: null
+      transport: "outbox relay + processed_messages"
+      idempotency: "processed_messages (message_id = event_id)"
+      failure_detection: "delivery_attempts / last_error"
+      recovery_mechanism: "replay by event_id ordering"
+      completion_condition: "processed_messages receipt + projection write share one durable boundary"
+    fractures: [f-4]
+
+  # --- e18 loyalty_outbox -> downstream side effects — Pass 4 ---
+  - id: e18
+    type: propagates
+    from: loyalty-service
+    to: d3lt
+    label: "E18 loyalty_outbox -> downstream side effects: reward side effects"
+    constitutional: true
+    confidence: unknown
+    evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L449-491 (E18)" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: implemented_unproven
+      authority_owner: loyalty-service
+      exchanged_meaning: "reward side effects"
+      recovery_owner: null
+      transport: "outbox"
+
+  # --- e19 Staff/Auth -> ALL mutation boundaries — Pass 4 (best-regulated seam) ---
+  - id: e19
+    type: regulates
+    from: mech-staff-auth
+    to: d3lt
+    label: "E19 Staff/Auth -> ALL mutation boundaries: authoritative actor/casino context"
+    constitutional: true
+    confidence: explicit
+    evidence: [{ source_type: adr, path: supabase/migrations/20251229154020_adr024_loyalty_rpcs.sql, anchor: "set_rls_context_from_staff (ADR-024/030)" }]
+    provenance: { asserted_at: 2026-07-07, valid_from: 2026-07-07, valid_to: null, superseded_by: null }
+    regulation:
+      status: proven
+      authority_owner: "derived (JWT staff_id claim + staff table)"
+      exchanged_meaning: "app.actor_id, app.casino_id, app.staff_role"
+      recovery_owner: platform
+      transport: "set_rls_context_from_staff() via SET LOCAL (pooler-safe)"
+      failure_detection: "RLS denial on missing context"
+
+  # --- e20 PilotContainment -> auth entry points (register) ---
+  - { id: e20, type: regulates, from: pilot-containment-service, to: d3lt, constitutional: false, confidence: explicit,
+      label: "E20 PilotContainment -> auth entry points: allowlist gate | authority PilotContainment | server actions/guards | proven",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L989-1055 (E20)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # --- e21 Loyalty -> Player360 (register, planned) ---
+  - { id: e21, type: derives, from: player360-dashboard-service, to: loyalty-service, constitutional: false, confidence: inferred,
+      label: "E21 Loyalty -> Player360Dashboard: reward history | authority LoyaltyService | read aggregation | DECLARED (planned)",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L119 (E21, planned)" }],
+      provenance: { asserted_at: 2026-07-07 },
+      fractures: [f-5, f-6] }
+
+  # --- e22 ALL -> PlayerTimeline (register, planned) ---
+  - { id: e22, type: derives, from: player-timeline-service, to: d3lt, constitutional: false, confidence: inferred,
+      label: "E22 ALL -> PlayerTimeline: interaction events | authority source organs | UNION ALL view | DECLARED (planned)",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L282-331 (E22, planned)" }],
+      provenance: { asserted_at: 2026-07-07 },
+      fractures: [f-6] }
+
+  # ===========================================================================
+  # Structural edges (constitutional:false) — deep exemplar explosion + fractures
+  # ===========================================================================
+
+  # SC-1: the contested meaning is authored by TWO organs, each DISPUTED — this is
+  # what find_meanings_with_multiple_authors() detects, as a fracture not as canon.
+  - { id: "rating-slip-service--authors-->meaning-accrual-basis", type: authors,
+      from: rating-slip-service, to: meaning-accrual-basis, constitutional: false, confidence: disputed,
+      label: "RatingSlip claims the accrual basis (telemetry side) — CONTESTED",
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5 (L-03)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "loyalty-service--authors-->meaning-accrual-basis", type: authors,
+      from: loyalty-service, to: meaning-accrual-basis, constitutional: false, confidence: disputed,
+      label: "Loyalty claims the accrual basis (reward side) — CONTESTED",
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5 (L-03)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  - { id: "loyalty-service--preserves-->store-loyalty-ledger", type: preserves,
+      from: loyalty-service, to: store-loyalty-ledger, constitutional: false, confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L451" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "mech-loyalty-idempotency-key--regulates-->store-loyalty-ledger", type: regulates,
+      from: mech-loyalty-idempotency-key, to: store-loyalty-ledger, constitutional: false, confidence: explicit,
+      label: "idempotency_key regulates ledger integrity (the one live regulator on e3)",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L465" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # deferred_to — Loyalty sub-scopes the constitution defers (SC-4)
+  - { id: "loyalty-service--deferred_to-->deferred-issuance", type: deferred_to,
+      from: loyalty-service, to: deferred-issuance, constitutional: false, confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L449-491" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "loyalty-service--deferred_to-->deferred-liability", type: deferred_to,
+      from: loyalty-service, to: deferred-liability, constitutional: false, confidence: explicit,
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L449-491" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "loyalty-service--deferred_to-->deferred-balance-projection", type: deferred_to,
+      from: loyalty-service, to: deferred-balance-projection, constitutional: false, confidence: explicit,
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5" }],
+      provenance: { asserted_at: 2026-07-07 } }
+
+  # violates — fractures contesting invariants (finding preserved, not smoothed)
+  - { id: "f-1--violates-->inv-01", type: violates, from: f-1, to: inv-01, constitutional: false, confidence: explicit,
+      label: "contested authorship violates 'one authored meaning has one owner'",
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "f-1--violates-->inv-09", type: violates, from: f-1, to: inv-09, constitutional: false, confidence: explicit,
+      label: "null recovery-owner violates 'recovery ownership exists for every critical obligation'",
+      evidence: [{ source_type: drift_diagnosis, path: docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md, anchor: "§5 (L-06)" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "f-3--violates-->inv-05", type: violates, from: f-3, to: inv-05, constitutional: false, confidence: explicit,
+      label: "TIA drop-estimate authority unproven violates 'derived surfaces retain provenance'",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "SRL-TIA-001" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "f-7--violates-->inv-05", type: violates, from: f-7, to: inv-05, constitutional: false, confidence: explicit,
+      label: "blocked correlation view violates 'derived surfaces retain provenance and completeness'",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L1119-1123" }],
+      provenance: { asserted_at: 2026-07-07 } }
+  - { id: "f-8--violates-->inv-06", type: violates, from: f-8, to: inv-06, constitutional: false, confidence: explicit,
+      label: "delegated exclusion enforcement violates 'cross-context obligations are detectable when unfulfilled'",
+      evidence: [{ source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L257" }],
+      provenance: { asserted_at: 2026-07-07 } }

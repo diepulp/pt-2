@@ -1,0 +1,31 @@
+# FR-4 negative fixture — MUST be rejected by validate_graph.py --negative.
+# Deliberately malformed: a constitutional edge with a dangling `to` and no
+# regulation block. If this ever validates green, the gate is broken.
+graph_version: "0.1.0"
+generated_from:
+  constitution: docs/00-vision/agentic-loop/agentic-harness/D3LT-ORGANISM-CONSTITUTION-v0.md
+  srm_version: "4.27.0"
+asserted_at: 2026-07-07
+nodes:
+  - id: rating-slip-service
+    type: organ
+    label: RatingSlipService
+    srm_identity: Telemetry Context
+    status: implemented
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L376-445" }
+    provenance: { asserted_at: 2026-07-07 }
+    zachman:
+      why: { constitutional_function: "gameplay measurement" }
+edges:
+  # BUG 1: constitutional:true with no regulation block. BUG 2: `to` dangles.
+  - id: e3
+    type: consumes
+    from: rating-slip-service
+    to: loyalty-service-THAT-DOES-NOT-EXIST
+    constitutional: true
+    confidence: explicit
+    evidence:
+      - { source_type: srm, path: docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md, anchor: "L432-455" }
+    provenance: { asserted_at: 2026-07-07 }

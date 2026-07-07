@@ -1,0 +1,102 @@
+# golden_questions.yaml — the v0 eval (ORG-GRAPH-DIRECTION-ALIGNMENT-001 §11, §13;
+# ORG-GRAPH-P3-TRAVERSAL-ENGINE-PLAN-001 §4). Real ids from the built
+# D3LT-ORGANISM-GRAPH-v0.yaml — NOT illustrative. run_golden.py asserts each entry.
+#
+# On the FULL mirror, finders return multi-element cross-context sets, so an
+# over-broad finder that returns "everything" could pass on must_include alone.
+# `must_exclude` is therefore load-bearing: GREEN means the RIGHT set was found
+# AND the correctly-owned/regulated seams were excluded.
+#
+# Assertion kinds:
+#   set    — result is a list of ids; must_include ⊆ result, must_exclude ∩ result = ∅
+#   set_of — result is a list of dicts; the `field` value collected into a set, then set rules
+#   scalar — result[field] == expect
+#   count  — len(result) == expect (>= if min)
+
+questions:
+  # --- the load-bearing split-brain detector ---
+  - id: gq-split-brain
+    query: find_meanings_with_multiple_authors
+    kind: set_of
+    field: meaning
+    must_include: [meaning-accrual-basis]
+    must_exclude: []                       # no OTHER meaning is dual-authored in v0
+    also_assert:
+      # the one hit must be classified as a fracture, never legitimate canon
+      - path: "0.classification"
+        equals: split_brain_fracture
+
+  # --- organism-wide obligation gaps (six seams, not just e3) ---
+  - id: gq-no-recovery-owner
+    query: find_edges_without_recovery_owner
+    kind: set
+    must_include: [e3, e7, e10, e13, e17, e18]
+    must_exclude: [e1, e9, e16, e19]       # these DO carry a recovery owner
+
+  - id: gq-unregulated
+    query: find_unregulated_edges
+    kind: set
+    must_include: [e3]
+    must_exclude: [e19, e1]                # e19 (Staff/Auth) + e1 (Casino) are proven
+
+  # --- RS->Loyalty deep exemplar (the Phase-4 ruling target) ---
+  - id: gq-e3-status
+    query: get_regulatory_status
+    arg: e3
+    kind: scalar
+    field: status
+    expect: absent
+
+  - id: gq-e3-consumers
+    query: get_downstream_consumers
+    arg: rating-slip-service
+    kind: set
+    must_include: [loyalty-service, player-financial-service, table-context-service]
+    must_exclude: [visit-service, casino-service]
+
+  - id: gq-e3-authored-meaning
+    query: get_authored_meaning
+    arg: meaning-accrual-basis
+    kind: scalar
+    field: split_brain
+    expect: true
+
+  - id: gq-e3-invariants
+    query: get_invariants
+    arg: e3
+    kind: set
+    must_include: [inv-01, inv-09]
+    must_exclude: [inv-05]                 # violated by TIA/audit fractures, not e3
+
+  # --- deferred slices: real sub-scopes, NOT declared organs ---
+  - id: gq-deferred
+    query: get_deferred_slices
+    arg: loyalty-service
+    kind: set
+    must_include: [deferred-issuance, deferred-liability, deferred-balance-projection]
+    must_exclude: [player360-dashboard-service, player-timeline-service]
+
+  # --- fractures scoped to the right organ ---
+  - id: gq-loyalty-fractures
+    query: get_known_fractures
+    arg: loyalty-service
+    kind: set_of
+    field: id
+    must_include: [f-1, f-2]
+    must_exclude: [f-4, f-7]               # belong to Finance / Casino+Measurement
+
+  # --- relationship lookup returns the single constitutional seam e3 ---
+  - id: gq-relationship
+    query: get_relationship
+    arg: [loyalty-service, rating-slip-service]
+    kind: set_of
+    field: id
+    must_include: [e3]
+    must_exclude: [e2, e6]                 # e2/e6 touch rating-slip but not this pair
+
+  # --- known limitation, asserted honestly: no surface nodes in v0 ---
+  - id: gq-surfaces-empty
+    query: get_surfaces_rendering
+    arg: meaning-accrual-basis
+    kind: count
+    expect: 0
