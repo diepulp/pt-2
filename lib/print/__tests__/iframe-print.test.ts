@@ -2,30 +2,56 @@
 
 import { iframePrint } from '../iframe-print';
 
+const DEBUG_KEY = 'NEXT_PUBLIC_LOYALTY_PRINT_DEBUG_VISIBLE_IFRAME';
+
 describe('iframePrint', () => {
   let appendChildSpy: jest.SpyInstance;
   let removeChildSpy: jest.SpyInstance;
+  let savedDebug: string | undefined;
 
   beforeEach(() => {
     appendChildSpy = jest.spyOn(document.body, 'appendChild');
     removeChildSpy = jest.spyOn(document.body, 'removeChild');
     jest.useFakeTimers();
+    // The production default is a HIDDEN off-screen iframe. Force the debug
+    // visible-iframe flag off so ambient .env.local (a developer may enable the
+    // calibration flag) cannot make these assertions non-deterministic.
+    savedDebug = process.env[DEBUG_KEY];
+    delete process.env[DEBUG_KEY];
   });
 
   afterEach(() => {
     appendChildSpy.mockRestore();
     removeChildSpy.mockRestore();
     jest.useRealTimers();
+    if (savedDebug === undefined) {
+      delete process.env[DEBUG_KEY];
+    } else {
+      process.env[DEBUG_KEY] = savedDebug;
+    }
     // Clean up any leftover iframes
     document.querySelectorAll('iframe').forEach((el) => el.remove());
   });
 
-  it('creates hidden iframe and appends to document.body', () => {
+  it('creates hidden off-screen iframe (production default) and appends to document.body', () => {
     iframePrint('<html><body>test</body></html>');
     expect(appendChildSpy).toHaveBeenCalled();
     const iframe = appendChildSpy.mock.calls[0][0] as HTMLIFrameElement;
     expect(iframe.tagName).toBe('IFRAME');
     expect(iframe.style.visibility).toBe('hidden');
+    // Off-screen, zero-size — no on-screen footprint in production.
+    expect(iframe.style.left).toBe('-9999px');
+  });
+
+  it('creates an ON-SCREEN iframe when the debug calibration flag is set (OQ-2)', () => {
+    process.env[DEBUG_KEY] = 'true';
+    iframePrint('<html><body>test</body></html>');
+    const iframe = appendChildSpy.mock.calls[0][0] as HTMLIFrameElement;
+    // Debug branch repositions on-screen with real dimensions (flipping
+    // visibility alone on a -9999px iframe would show nothing).
+    expect(iframe.style.visibility).toBe('visible');
+    expect(iframe.style.width).toBe('80mm');
+    expect(iframe.style.left).not.toBe('-9999px');
   });
 
   it('returns a PrintJob with promise and cleanup', () => {

@@ -8,13 +8,19 @@ export function getSharedStyles(): string {
       box-sizing: border-box;
     }
 
+    /* 80mm thermal roll (Epson TM-T88V), ~72mm printable. 'auto' height makes
+       the page grow to the content so the printer cuts right after the receipt
+       instead of feeding a full default sheet. margin:0 — edge control lives on
+       the body padding below so it never adds page length. */
     @page {
-      margin: 12mm 15mm;
+      size: 80mm auto;
+      margin: 0;
     }
 
     body {
-      margin: 0;
-      padding: 20px;
+      margin: 0 auto;
+      padding: 3mm 4mm;
+      width: 72mm;
       max-width: 72mm;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
         Helvetica, Arial, sans-serif;
