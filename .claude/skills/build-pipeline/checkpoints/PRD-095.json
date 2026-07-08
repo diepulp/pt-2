@@ -1,0 +1,62 @@
+{
+  "id": "PRD-095",
+  "prd_path": "docs/10-prd/PRD-095-browser-iframe-receipt-printing.md",
+  "exec_spec_path": "docs/21-exec-spec/EXEC-095-browser-iframe-receipt-printing.md",
+  "status": "complete",
+  "created_at": "2026-07-08T04:57:00Z",
+  "updated_at": "2026-07-08T05:45:00Z",
+  "approval": "APPROVE_WITH_PATCHES — reviewer verdict; P1-1/P1-2/P2-1/P2-2 patches applied to EXEC-095 and re-validated (PASS)",
+  "review_patches_applied": ["DEC-CONFIG1 closed-enum flag", "WS3 enum acceptance", "WS4 negative surface test", "WS4 static no-authoring import proof", "DoD residual-acceptance artifact"],
+  "gov010_check": "waived:frontmatter-shape only; authorizing ADR-064 exists on disk and ratifies transport; no scaffold expected for FIB-H->PRD pilot slice",
+  "gov010_srl_check": "not_applicable",
+  "complexity_prescreen": "streamlined",
+  "fib_h_ref": "docs/00-vision/iframe-print/FIB-H-POS-BROWSER-IFRAME-PRINTING-001.md",
+  "fib_s_loaded": false,
+  "write_path_classification": "none",
+  "gate_b_classification": "none",
+  "gate_b_presence": "not_applicable",
+  "srl_preflight": "skipped",
+  "gate_a_fidelity": "pass",
+  "temporal_drift": false,
+  "current_phase": 3,
+  "pending_workstreams": [],
+  "completed_workstreams": ["WS1", "WS2", "WS3", "WS4"],
+  "dormant_workstreams": [],
+  "dod": {
+    "type_check": "PASS (exit 0, 0 errors)",
+    "lint": "PASS (all WS4 touched/new files clean, exit 0)",
+    "test_pass": "PASS (106/107 in scope; the single failure — components/loyalty/__tests__/issue-reward-drawer.test.tsx — is PRE-EXISTING and out of scope: reproduced identically with WS3 panel reverted, fails at the confirm/mutation step upstream of any print surface)",
+    "gate_a_fidelity": "pass (no *.int.test.ts touched — browser-only slice, no integration tests)",
+    "gate_b_presence": "not_applicable (gate_b_classification=none)",
+    "e2e_mandate": "not_applicable (write_path_classification=none; browser path authors no fact)"
+  },
+  "artifacts": {
+    "validation": "structural+governance PASSED, 0 warnings",
+    "phase3": {
+      "ws4_gate_test_pass": "PASS — 15/15 in-scope suites green (106 tests). Sole out-of-scope FAIL is pre-existing issue-reward-drawer.test.tsx (1 failed, unrelated to PRD-095, confirmed via WS3-panel-revert isolation).",
+      "ws4_stale_rewrites": "iframe-print.test.ts, iframe-print-ssr.test.ts, use-print-reward.test.ts, print-reward.test.ts — migrated off deleted vocabulary (result.success -> invocation; state 'success' -> print_dialog_opened; dropped deleted _mode/PrintInvocationMode arg).",
+      "ws4_new_tests": "transport-config.test.ts (DEC-CONFIG1 closed-enum fallback table: exact-match only, all garbage -> controlled, call-time read); browser-print-badge.test.tsx (print_unavailable diagnostic render + BINV-1 copy-scan /printed|sent|success|complete|done/ = 0 both states); issuance-result-panel.print.test.tsx (D2 happy path: REAL iframe.contentWindow.print() invoked under browser_iframe_pilot via appendChild-time defineProperty spy + synchronous rAF flatten; asserts print_dialog_opened + Reprint affordance); issuance-result-panel.controlled.test.tsx (P1-2 negative: flag off routes controlled, usePrintReward/iframePrint never called, no BrowserPrintBadge); no-authoring-imports.test.ts (P2-1/BINV-2 AST value-import ban over lib/print/** + browser-print-badge.tsx, ignores import type/export type incl types.ts type-only dtos re-export, positive+negative controls); template-xss.test.ts (D7 real buildCompSlipHtml/buildCouponHtml escape script/img payloads in reward_name/player_name/validation_number).",
+      "ws4_guardrail": "WS2 transport-isolation.test.ts still green (E2/E4 import-ban + zero-arg browser .print() scan intact).",
+      "ws4_no_source_changes": "No WS1-WS3 production source modified by WS4 (test-only slice); no defects surfaced.",
+      "ws4_typecheck": "npm run type-check PASS (exit 0, 0 errors, whole project)."
+    },
+    "phase2": {
+      "ws3_gate_type_check": "PASS (exit 0)",
+      "ws3_files": "lib/print/transport-config.ts (NEW), components/loyalty/browser-print-badge.tsx (NEW), components/loyalty/issuance-result-panel.tsx (dual-branch fork)",
+      "ws3_transport_config": "getPrintTransport()/isBrowserIframePilot(); closed enum NEXT_PUBLIC_LOYALTY_PRINT_TRANSPORT; ONLY exact 'browser_iframe_pilot' activates browser; all else incl missing/invalid -> 'controlled'; read at call time (testable); framework-agnostic",
+      "ws3_dual_branch": "PrintActions dispatcher -> BrowserPrintActions (usePrintReward, bare print(payload)) or ControlledPrintActions (unchanged). Each sub-component owns one hook at top level (no conditional hooks). Browser branch: no member .print() (WS2 lint clean), no mutation (BINV-2), manual reprint = re-call print(payload) (BINV-5), BrowserPrintBadge distinct namespace (BINV-4).",
+      "ws3_binv1_copyscan": "0 banned words (/printed|sent|success|complete|done/) anywhere in browser-print-badge.tsx source (rendered + comments); copy worded around ban ('came out of the printer').",
+      "ws3_regression": "components/loyalty/__tests__/issuance-result-panel.test.tsx 6/6 PASS (controlled default unchanged, FR-9/G5)",
+      "ws3_surface_print_ban": "0 member .print() in code on components/loyalty/** (only bare print(payload) identifier calls); WS2 lint exit 0 on touched files"
+    },
+    "phase1": {
+      "ws1_gate_type_check": "PASS (exit 0)",
+      "ws2_gate_lint": "PASS (touched files lint+prettier clean; route.ts exit 0; config exit 0)",
+      "ws2_guardrail_test": "PASS 5/5 (__tests__/loyalty/printing/transport-isolation.test.ts), scope expanded to app/api/v1/loyalty/printing/**",
+      "ws2_selector_resolution": "USER-DIRECTED REVISION (revisit_ws2_before_ws3): RESTORED the literal broad selector MemberExpression[property.name='print'] (alias-proof, strongest form). Did NOT weaken selector; instead NARROWED the file set — excluded only app/api/v1/loyalty/printing/route.ts (the one legitimate controlled-service printing.print(input) call; server-side, browser print structurally impossible). Compensating controls: (a) import ban services/loyalty/printing/** + use-controlled-print.ts !-> lib/print; (b) guardrail test EXPANDED to scan app/api/v1/loyalty/printing/** for zero-arg browser .print() and lib/print imports. Proven via --stdin: window.print(), aliased p.print(), AND non-call member ref `const x=w.print` all error on operator surface; route.ts controlled call passes (exit 0).",
+      "ws2_boundary_guarantee": "TRUE — on components/loyalty/** + hooks/loyalty/** (operator surface) NO browser print can be introduced directly: window.print(), iframe.contentWindow.print(), iframeWin.print(), alias.print() all rejected. Only server route.ts excluded (test-compensated). WS3 can rely on this boundary.",
+      "ws1_printstate": "idle | printing | print_dialog_opened | print_unavailable; PrintResult={invocation,error}; PrintInvocationMode deleted",
+      "preexisting_env_note": "5 CRLF prettier nits in untouched services/loyalty/printing/agent/* surface only on cold-cache lint on this Windows checkout (git autocrlf). Not a WS2 regression; CI (Linux/LF) clean."
+    }
+  }
+}

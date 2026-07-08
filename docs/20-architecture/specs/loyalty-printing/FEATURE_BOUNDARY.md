@@ -91,9 +91,58 @@ fib_amendment_required: false                        # FIB-H/FIB-S already scope
 
 ---
 
+## Pilot Transport Exception (RATIFIED via ADR-064)
+
+> **Status:** RATIFIED — authority **[ADR-064](../../../80-adrs/ADR-064-loyalty-printing-browser-pilot-transport-exception.md)**
+> (Accepted 2026-07-07, Lead Architect + product-owner). Raised by **PRD-095 — Browser Iframe Receipt Printing
+> (Pilot Transport)** as its `Draft → Approved` precondition (PRD-095 §0 GATE-BOUNDARY-1).
+>
+> **Reviewer decision — escalated to a short ADR (not a bare boundary amendment).** The reconciliation was raised
+> to ADR altitude because (a) the *"HTML preview-only on this surface"* constraint is an **ADR-062 D6** decision
+> and the *"explicit operational decision"* fallback model is an **ADR-062 D4 / ADR-063 D7** decision — a
+> downstream FEATURE_BOUNDARY amendment cannot authoritatively scope a frozen ADR clause; and (b) the CLS-007
+> classification standard requires an ADR when **delivery** is affected, which a new print transport is. ADR-064
+> is *additive* (extends ADR-062); it does not reopen ADR-062/063 transport, D1–D8, `print_attempt`, or ADR-045.
+> Neither ADR bans iframe printing categorically — D4 explicitly permits browser printing on the surface via an
+> explicit operational decision, which this transport instantiates (ADR-064 D1).
+
+**Context.** The boundary above states, for the controlled agent path, that *"HTML/iframe is preview-only on this
+surface"* (see the "Owns (code, not DB)" and `html-preview-renderer` `canonical:false` guard). PRD-095 introduces
+a **separate, explicitly-configured, browser-mediated pilot print transport** on the same loyalty issuance/print-
+result surface, which activates iframe **printing** and therefore needs an explicit carve-out.
+
+```yaml
+amendment: browser_iframe_pilot_transport_exception
+decision: >
+  HTML/iframe remains preview-only for the controlled agent path (PRD-092/PRD-093, ADR-062/063 unchanged),
+  but MAY be used as the active print transport on the explicitly-configured browser pilot surface (PRD-095).
+constraints:            # all mandatory; mirror PRD-095 BINV-1..5
+  - invocation_only_truth                 # never claim physical print success (dialog/afterprint are UI signals only)
+  - no_print_attempt_authored             # browser path writes no print_attempt row; no new RLS lane/role
+  - no_controlled_path_fallback           # never a silent window.print() fallback inside the controlled path (INV-5)
+  - no_controlled_vocabulary_reuse        # must NOT emit requested|submitted|failed|unknown; distinct label namespace
+  - no_physical_print_success_claim
+  - explicit_pilot_configuration_only     # mutually exclusive with the controlled agent path per deployment/config
+scope: single_surface                     # loyalty issuance/print-result surface only; not a general policy change
+does_not_touch:
+  - controlled agent path (services/loyalty/printing/*)
+  - print_attempt schema / lifecycle / RPCs
+  - ADR-062 / ADR-063 decisions
+  - ADR-045 off-surface window.print() for non-loyalty documents
+escalate_to_short_adr_if:
+  - ADR-062/063 interpreted as banning iframe printing categorically
+  - exception affects more than this one pilot surface
+  - downstream teams need durable architecture precedent
+```
+
+**Ratification:** RATIFIED via **ADR-064** — approver: Lead Architect + product-owner   date: 2026-07-07
+
+---
+
 ## Validation Checklist (srm-ownership gate)
 
 - [x] Ownership sentence is clear and specific
 - [x] All tables written are listed (`print_attempt`; `printer_target` flagged for RFC confirmation)
 - [x] Cross-context contracts identified (`PrintableInstrumentDTO`)
 - [x] Owner service has explicit responsibility (physical-output integration; authors no reward fact)
+- [x] **Pilot Transport Exception ratified** (PRD-095 GATE-BOUNDARY-1) — via ADR-064 (2026-07-07)

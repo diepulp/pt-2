@@ -699,9 +699,27 @@ const eslintConfig = [
       ],
     },
   },
-  // PRD-092 WS8: UI / hook / route loyalty printing surface — ban window.print()
-  // and device-brand vocabulary. No collision: no other block sets
-  // no-restricted-syntax for these paths.
+  // PRD-092 WS8 + PRD-095 WS2: UI / hook / route loyalty printing surface —
+  // ban browser print() and device-brand vocabulary. No collision: no other
+  // block sets no-restricted-syntax for these paths.
+  //
+  // PRD-095 WS2 (FR-13b / BINV-3): the browser-print ban uses the BROAD, exact
+  // selector `MemberExpression[property.name='print']` (bare property, ANY
+  // object). This is the strongest form — it is alias-proof: keying on the
+  // property alone catches `window.print()`, `iframeWin.print()`, AND an aliased
+  // `const w = iframe.contentWindow; w.print()`, which the previous
+  // `object.name='window'` selector missed. The selector is deliberately NOT
+  // weakened to accommodate the one legitimate controlled-service call
+  // `printing.print(input)` (app/api/v1/loyalty/printing/route.ts:85); instead
+  // the FILE SET is narrowed — that route file is excluded via `ignores` below,
+  // because on a server route `.print()` is a domain method, never browser
+  // print (window.print() is structurally impossible server-side). The
+  // controlled route's isolation is instead proven by the WS2 import ban + the
+  // guardrail test (which asserts app/api/v1/loyalty/printing/** contains no
+  // ZERO-ARG browser `.print()`), per EXEC-095 WS2 scoping ("the lint block is
+  // for the loyalty surface; controlled-service protection is handled
+  // elsewhere"). Do NOT re-broaden `ignores` to spare additional files without
+  // an equivalent guardrail-test compensation.
   {
     files: [
       'components/loyalty/**/*.ts',
@@ -715,15 +733,20 @@ const eslintConfig = [
       '**/*.spec.ts',
       '**/*.spec.tsx',
       '**/__tests__/**',
+      // Controlled-service print(payload) call, NOT browser print — the
+      // controlled route legitimately invokes `printing.print(input)`. Excluded
+      // from the broad `.print()` ban (file-set narrowing, not selector
+      // weakening); browser print here is impossible (server-side) and the
+      // guardrail test still proves no zero-arg browser print reaches this path.
+      'app/api/v1/loyalty/printing/route.ts',
     ],
     rules: {
       'no-restricted-syntax': [
         'error',
         {
-          selector:
-            "MemberExpression[object.name='window'][property.name='print']",
+          selector: "MemberExpression[property.name='print']",
           message:
-            'NFR-5 boundary: window.print() is forbidden on the loyalty surface — route through useControlledPrint → POST /api/v1/loyalty/printing.',
+            'NFR-5 / BINV-3 boundary: browser print — window.print() / iframeWin.print() / aliased contentWindow.print() — is forbidden on the loyalty surface. The controlled path routes through useControlledPrint → POST /api/v1/loyalty/printing; the browser iframe pilot transport lives only under lib/print (PRD-095).',
         },
         {
           selector: 'Literal[value=/epson|esc[\\s\\-/]?pos/i]',
@@ -735,6 +758,58 @@ const eslintConfig = [
             'Literal[value=/winspool|startdocprinter|writeprinter|pdatatype/i]',
           message:
             'GATE-PLATFORM-1 / NFR-5: Win32 winspool API vocabulary must stay below the adapter boundary, never in the loyalty UI / route surface.',
+        },
+      ],
+    },
+  },
+  // ==========================================================================
+  // PRD-095 WS2 (FR-13a / BINV-3 / PRD-093 INV-5): Transport isolation import ban.
+  // The controlled print orchestration must NEVER import the dormant browser
+  // iframe transport (lib/print/*) — that edge would reintroduce the silent
+  // fallback BINV-3 / INV-5 forbid. VERIFIED CLEAN at spec time (no controlled
+  // -path file imports @/lib/print today; lib/print has zero external consumers);
+  // this ban prevents a FUTURE violation and is asserted by the WS2 guardrail
+  // test (__tests__/loyalty/printing/transport-isolation.test.ts).
+  //
+  // NOTE: flat-config REPLACES (does not merge) a same-id rule across matching
+  // blocks. This block therefore RE-DECLARES the PRD-022 player-dashboard import
+  // patterns (from the **/*.ts block above, which these files also match) so the
+  // lib/print ban is ADDED to — not swapped in for — the existing guardrail.
+  // ==========================================================================
+  {
+    files: [
+      'services/loyalty/printing/**/*.ts',
+      'hooks/loyalty/use-controlled-print.ts',
+    ],
+    ignores: ['**/*.test.ts', '**/*.spec.ts', '**/__tests__/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/lib/print', '@/lib/print/*', '**/lib/print/*'],
+              message:
+                'PRD-095 FR-13a / BINV-3 / PRD-093 INV-5: the controlled print orchestration must not import the browser iframe transport (lib/print/*). The two transports are mutually exclusive with no silent fallback.',
+            },
+            // Re-declared from the PRD-022 **/*.ts block (flat-config replaces,
+            // does not merge, a same-id rule for a file matched by both blocks).
+            {
+              group: [
+                '@/components/player-dashboard/*Panel*',
+                '@/components/player-dashboard/*Notes*',
+                '@/components/player-dashboard/*Metrics*',
+                '@/components/player-dashboard/*Compliance*',
+                '@/components/player-dashboard/*Activity*',
+                '@/components/player-dashboard/*Timeline*',
+                '@/components/player-dashboard/*Profile*',
+                '@/components/player-dashboard/*Loyalty*',
+                '@/components/player-dashboard/*Session*',
+              ],
+              message:
+                'Detail panels must be imported from components/player-360/. See PRD-022.',
+            },
+          ],
         },
       ],
     },

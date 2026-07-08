@@ -76,7 +76,7 @@ describe('iframePrint', () => {
 
     const job = iframePrint('<html><body>test</body></html>');
     const result = await job.promise;
-    expect(result.success).toBe(false);
+    expect(result.invocation).toBe('print_unavailable');
     expect(result.error).toContain('iframe');
 
     (document.createElement as jest.Mock).mockRestore();
@@ -90,7 +90,7 @@ describe('iframePrint', () => {
 
     const job = iframePrint('<html><body>test</body></html>');
     const result = await job.promise;
-    expect(result.success).toBe(false);
+    expect(result.invocation).toBe('print_unavailable');
     expect(result.error).toBe('Simulated failure');
 
     (document.createElement as jest.Mock).mockRestore();

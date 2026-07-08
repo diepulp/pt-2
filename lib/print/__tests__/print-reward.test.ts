@@ -7,7 +7,7 @@ import { buildCouponHtml } from '../templates/coupon';
 import type { CompFulfillmentPayload, PrintJob } from '../types';
 
 const mockPrintJob: PrintJob = {
-  promise: Promise.resolve({ success: true }),
+  promise: Promise.resolve({ invocation: 'print_dialog_opened' }),
   cleanup: jest.fn(),
 };
 
