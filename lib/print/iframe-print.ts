@@ -69,12 +69,14 @@ export function iframePrint(htmlContent: string): PrintJob {
       if (isDebugVisibleIframe()) {
         // Pilot calibration only (OQ-2): reposition on-screen with real
         // dimensions so the 72mm layout can be eyeballed before committing
-        // paper. Never the production default.
+        // paper. Never the production default. Height is sized to the receipt
+        // content AFTER it is written (below) so the preview reflects the TRUE
+        // printed length — not a full viewport of blank paper.
         iframe.style.position = 'fixed';
         iframe.style.left = '0';
         iframe.style.top = '0';
         iframe.style.width = '80mm';
-        iframe.style.height = '100vh';
+        iframe.style.height = 'auto';
         iframe.style.visibility = 'visible';
         iframe.style.zIndex = '2147483647';
         iframe.style.border = '2px solid #000';
@@ -108,6 +110,20 @@ export function iframePrint(htmlContent: string): PrintJob {
       // pattern for injecting content into same-origin iframes (no alternative)
       iframeDoc.write(htmlContent);
       iframeDoc.close();
+
+      if (isDebugVisibleIframe()) {
+        // Collapse the on-screen calibration iframe to the receipt content so
+        // its rendered height equals the real receipt length (the printed
+        // output is governed by @page size:80mm auto, independent of this
+        // element's box). Measured after write; guarded for jsdom (scrollHeight 0).
+        const contentHeight =
+          iframeDoc.documentElement?.scrollHeight ||
+          iframeDoc.body?.scrollHeight ||
+          0;
+        if (contentHeight > 0) {
+          iframe.style.height = `${contentHeight}px`;
+        }
+      }
 
       // afterprint listener — fires when print dialog closes
       const onAfterPrint = () => {
