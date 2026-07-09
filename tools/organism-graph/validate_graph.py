@@ -33,6 +33,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -51,8 +52,11 @@ except ImportError:  # pragma: no cover
 # tools/organism-graph/validate_graph.py -> parents[2] == repo root
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HARNESS_DIR = REPO_ROOT / "docs" / "00-vision" / "agentic-loop" / "agentic-harness"
-SCHEMA_PATH = HARNESS_DIR / "organism.schema.json"
-SIDECAR_PATH = HARNESS_DIR / "D3LT-ORGANISM-GRAPH-v0.yaml"
+# Canonical source-of-truth artifacts live under 40-deliverables/ (2026-07-08 reorg).
+DELIVERABLES_DIR = HARNESS_DIR / "40-deliverables"
+SCHEMA_PATH = DELIVERABLES_DIR / "organism.schema.json"
+SIDECAR_PATH = DELIVERABLES_DIR / "D3LT-ORGANISM-GRAPH-v0.yaml"
+CONSTITUTION_PATH = DELIVERABLES_DIR / "D3LT-ORGANISM-CONSTITUTION-v0.md"
 NEGATIVE_PATH = Path(__file__).resolve().parent / "negative-test.yaml"
 
 # --- Tier A expected inventory (mirror of the ratified constitution) -----------
@@ -176,8 +180,21 @@ def check_confidence_authority(doc, rep: Report) -> None:
         )
 
 
+def check_provenance_pointer(doc, rep: Report) -> None:
+    """The sidecar's generated_from.constitution must resolve on disk. It is the
+    ONLY field binding the projection to its ratified source, yet it lives
+    outside evidence[] so no other check touches it — a dangling pointer (e.g.
+    a pre-reorg path) silently detaches the mirror from its constitution."""
+    gen = doc.get("generated_from") or {}
+    const = gen.get("constitution")
+    if not const:
+        rep.err("[provenance] generated_from.constitution is missing")
+    elif not (REPO_ROOT / const).is_file():
+        rep.err(f"[provenance] generated_from.constitution does not resolve on disk: {const}")
+
+
 def check_tier_a_completeness(doc, nodes, rep: Report) -> None:
-    """SC-M1/M2/M4 — the empty-diff completeness check."""
+    """SC-M1/M2/M4/M5 — the (now bidirectional) empty-diff completeness check."""
     organs = {nid for nid, n in nodes.items() if n.get("type") == "organ"}
     edges = {e.get("id") for e in doc.get("edges", [])}
     fractures = {nid for nid, n in nodes.items() if n.get("type") == "fracture"}
@@ -191,6 +208,22 @@ def check_tier_a_completeness(doc, nodes, rep: Report) -> None:
         rep.err(f"[tierA] missing register edges (SC-M2): {sorted(missing_edges)}")
     if missing_fr:
         rep.err(f"[tierA] missing fractures (SC-M4): {sorted(missing_fr)}")
+
+    # Reverse diff (SC-M5 "no invention") — the OTHER half of the empty-diff:
+    # flag any inventory the ratified constitution does not declare. The edge
+    # check is scoped to register ids (e1..e22) so structural exemplar edges
+    # (e.g. f-1--violates-->inv-01, e3--authors-->meaning-*) are not misread as
+    # invented register edges.
+    register_edges = {e for e in edges if isinstance(e, str) and re.fullmatch(r"e\d+", e)}
+    invented_organs = organs - EXPECTED_ORGANS
+    invented_edges = register_edges - EXPECTED_EDGES
+    invented_fr = fractures - EXPECTED_FRACTURES
+    if invented_organs:
+        rep.err(f"[tierA] invented organs beyond constitution (SC-M5): {sorted(invented_organs)}")
+    if invented_edges:
+        rep.err(f"[tierA] invented register edges beyond constitution (SC-M5): {sorted(invented_edges)}")
+    if invented_fr:
+        rep.err(f"[tierA] invented fractures beyond constitution (SC-M5): {sorted(invented_fr)}")
 
     # Planned organs must be present as declared (SC-M1), not deferred_slice.
     for planned in ("player-timeline-service", "player360-dashboard-service"):
@@ -246,8 +279,62 @@ def validate(doc, schema) -> Report:
     check_evidence(doc, nodes, rep)
     check_constitutional_edges(doc, rep)
     check_confidence_authority(doc, rep)
+    check_provenance_pointer(doc, rep)
     check_tier_a_completeness(doc, nodes, rep)
     check_tier_b_exemplar(doc, nodes, rep)
+    return rep
+
+
+def self_test_constants_vs_constitution() -> Report:
+    """DRIFT DETECTOR — NOT the runtime gate. Reconciles the hand-transcribed
+    EXPECTED_* constants against the ratified constitution's three frozen tables
+    so the two human copies (constant + markdown) cannot silently diverge. Run
+    at amendment time; its failure mode is 'self-test RED, go re-transcribe',
+    never a silently-green gate. The only fragile parser in the tool lives HERE,
+    quarantined off the gate path (validate() never calls it).
+
+    Coverage honesty: edge ids (§3.1 `| E<n> |`) and fracture ids (§5
+    `| **F-<n>** |`) are cleanly derivable and checked by exact id set. Organ
+    node ids are kebab-case with NO canonical transform in the markdown
+    (`**CasinoService**` -> `casino-service`), so organs are reconciled by
+    COUNT of §2.<n> sections only — a rename that preserves the count is not
+    caught here and remains a human-review responsibility."""
+    rep = Report()
+    if not CONSTITUTION_PATH.is_file():
+        rep.err(f"[self-test] constitution not found: {CONSTITUTION_PATH}")
+        return rep
+    lines = CONSTITUTION_PATH.read_text(encoding="utf-8").splitlines()
+
+    # Organs — count §2.<n> headers (### 2.1 .. ### 2.17).
+    organ_secs = {int(m.group(1)) for ln in lines if (m := re.match(r"### 2\.(\d+)\b", ln))}
+    if len(organ_secs) != len(EXPECTED_ORGANS):
+        rep.err(f"[self-test] organ count drift: constitution §2 has "
+                f"{len(organ_secs)} organ sections, EXPECTED_ORGANS has "
+                f"{len(EXPECTED_ORGANS)}")
+
+    # Edges — scope to the §3.1 register table (### 3.1 .. ### 3.2).
+    in_reg = False
+    edge_ids: set[str] = set()
+    for ln in lines:
+        if re.match(r"### 3\.1\b", ln):
+            in_reg = True
+            continue
+        if in_reg and re.match(r"### 3\.2\b", ln):
+            break
+        if in_reg and (m := re.match(r"\| E(\d+) \|", ln)):
+            edge_ids.add(f"e{m.group(1)}")
+    if edge_ids != EXPECTED_EDGES:
+        rep.err(f"[self-test] edge id drift vs §3.1: "
+                f"missing={sorted(EXPECTED_EDGES - edge_ids)} "
+                f"extra={sorted(edge_ids - EXPECTED_EDGES)}")
+
+    # Fractures — the §5 summary table rows `| **F-<n>** |`.
+    fr_ids = {f"f-{m.group(1)}" for ln in lines
+              if (m := re.match(r"\| \*\*F-(\d+)\*\* \|", ln))}
+    if fr_ids != EXPECTED_FRACTURES:
+        rep.err(f"[self-test] fracture id drift vs §5: "
+                f"missing={sorted(EXPECTED_FRACTURES - fr_ids)} "
+                f"extra={sorted(fr_ids - EXPECTED_FRACTURES)}")
     return rep
 
 
@@ -256,7 +343,22 @@ def main() -> int:
     ap.add_argument("--file", type=Path, default=SIDECAR_PATH, help="graph YAML to validate")
     ap.add_argument("--negative", action="store_true",
                     help="FR-4: validate the malformed fixture and PASS iff it is rejected")
+    ap.add_argument("--self-test", action="store_true",
+                    help="drift detector: reconcile EXPECTED_* constants against the "
+                         "ratified constitution's §2/§3.1/§5 tables (run at amendment time)")
     args = ap.parse_args()
+
+    if args.self_test:
+        rep = self_test_constants_vs_constitution()
+        if rep.ok:
+            print("SELF-TEST GREEN: EXPECTED_* constants match the constitution "
+                  "(17 organ sections, e1..e22, f-1..f-8).")
+            return 0
+        print(f"SELF-TEST RED: constants drifted from the constitution "
+              f"({len(rep.errors)} error(s)):")
+        for e in rep.errors:
+            print(f"  - {e}")
+        return 1
 
     if not SCHEMA_PATH.is_file():
         print(f"FATAL: schema not found: {SCHEMA_PATH}")

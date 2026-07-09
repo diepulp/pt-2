@@ -258,11 +258,30 @@ phases:
     known_limitations:
       - get_surfaces_rendering returns [] (no surface nodes projected in v0; implemented, asserts nothing)
   phase_4_steward_ruling:
-    status: ready_to_start
+    status: scaffold_first          # paused 2026-07-08 per phase-4-feature-scaffold-directive: package as a skill before the ruling
     blocked_by: null
+    packaging:
+      decision: skill_v0 + cli_backend      # option_1 skill + option_2 steward_report.py; options 3/4/5 deferred to FIB §16
+      emission_boundary: cli_populates_mechanical_fields; judgment_fields = requires_skill_judgment (skill overwrites)   # Decision 4, resolved 2026-07-08
+    ruling_shape: directive_operational_form   # flatter §4.4 refinement; §6 crosswalk in the scaffold; agent-implying §4.4 fields → FIB §16
+    brief: 20-plans-briefs/ORG-GRAPH-P4-STEWARD-RULING-BRIEF-001.md   # ruling substance + field→query wiring (as-built namespace; supersedes stale PRD-H §8 slugs)
+    scaffold: ../../../../01-scaffolds/SCAFFOLD-CONSTITUTIONAL-GRAPH-STEWARD-SKILL-v0.md   # Phase-4 packaging scaffold (intent frozen)
+    build_deliverables:
+      - .claude/skills/constitutional-graph-steward/SKILL.md
+      - tools/organism-graph/steward_report.py
+      - docs/00-vision/agentic-loop/agentic-harness/40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml
+      - docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-v0.yaml
+    terminal_proof: ruling reconciles with SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5   # arc ends on human accept → FIB §16 gate opens
+    awaiting: build_kickoff
 
-current_actionable_phase: phase_4_steward_ruling
+current_actionable_phase: phase_4_steward_ruling   # scaffold done; awaiting build kickoff
 ```
+
+> **Directory reorganized 2026-07-08.** The formerly-flat harness dir is now
+> role-based (`00-authority/`, `10-requirements/`, `20-plans-briefs/`,
+> `30-reference/`, `40-deliverables/`, `90-status/`). See `README.md` for the full
+> index, authority chain, and the as-built-vs-stale map. Tool paths updated:
+> `validate_graph.py` resolves the schema + sidecar from `40-deliverables/`.
 
 ---
 

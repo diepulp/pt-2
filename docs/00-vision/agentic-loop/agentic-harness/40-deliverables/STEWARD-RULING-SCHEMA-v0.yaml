@@ -1,0 +1,181 @@
+# STEWARD-RULING-SCHEMA-v0 — the frozen contract for a steward_ruling.
+#
+# Mirror of static-dynamic-graph-directive §4.4 (the shape authority), reconciled
+# to the as-built namespace (ORG-GRAPH-CARD-TO-GRAPH-MAPPING-001 §1) and the
+# frozen decisions in STEWARD-SKILL-SCAFFOLD-v0 §5. Expressed as JSON Schema
+# (Draft 2020-12) in YAML so steward_report.py output is machine-validatable,
+# parallel to organism.schema.json. FROZEN for v0: no additive fields without a
+# schema version bump.
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "STEWARD-RULING-SCHEMA-v0"
+title: steward_ruling
+description: >
+  A bounded stewardship admission ruling. The Steward reasons over read-only
+  graph query answers and emits exactly one of these. It never mutates the
+  graph and never resolves a constitutional-identity question by invention
+  (FIB §15) — it classifies and routes such questions to human decision.
+type: object
+additionalProperties: false
+
+required:
+  - request
+  - graph_version
+  - graph_artifact_sha
+  - traversal_evidence
+  - affected_organs
+  - affected_edges
+  - affected_meanings
+  - implicated_invariants
+  - known_fractures
+  - authority_conflicts
+  - temporal_posture_risks
+  - observed_sibling_hazards
+  - admissibility
+
+properties:
+
+  request:
+    type: string
+    description: >
+      The proposed change, as a free-text LABEL. v0 does not infer intent from
+      it (no RAG); affected-node identification is curated for the exemplar
+      (scaffold §5 P3-5).
+
+  graph_version:
+    type: string
+    description: Semantic tag from the sidecar (graph.graph["graph_version"]), e.g. "0.1.0".
+
+  graph_artifact_sha:
+    type: string
+    description: >
+      git blob SHA of D3LT-ORGANISM-GRAPH-v0.yaml at ruling time (read-only git
+      call; no mutation). Makes the ruling reproducible and staleness detectable
+      (PRD-H DoD; brief §5 graph_version note).
+    pattern: "^[0-9a-f]{40}$"
+
+  traversal_evidence:
+    type: array
+    minItems: 1
+    items: { type: string }
+    description: >
+      The traversal_evidence path strings returned verbatim by each query. The
+      path IS the justification (evidence-bound; directive §6).
+
+  affected_organs:
+    type: array
+    items: { type: string }
+    description: As-built organ node ids (e.g. rating-slip-service, loyalty-service).
+
+  affected_edges:
+    type: array
+    description: >
+      As-built relationship edge ids with their stored direction. Arrow
+      convention (scaffold §5 P3-6): `consumes` points consumer->producer.
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, type, constitutional]
+      properties:
+        id: { type: string }
+        type: { type: string, description: "e.g. consumes" }
+        constitutional: { type: boolean }
+        regulation_status:
+          type: string
+          enum: [proven, implemented_unproven, partial, absent, unknown]
+
+  affected_meanings:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, authors, contested]
+      properties:
+        id: { type: string }
+        authors: { type: array, items: { type: string } }
+        contested: { type: boolean }
+        classification:
+          type: string
+          description: e.g. split_brain_fracture
+
+  implicated_invariants:
+    type: array
+    items: { type: string }
+    description: Invariant node ids from get_invariants (e.g. inv-01, inv-09).
+
+  known_fractures:
+    type: array
+    items: { type: string }
+    description: Fracture ids attached to the affected organs/edges (e.g. f-1, f-2).
+
+  authority_conflicts:
+    type: array
+    description: >
+      Constitutional-identity questions the Steward MAY classify but MUST NOT
+      resolve (FIB §15). Each is routed to human decision, never auto-owned.
+    items:
+      type: object
+      additionalProperties: false
+      required: [subject, question, routed_to]
+      properties:
+        subject: { type: string, description: "e.g. meaning-accrual-basis" }
+        question: { type: string, description: '"which organ owns this meaning"' }
+        contesting_authors: { type: array, items: { type: string } }
+        routed_to: { type: string, enum: [human_decision] }
+
+  temporal_posture_risks:
+    type: array
+    items: { type: string }
+    description: >
+      Driven by edge temporal_posture (e.g. e3 "live estimate -> settled
+      movement" = L-07).
+
+  observed_sibling_hazards:
+    type: array
+    description: >
+      Hazards the queries surfaced that share the exemplar's failure mode but
+      are OUT OF SCOPE for this ruling — recorded, never converted into
+      prerequisites, never silently dropped (scaffold §5 P3-4). E.g. the other
+      no-recovery-owner edges beyond e3.
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, hazard, disposition]
+      properties:
+        id: { type: string }
+        hazard: { type: string }
+        disposition: { type: string, enum: [out_of_scope_recorded] }
+
+  admissibility:
+    type: object
+    additionalProperties: false
+    required: [decision, admitted_scope, explicit_exclusions]
+    properties:
+      decision:
+        type: string
+        # P2-1: directive §4.4 shape authority — four values, underscored.
+        # brief §2's fifth value `requires-investigation` is NOT adopted in v0.
+        enum: [admit, admit_with_containment, requires_decision, defer]
+      containment:
+        type: array
+        items: { type: string }
+        description: >
+          Present when decision == admit_with_containment. The constraints under
+          which the admitted scope is allowed (e.g. the diagnosis §5 line-106
+          containment rule).
+      admitted_scope:
+        type: string
+        description: "The single admitted scope (v0: the accrual exemplar only)."
+      explicit_exclusions:
+        type: array
+        minItems: 1
+        items: { type: string }
+        description: >
+          Named, deliberate exclusions (e.g. player360-dashboard-service,
+          deferred-issuance, deferred-liability, deferred-balance-projection).
+
+  next_artifact:
+    type: array
+    items:
+      type: string
+      enum: [FIB, scaffold, ADR, PRD, no_action]
+    description: What the admitted scope should route to next.
