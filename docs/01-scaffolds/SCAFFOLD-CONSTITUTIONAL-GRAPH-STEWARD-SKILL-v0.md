@@ -110,8 +110,8 @@ tiers:
 
 | Tier | Produced by | Fields (e3 exemplar) | Why here |
 |---|---|---|---|
-| **Mechanical** | B. backend (deterministic) | `affected_organs`, `affected_edges`, `affected_meanings`, `implicated_invariants`, `known_fractures`, `authority_status`, `temporal_posture`, `obligation_status`, `failure_visibility`, `recovery_owner`, `traversal_evidence`, `graph_version` | straight lookups over the frozen graph — no judgment; `e3` regulation block already carries `status: absent`, `authority_owner: contested`, `recovery_owner: null`, `failure_detection: incomplete` |
-| **Judgment** | A. skill (reasoning) | `admissibility.decision`, `admitted_scope`, `explicit_exclusions`, `next_artifact`, and the FIB §15 escalation of contested authorship | interpreting intent and ruling on admissibility require reasoning; **the skill never resolves a constitutional-identity question — it routes it to a human** |
+| **Mechanical** | B. backend (deterministic) | `affected_organs`, `affected_edges`, `affected_meanings`, `implicated_invariants`, `known_fractures`, `observed_sibling_hazards`, `authority_status`, `temporal_posture`, `obligation_status`, `failure_visibility`, `recovery_owner`, `human_decision_required`, `traversal_evidence`, `graph_version`, `graph_artifact_sha` | straight lookups over the frozen graph — no judgment; `e3` regulation block already carries `status: absent`, `authority_owner: contested`, `recovery_owner: null`, `failure_detection: incomplete`. **`human_decision_required` is mechanical on purpose** — the backend sets it `true` whenever `authority_status == contested`, so the FIB §15 escalation is enforced by the tool, not left to skill memory |
+| **Judgment** | A. skill (reasoning) | `human_decision_reason`, `admissibility.decision`, `admitted_scope`, `explicit_exclusions`, `admissibility.containment`, `next_artifact`, and the FIB §15 escalation narrative of contested authorship | interpreting intent and ruling on admissibility require reasoning; the CLI emits these as `requires_skill_judgment` and the skill overwrites. **The skill never resolves a constitutional-identity question — it routes it to a human** (the mechanical `human_decision_required: true` guarantees the route is present even before the skill writes the reason) |
 
 This is why option_2 (CLI) is the *backend* and option_1 (skill) is the *product*:
 the CLI "cannot interpret feature intent by itself" (directive), and the skill must
@@ -191,25 +191,49 @@ risk fields into concrete fields that map 1:1 onto the `e3` regulation block, an
 adds `next_artifact` (the routing output). The heavier §4.4 fields that imply agent
 capability are **deferred to FIB §16** (see crosswalk).
 
+> **Reconciled 2026-07-09 — this shape is FROZEN and matches `STEWARD-RULING-SCHEMA-v0.yaml`
+> + its golden 1:1.** A short-lived structured form (`authority_conflicts[]` /
+> `temporal_posture_risks[]` nested arrays) had drifted into the schema; it was reverted
+> in favour of this operational form (the recorded §8 Decision 2). Four amendments were
+> folded in during reconciliation: (a) `human_decision_required` (**mechanical bool**) +
+> `human_decision_reason` make terminal-proof predicate #4 EXPLICIT instead of implied —
+> the backend emits `human_decision_required: true` whenever `authority_status ==
+> contested`, so the FIB §15 escalation cannot be silently forgotten; (b)
+> `observed_sibling_hazards` (P3-4) and (c) `admissibility.containment[]` (diagnosis §5
+> line 106) and (d) `graph_artifact_sha` are kept. `explicit_exclusions` = **deferred
+> scope boundaries**; `containment` = **dangerous actions forbidden inside the admitted
+> exemplar** — the two are semantically distinct (the `loyalty_outbox` rule lives in
+> `containment`, not `explicit_exclusions`). Rejected for v0: a generalized
+> `authority_conflicts[]` array, the `requires-investigation` enum value, and NL/RAG
+> request mapping.
+
 ```yaml
 steward_ruling:
   request:
-  graph_version:            # git SHA of the graph artifact (FIB §12) + sidecar semver
-  traversal_evidence:       # the paths that justify the ruling
+  request_mapping: curated_v0   # P3-5 — curated, not inferred (no RAG)
+  graph_version:                # sidecar semver
+  graph_artifact_sha:           # git blob SHA of the graph artifact (FIB §12), recomputed per run
+  traversal_evidence:           # the paths that justify the ruling
+  # --- mechanical tier (steward_report.py emits concrete; never the sentinel) ---
   affected_organs:
-  affected_edges:
+  affected_edges:               # {id, from, to, type, constitutional}; from/to per P3-6
   affected_meanings:
   implicated_invariants:
   known_fractures:
-  authority_status:         # e3.regulation.authority_owner  → "contested"
-  temporal_posture:         # e3.regulation.temporal_posture → "live estimate -> settled movement"
-  obligation_status:        # e3.regulation.status           → "absent"
-  failure_visibility:       # e3.regulation.failure_detection → "incomplete"
-  recovery_owner:           # e3.regulation.recovery_owner   → null
+  observed_sibling_hazards:     # P3-4 — recorded, not prerequisited
+  authority_status:             # e3.regulation.authority_owner   → "contested"
+  temporal_posture:             # e3.regulation.temporal_posture  → "live estimate -> settled movement"
+  obligation_status:            # e3.regulation.status            → "absent" (NOT "unregulated")
+  failure_visibility:           # e3.regulation.failure_detection → "incomplete"
+  recovery_owner:               # e3.regulation.recovery_owner    → null
+  human_decision_required:      # MECHANICAL bool — true ⟺ contested authorship (predicate #4)
+  # --- judgment tier (steward_report.py may emit `requires_skill_judgment`; skill overwrites) ---
+  human_decision_reason:
   admissibility:
     decision: admit | admit_with_containment | requires_decision | defer
     admitted_scope:
-    explicit_exclusions:
+    explicit_exclusions:        # deferred SCOPE BOUNDARIES (declared organs/slices)
+    containment:                # dangerous ACTIONS forbidden inside the exemplar (line-106 rules)
   next_artifact: [FIB | scaffold | ADR | PRD | no_action]
 ```
 
@@ -218,8 +242,8 @@ steward_ruling:
 | §4.4 field | v0 disposition |
 |---|---|
 | affected_organs / affected_relationships / authored_meanings / invariants_implicated / known_fractures | kept (renamed `affected_edges`, `implicated_invariants`) |
-| authority_conflicts / temporal_posture_risks / unregulated_obligations | **decomposed** into `authority_status` / `temporal_posture` / `obligation_status` / `failure_visibility` / `recovery_owner` |
-| admissibility / required_prework / admitted_scope / explicit_exclusions | folded into nested `admissibility{}` + `next_artifact` |
+| authority_conflicts / temporal_posture_risks / unregulated_obligations | **decomposed** into `authority_status` / `temporal_posture` / `obligation_status` / `failure_visibility` / `recovery_owner`; the routing intent of `authority_conflicts` is preserved by the explicit `human_decision_required` + `human_decision_reason` pair (predicate #4), **not** a nested array |
+| admissibility / required_prework / admitted_scope / explicit_exclusions | folded into nested `admissibility{}` (with `containment[]`) + `next_artifact` |
 | surfaces_at_risk | omitted in v0 — no `surface` nodes projected (known limitation); re-add when surfaces exist |
 | zachman_gaps | optional in v0; interrogative-completeness scoring is FIB §16 |
 | worker_delegation_sequence / certification_requirements / graph_updates_after_completion | **deferred (FIB §16)** — these imply agent/mutation capability the v0 skill does not have |
@@ -247,17 +271,63 @@ each mechanical field; only the envelope is reshaped.
   *Resolved* (directive recommendation + FIB §17). Recorded in frontmatter.
 - **Decision 2 — ruling shape:** adopt the directive's operational shape as the v0
   contract, reconciled to §4.4 via the §6 crosswalk. *Resolved here; formalized in
-  `STEWARD-RULING-SCHEMA-v0.yaml`.*
+  `STEWARD-RULING-SCHEMA-v0.yaml`.* **Re-ratified 2026-07-09** after a structured-form
+  (`authority_conflicts[]`) draft drifted into the schema and was reverted: the
+  operational form stands, plus the four §6 amendments (`human_decision_required` +
+  `human_decision_reason`, `observed_sibling_hazards`, `containment`, `graph_artifact_sha`).
+  Schema ↔ golden validated GREEN under `Draft202012Validator`.
 - **Decision 3 — mechanical/judgment split:** backend emits mechanical fields; skill
   makes the admissibility call and the FIB §15 escalation. *Resolved (§2 anatomy).*
 - **Decision 4 — CLI/skill emission boundary:** `steward_report.py` emits a
   *complete* ruling for the fixed exemplar — **mechanical fields populated**, and the
-  judgment fields (`admissibility.decision`, `admitted_scope`, `explicit_exclusions`,
-  `next_artifact`) emitted with the sentinel value **`requires_skill_judgment`** for
-  the skill to overwrite. This keeps the CLI independently testable and makes the
-  skill's job a bounded overwrite. *Resolved 2026-07-08 (reviewer).* The ruling schema
-  must accept `requires_skill_judgment` as a valid pre-adjudication placeholder on
-  those fields.
+  judgment fields (`human_decision_reason`, `admissibility.decision`, `admitted_scope`,
+  `explicit_exclusions`, `admissibility.containment`, `next_artifact`) emitted with the
+  sentinel value **`requires_skill_judgment`** for the skill to overwrite. This keeps
+  the CLI independently testable and makes the skill's job a bounded overwrite.
+  *Resolved 2026-07-08 (reviewer); schema support landed 2026-07-09.* The ruling schema
+  now accepts `requires_skill_judgment` as a valid pre-adjudication placeholder on those
+  fields (via `$defs.skill_sentinel` — `anyOf` on enum/array fields; a plain `string`
+  already admits it on `human_decision_reason` / `admitted_scope`), and **rejects** it on
+  every mechanical field (verified). Note the split: `human_decision_required` is
+  **mechanical** (backend-enforced escalation, never a sentinel); only its *reason* is
+  judgment-tier.
+
+---
+
+## 8A) Frozen DA-2 decisions (the six forks the schema froze — inherited by the build)
+
+> Consolidated here 2026-07-09 from the retired `40-deliverables/STEWARD-SKILL-SCAFFOLD-v0.md` §5.
+> The adversarial pass (DA-2) on `ORG-GRAPH-P4-STEWARD-RULING-BRIEF-001` surfaced six
+> forks; resolved so the build inherits decisions, not ambiguity. Substance is also
+> reflected in §1/§3/§6/§11.
+
+- **P2-1 — decision vocabulary.** `admissibility.decision` enum = the directive §4.4
+  authority: `admit | admit_with_containment | requires_decision | defer` (four,
+  underscored). The brief §2 fifth value `requires-investigation` is **not adopted in
+  v0** (YAGNI; add by schema bump if a future ruling needs it).
+- **P2-2 — terminal proof gets an explicit agreement predicate.** Agreement with
+  `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5 = **all four** of: (1) admits **only** the
+  accrual exemplar scope; (2) does **not** admit connecting any consumer to
+  `loyalty_outbox`, a client-side point-value surface, or a third balance
+  representation (diagnosis §5 line 106); (3) `known_fractures == {f-1, f-2}`; (4) the
+  `meaning-accrual-basis` ownership question is routed to human, not resolved. Human
+  review verifies all four literally.
+- **P2-3 — composite verdict maps to one enum slot.** Top-level
+  `admissibility.decision: admit_with_containment` — admit the accrual exemplar *scope*
+  with containment. The ownership fork is expressed by `human_decision_required` +
+  `human_decision_reason` (routed to human) and `explicit_exclusions`, **not** as a
+  competing top-level decision.
+- **P3-4 — sibling hazards recorded, not dropped.** `find_edges_without_recovery_owner`
+  returns six edges; the ruling admits only `e3`. The other five (`e7, e10, e13, e17,
+  e18`) are recorded under `observed_sibling_hazards` as out-of-scope, non-prerequisite.
+- **P3-5 — v0 request→node mapping is curated, not inferred.** `--request` is a
+  free-text **label** (`request_mapping: curated_v0`). v0 does **not** parse intent (no
+  RAG). NL routing is a §16 expansion concern.
+- **P3-6 — arrow-direction convention pinned.** In the sidecar `e3 = {from:
+  loyalty-service, to: rating-slip-service, type: consumes}`: `consumes` points
+  consumer→producer; data flows producer→consumer (RatingSlip→Loyalty per constitution
+  §3.1). Ruling prose and any query call MUST honor the stored direction — do not flip
+  the arrow.
 
 ---
 
@@ -312,6 +382,59 @@ The skill may **call or instruct use of** the existing traversal tooling; it mus
 - [ ] One golden ruling (`steward-ruling-loyalty-accrual-v0.yaml`) produced and **reconciled against `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5** — verdicts agree (the terminal proof)
 - [ ] Read-only proven; no §16 item opened
 - [ ] Human review accepts → FIB §16 expansion gate opens → the arc ends
+
+---
+
+## 13) Downstream boundary — mutation is a SEPARATE, LATER phase (binding on the build)
+
+> Consolidated here 2026-07-09 from the retired `40-deliverables/STEWARD-SKILL-SCAFFOLD-v0.md` §9,
+> so this canonical scaffold is the single home for the mutation boundary. Ledger §4 and
+> `20-plans-briefs/constitutional-change-path-direction.md` point here.
+
+The Steward reasons over the graph; it **never mutates it**. Changing the
+constitutional graph is a distinct, human-gated path owned by a future protocol,
+**not** by the Steward or `steward_report.py`. Seed:
+`docs/00-vision/agentic-loop/agentic-harness/20-plans-briefs/constitutional-change-path-direction.md`
+(the request → read-only ruling → human decision → pipeline-authored `graph_delta` →
+CI validation → human merge flow). This is the deferred item in the Phase Ledger §4
+("machine-readable graph delta mutation pipeline"), now given a shape — **still post-v0,
+still requiring its own directive before any phase opens.**
+
+**Hard requirement on the Phase-4 build (why this must be answered before `SKILL.md`
+exists):** an LLM-driven skill that sees a contested edge will *offer to fix the
+graph*. That is the self-authorization failure the seed doc warns about — the
+Steward would "classify a constitutional problem and then rewrite the constitution
+to make its own answer true," breaking *no agent owns organism identity*. Therefore
+the `SKILL.md` MUST:
+
+- terminate at a **ruling** + a `next_artifact` **handoff** (ADR / FIB / PRD /
+  scaffold / no_action) — never a graph edit, never a proposed `graph_delta`;
+- treat every constitutional-identity question as a routed `human_decision`
+  (`human_decision_required: true` + `human_decision_reason`, FIB §15), never resolved;
+- carry no write path to the sidecar (read-only via `queries.py` / `load_graph.py`;
+  a `git` SHA read is the only permitted filesystem touch).
+
+**Design flags the future delta protocol must resolve** (recorded so they are not
+re-discovered late):
+
+1. **Temporal vocabulary** — use the frozen schema's `asserted_at / valid_from /
+   valid_to / superseded_by`; the seed doc's `supersedes / invalidates / valid_from`
+   are the pre-ALIGN-001 FIB names and must not be re-introduced.
+2. **Fracture-history preservation** — `invalidate_fracture` must **supersede, not
+   delete**; the frozen schema (`additionalProperties: false`) has no
+   resolved/superseded-fracture representation, so resolution likely needs a schema
+   bump. Erasing a resolved fracture is itself a history-loss split-brain.
+3. **Stale-ruling coherence** — rulings pin `graph_artifact_sha`; a merged delta
+   supersedes the graph a prior ruling reasoned over. The protocol needs an
+   invalidate/re-run rule for rulings against superseded SHAs.
+4. **"Never agent-mutated" line (PRD-H-P2 §3.2)** — the human authors the
+   after-values; the pipeline only *mechanically transcribes* them into YAML. The
+   protocol must draw the transcription-vs-authoring line explicitly, or ownership
+   leaks back to the machine.
+
+**Next phase (not opened here):** `constitutional_graph_delta_protocol` — defines
+how accepted rulings + human decisions + ADR/FIB amendments become validated graph
+mutations. Prerequisite: Phase-4 gate passed (one accepted ruling).
 
 ---
 

@@ -207,7 +207,16 @@ These are named in the alignment directive as out of scope for the prototype
 and are **not** admitted by this ledger. They require a new directive before
 any phase is opened:
 
-- machine-readable graph delta *mutation* pipeline beyond manual review;
+- **`constitutional_graph_delta_protocol`** — the machine-readable graph delta
+  *mutation* pipeline beyond manual review. **This is the explicit Phase-4 exit
+  handoff:** the Steward emits a read-only ruling; a *separate*, human-gated
+  protocol (request → ruling → human decision → pipeline-authored `graph_delta` →
+  CI validation → human merge) mutates the graph — the Steward never does. Seeded
+  by `20-plans-briefs/constitutional-change-path-direction.md` and boundary-fixed
+  in `../../../../01-scaffolds/SCAFFOLD-CONSTITUTIONAL-GRAPH-STEWARD-SKILL-v0.md` §13
+  (which also records four design flags: temporal-vocabulary, fracture-history
+  preservation, stale-ruling coherence, and the human-authors/pipeline-transcribes
+  line). Still requires its own directive before any phase opens;
 - implementation-topology overlay / Git Nexus code graph (`ORG-GRAPH-DIRECTION-ALIGNMENT-001` §8);
 - full RAG ingestion and contradiction-discovery automation (§7);
 - expansion of the graph beyond the RatingSlip → Loyalty prototype to all organs;
@@ -264,6 +273,16 @@ phases:
       decision: skill_v0 + cli_backend      # option_1 skill + option_2 steward_report.py; options 3/4/5 deferred to FIB §16
       emission_boundary: cli_populates_mechanical_fields; judgment_fields = requires_skill_judgment (skill overwrites)   # Decision 4, resolved 2026-07-08
     ruling_shape: directive_operational_form   # flatter §4.4 refinement; §6 crosswalk in the scaffold; agent-implying §4.4 fields → FIB §16
+    ruling_shape_reconciled_on: 2026-07-09      # structured-form (authority_conflicts[]) drift reverted; operational form re-ratified (scaffold §8 Decision 2)
+    ruling_shape_amendments:                    # folded in during reconciliation; schema↔golden GREEN under Draft202012Validator
+      - human_decision_required (mechanical bool) + human_decision_reason (judgment) — makes terminal-proof predicate #4 explicit; FIB §15 escalation backend-enforced
+      - kept observed_sibling_hazards (P3-4), admissibility.containment[] (diagnosis §5 line 106), graph_artifact_sha
+      - explicit_exclusions = deferred scope boundaries; containment = actions forbidden inside the exemplar (distinct; loyalty_outbox lives in containment)
+      - requires_skill_judgment sentinel accepted on judgment fields only ($defs.skill_sentinel), rejected on mechanical fields
+    ruling_shape_rejected:                       # not adopted in v0 (YAGNI / drift-avoidance)
+      - generalized authority_conflicts[] array
+      - requires-investigation decision enum value
+      - NL/RAG request mapping (request_mapping: curated_v0)
     brief: 20-plans-briefs/ORG-GRAPH-P4-STEWARD-RULING-BRIEF-001.md   # ruling substance + field→query wiring (as-built namespace; supersedes stale PRD-H §8 slugs)
     scaffold: ../../../../01-scaffolds/SCAFFOLD-CONSTITUTIONAL-GRAPH-STEWARD-SKILL-v0.md   # Phase-4 packaging scaffold (intent frozen)
     build_deliverables:

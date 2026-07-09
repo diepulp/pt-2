@@ -1,3 +1,12 @@
+# Constitutional Change-Path Direction — Phase-4 Exit Seed
+
+**ID:** `ORG-GRAPH-CONSTITUTIONAL-CHANGE-PATH-DIRECTION-001`
+**Status:** Direction note — seeds the deferred `constitutional_graph_delta_protocol` (ledger §4). **Not an admitted phase;** requires its own directive before any phase opens.
+**Role:** answers *how accepted rulings become graph mutations* — the question Phase 4 must **surface, not solve**. Boundary fixed in `../../../../01-scaffolds/SCAFFOLD-CONSTITUTIONAL-GRAPH-STEWARD-SKILL-v0.md` §13.
+**Caveat:** the illustrative `graph_delta` below uses pre-ALIGN-001 temporal names (`supersedes`/`invalidates`/`valid_from`); the real protocol must use the frozen schema's `asserted_at / valid_from / valid_to / superseded_by`. See scaffold §13 flags 1–4.
+
+---
+
 The Steward must not mutate the graph because the Steward is an admission/ruling consumer, not the constitutional author. The brief states that Phase 4 reads through queries.py / load_graph.py, emits YAML/markdown, and performs no graph mutation.
 
 The thing that mutates the graph should be a separate constitutional change path, probably owned by the feature pipeline after human approval.

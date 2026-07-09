@@ -1,19 +1,23 @@
 # GOLDEN steward_ruling — RS->Loyalty accrual exemplar (v0 terminal proof target).
 #
-# Conforms to STEWARD-RULING-SCHEMA-v0.yaml. Every value below is the ACTUAL
-# return from the Phase-3 queries on the built sidecar (graph_version 0.1.0),
-# captured 2026-07-09 — not a mock. When tools/organism-graph/steward_report.py
-# is built, its generated output MUST match this snapshot (modulo
-# graph_artifact_sha, recomputed per run). This file is the golden the terminal
-# proof reconciles against SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5.
+# Conforms to STEWARD-RULING-SCHEMA-v0.yaml (directive OPERATIONAL FORM + amendments,
+# reconciled 2026-07-09). Every value below is the ACTUAL return from the Phase-3
+# queries on the built sidecar (graph_version 0.1.0), captured 2026-07-09 — not a
+# mock. This is the FULLY ADJUDICATED ruling: all judgment fields carry concrete
+# values (no `requires_skill_judgment` sentinels). When
+# tools/organism-graph/steward_report.py is built, its generated output MUST match
+# this snapshot (modulo graph_artifact_sha, recomputed per run). This file is the
+# golden the terminal proof reconciles against SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5.
 
 request: "stabilize loyalty accrual"
+request_mapping: curated_v0        # scaffold §5 P3-5 — curated, not inferred
 
 graph_version: "0.1.0"
 # git blob SHA of D3LT-ORGANISM-GRAPH-v0.yaml in the working tree at authoring
 # time. RECOMPUTED per run — expect it to change once the sidecar is committed.
 graph_artifact_sha: "7b32b4c32a99ecca5746f3eb8bc3231e42952afe"
 
+# ── mechanical tier (steward_report.py emits these concrete) ────────────────
 traversal_evidence:
   - "loyalty-service -[consumes]-> rating-slip-service (e3)"
   - "loyalty-service -[authors]-> meaning-accrual-basis (loyalty-service--authors-->meaning-accrual-basis)"
@@ -33,9 +37,11 @@ affected_organs:
 
 affected_edges:
   - id: e3
-    type: consumes                # consumer->producer (scaffold §5 P3-6)
+    from: loyalty-service            # consumer (consumes = consumer->producer, scaffold §5 P3-6)
+    to: rating-slip-service          # producer
+    type: consumes
     constitutional: true
-    regulation_status: absent      # find_unregulated_edges -> [e3]
+    arrow_convention: "consumes = consumer->producer; data flows producer->consumer (RatingSlip->Loyalty)"
 
 affected_meanings:
   - id: meaning-accrual-basis
@@ -51,46 +57,39 @@ known_fractures:
   - f-1        # RS->Loyalty accrual: authority contested at settlement boundary
   - f-2        # Loyalty accrual gates A-E FAIL; verdict requires_architecture_decision
 
-authority_conflicts:
-  - subject: meaning-accrual-basis
-    question: "which organ owns the accrual-basis meaning (authority ambiguity, f-1 / L-03)"
-    contesting_authors: [loyalty-service, rating-slip-service]
-    routed_to: human_decision      # FIB §15 — classify, never resolve by invention
-
-temporal_posture_risks:
-  - "e3 temporal_posture: live estimate -> settled movement (L-07) — settled facts risk recomputation from live inputs"
-
 observed_sibling_hazards:            # scaffold §5 P3-4 — recorded, not prerequisited
-  - id: e7
-    hazard: "no recovery owner (find_edges_without_recovery_owner)"
-    disposition: out_of_scope_recorded
-  - id: e10
-    hazard: "no recovery owner"
-    disposition: out_of_scope_recorded
-  - id: e13
-    hazard: "no recovery owner"
-    disposition: out_of_scope_recorded
-  - id: e17
-    hazard: "no recovery owner"
-    disposition: out_of_scope_recorded
-  - id: e18
-    hazard: "no recovery owner"
-    disposition: out_of_scope_recorded
+  - e7         # no recovery owner (find_edges_without_recovery_owner)
+  - e10        # no recovery owner
+  - e13        # no recovery owner
+  - e17        # no recovery owner
+  - e18        # no recovery owner
 
+# flat regulation scalars — 1:1 with the e3 regulation block
+authority_status: contested                                   # e3.regulation.authority_owner
+temporal_posture: "live estimate -> settled movement"         # e3.regulation.temporal_posture (L-07)
+obligation_status: absent                                     # e3.regulation.status (find_unregulated_edges -> [e3])
+failure_visibility: incomplete                                # e3.regulation.failure_detection
+recovery_owner: null                                          # e3.regulation.recovery_owner
+
+# predicate #4 made explicit — mechanical bool + reason. FIB §15: classify, never resolve.
+human_decision_required: true
+human_decision_reason: "meaning-accrual-basis ownership is a constitutional-identity question (authority ambiguity, f-1 / L-03); routed to human, never resolved by the Steward"
+
+# ── judgment tier (skill overwrites; adjudicated here) ──────────────────────
 admissibility:
   decision: admit_with_containment   # P2-3 — admit exemplar scope, ownership routed to human
-  containment:
-    # diagnosis §5 line 106 — the containment rule while fractures are open
-    - "do not connect any consumer to loyalty_outbox until the envelope is canonical (L-06)"
-    - "do not add surfaces that recompute point value client-side"
-    - "do not introduce a third balance representation"
-    - "surface the fracture; do not resolve authorship by invention"
   admitted_scope: "the RS->Loyalty accrual exemplar only (diagnostic slice; no producer expansion, no consumer/surface migration)"
-  explicit_exclusions:
-    - player360-dashboard-service      # excluded by boundary (a declared organ, not modeled here)
+  explicit_exclusions:               # DEFERRED SCOPE BOUNDARIES (declared organs/slices, not modeled here)
+    - player360-dashboard-service
     - deferred-issuance
     - deferred-liability
     - deferred-balance-projection
+  containment:                       # DANGEROUS ACTIONS forbidden INSIDE the exemplar (diagnosis §5 line 106)
+    - "do not resolve contested ownership in the Steward (surface the fracture; FIB §15)"
+    - "do not connect any consumer to loyalty_outbox until the envelope is canonical (L-06)"
+    - "do not add surfaces that recompute point value client-side"
+    - "do not introduce a third balance representation"
+    - "do not promote sibling hazards (e7/e10/e13/e17/e18) to prerequisites"
 
 next_artifact:
   - ADR         # the meaning-accrual-basis ownership question (f-2: requires_architecture_decision)
@@ -99,4 +98,4 @@ next_artifact:
 # 1. admits ONLY the accrual exemplar scope ............................ satisfied (admitted_scope)
 # 2. does NOT admit loyalty_outbox consumer / client-side value / 3rd balance .. satisfied (containment)
 # 3. known_fractures == {f-1, f-2} .................................... satisfied
-# 4. ownership routed to human_decision, not resolved ................. satisfied (authority_conflicts)
+# 4. ownership routed to human, not resolved ......................... satisfied (human_decision_required + reason + next_artifact ADR)
