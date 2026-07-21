@@ -4,6 +4,7 @@ The ruling shape is **frozen and validated** (schema ↔ golden GREEN, commit `0
 
 - Contract: `40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml` (JSON Schema Draft 2020-12 in YAML).
 - Golden: `40-deliverables/examples/steward-ruling-loyalty-accrual-v0.yaml` (the fully-adjudicated terminal-proof target).
+- **Accepted terminal ruling (Phase-4 output):** `40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml` — `admit_with_containment`, produced by an **independent** worker run (the golden was never an input), reconciled on all four predicates and human-accepted 2026-07-09.
 
 ## Two-tier emission (scaffold §8 Decision 4)
 
@@ -34,22 +35,24 @@ The ruling shape is **frozen and validated** (schema ↔ golden GREEN, commit `0
 - **`explicit_exclusions`** = deferred **scope boundaries** — declared organs/slices not admitted (e.g. `player360-dashboard-service`, `deferred-issuance`, `deferred-liability`, `deferred-balance-projection`).
 - **`containment`** = dangerous actions forbidden **inside** the admitted exemplar (e.g. `loyalty_outbox` connection, client-side point-value surface, a third balance representation). This is where terminal-proof predicate #2 is satisfied — *not* `explicit_exclusions`.
 
-## The one v0 proof (single terminal proof)
+## The one v0 proof (single terminal proof — PASSED 2026-07-09)
 
 Request `"stabilize loyalty accrual"` →
 - admit **only** the accrual exemplar; exclude Player 360, reward issuance, liability, balance projection;
 - `known_fractures == {f-1, f-2}`;
 - contested authorship (`meaning-accrual-basis`) routed to a human — `human_decision_required: true`, `next_artifact: [ADR]`, **never a named owner**.
 
-**The proof is the reconciliation** of this ruling against `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5 on all four predicates (admits only the exemplar / forbids the three dangerous connections / fractures == {f-1,f-2} / ownership routed to human). That comparison *is* the acceptance test.
+**The proof is the reconciliation** of this ruling against `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5 on all four predicates (admits only the exemplar / forbids the three dangerous connections in `containment` / fractures == {f-1,f-2} / ownership routed to human). That comparison *is* the acceptance test — **run and human-accepted 2026-07-09**. The recorded output is `steward-ruling-loyalty-accrual-final-v0.yaml`; acceptance harness `test_steward_report.py` is 6/6 GREEN and `run_golden.py` 11/11 GREEN. On this acceptance the arc **ended** and the FIB §16 expansion gate **opened**.
 
 ## Frozen build decision — D1 = Option A
 
 Regulation-scalar wiring reads `temporal_posture` / `failure_detection` **directly off the frozen `e3` block** with `direct_graph_evidence` — **no `queries.py` change** (PRD-H-P4 v0.3, Appendix C). Option B (extend the query) was rejected. If an EXEC-spec proposes touching `queries.py` for this, that contradicts the freeze.
 
+**DEC-BUILD-1 (build-time refinement):** the frozen ruling schema is `additionalProperties: false` and admits no `direct_graph_evidence` key, so that provenance is carried as **inline YAML comments** on the `temporal_posture` / `failure_visibility` lines — the parsed document stays schema-shaped. A schema amendment to add the key was inadmissible (EXEC Out-of-Scope).
+
 ## The §16 expansion gate — what is DEFERRED, not v0
 
-References to these are allowed **only as explicit exclusions**. None may be opened, scaffolded, or authorized here. The gate opens on a *proven ruling accepted by human review*, not on completed infrastructure.
+References to these are allowed **only as explicit exclusions**. None may be opened, scaffolded, or authorized here. The gate **opened** on the proven, human-accepted ruling (2026-07-09) — but "open" means *eligible for a new directive*, not authorized: each item still enters only through its own PRD/EXEC, never spun up from this skill.
 
 - CI enforcement gates (during-design / at-PR / at-merge fitness functions — only *before-generation* admission is v0)
 - MCP server / GitNexus implementation overlay + drift detection (R5)

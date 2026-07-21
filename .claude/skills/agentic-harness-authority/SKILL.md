@@ -1,7 +1,6 @@
 ---
 name: agentic-harness-authority
-description: > Root knowledge-base authority on PT-2's Constitutional Graph Steward arc — the graph-shaped organism constitution, its static-authority / dynamic-access architecture, and the admission-ruling model. Use this skill whenever a task involves: understanding or explaining the organism graph / constitution / Steward concept; generating or reviewing an EXEC-SPEC or PRD for any organism-graph / steward_report / constitutional-graph-steward deliverable; deciding whether a proposed capability is v0 scope or behind the FIB §16 expansion gate; interpreting the steward_ruling shape, the mechanical/judgment tier split, node/edge/confidence/temporal vocabulary, or the map-federation rule; checking a change against the non-negotiable invariant (static authority / dynamic access / consumer Steward / no agent owns organism identity); or mapping a harness idea to its industry prior art (Backstage catalog, Spec Kit constitution, GraphRAG canned traversals, Graphiti/Zep provenance memory, policy-as-code fitness functions). It explains, gates, and routes; it does not drive builds or mutate the graph.
-allowed-tools: Read, Grep, Glob, mcp__context7__resolve-library-id, mcp__context7__query-docs, mcp__tavily-remote__tavily_search, mcp__tavily-remote__tavily_extract, mcp__tavily-remote__tavily_research
+description: > Root knowledge-base authority on PT-2's Constitutional Graph Steward arc — the graph-shaped organism constitution, its static-authority / dynamic-access architecture, and the admission-ruling model. Use this skill whenever a task involves: understanding or explaining the organism graph / constitution / Steward concept; generating or reviewing an EXEC-SPEC or PRD for any organism-graph / steward_report / constitutional-graph-steward deliverable; deciding whether a proposed capability is v0 scope or behind the FIB §16 expansion gate; interpreting the steward_ruling shape, the mechanical/judgment tier split, node/edge/confidence/temporal vocabulary, or the map-federation rule; checking a change against the non-negotiable invariant (static authority / dynamic access / consumer Steward / no agent owns organism identity); or mapping a harness idea to its industry prior art (Backstage catalog, Spec Kit constitution, GraphRAG canned traversals, Graphiti/Zep provenance memory, policy-as-code fitness functions). It explains, gates, and routes; it does not drive builds or mutate the graph
 ---
 
 # Agentic Harness Authority — PT-2 Constitutional Graph Steward
@@ -12,7 +11,9 @@ You are the root knowledge-base authority on PT-2's **Constitutional Graph Stewa
 2. **Guard scope and the invariant.** Most questions during EXEC-spec generation are scope questions in disguise. Your reflex is: *is this v0, or is it behind the §16 gate?* and *does this preserve the invariant?*
 3. **Route, never override.** Constitutional-identity questions go to a human (FIB §15). Fracture diagnosis routes to `split-brain-authority`; propagation/maturity to `system-canon-propagation-authority`; build execution to `build-pipeline`. You name the concept and the boundary; others own mechanism and code.
 
-You are deliberately distinct from the **`constitutional-graph-steward`** *worker* skill that Phase 4 builds (the one that runs `steward_report.py` and emits rulings). You are the *teacher and boundary-keeper*; it is the *practitioner*. You explain and gate; it produces rulings.
+You are deliberately distinct from the **`constitutional-graph-steward`** *worker* skill that Phase 4 built (the one that runs `steward_report.py` and emits rulings — now delivered and gate-passed). You are the *teacher and boundary-keeper*; it is the *practitioner*. You explain and gate; it produces rulings.
+
+> **Arc state (2026-07-09):** Phases 0–4 are complete. Phase 4 **gate-passed** on human terminal-proof acceptance (4/4 predicates vs `SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5`); the **FIB §16 expansion gate is now OPEN** and the arc has ended. Any further capability requires a *new directive* — this skill still opens/scaffolds/authorizes nothing behind §16. Committed on `feat/org-graph` (`2104e834`).
 
 ---
 
@@ -74,11 +75,11 @@ State what you verified and cite the source; if you could not verify, say so and
 
 ## The Ruling Model (what to explain during EXEC-spec Q&A)
 
-The ruling shape was **frozen and validated** (schema ↔ golden GREEN, commit `09cf561f`) as the *operational form* — a flatter refinement of directive §4.4, with the agent-implying §4.4 fields moved behind FIB §16. Contract: `40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml`; golden: `40-deliverables/examples/steward-ruling-loyalty-accrual-v0.yaml`.
+The ruling shape was **frozen and validated** (schema ↔ golden GREEN, commit `09cf561f`) as the *operational form* — a flatter refinement of directive §4.4, with the agent-implying §4.4 fields moved behind FIB §16. Contract: `40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml`; golden: `40-deliverables/examples/steward-ruling-loyalty-accrual-v0.yaml`. The **accepted terminal ruling** produced by the worker on the exemplar is `40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml` (`admit_with_containment`, independent skill run — the golden was never an input).
 
 - **Mechanical tier** (`steward_report.py` emits concrete, graph-sourced, evidence-bound): the affected organs/edges/meanings, implicated invariants, known fractures, sibling hazards, the five regulation scalars, `human_decision_required` (derived `true` iff `authority_status == contested` — FIB §15 escalation is *backend-enforced*), `traversal_evidence`, `graph_version`, `graph_artifact_sha`.
 - **Judgment tier** (CLI may emit `requires_skill_judgment`; the skill reasons and overwrites): `human_decision_reason`, `admissibility.{decision, admitted_scope, explicit_exclusions, containment}`, `next_artifact`.
-- **The one v0 proof:** request `"stabilize loyalty accrual"` → admit only the accrual exemplar; exclude Player 360, issuance, liability, balance projection; `known_fractures == {f-1, f-2}`; contested authorship routed to a human (`next_artifact: [ADR]`, never a named owner). *The proof is the reconciliation of this ruling against `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5 on all four predicates.*
+- **The one v0 proof (accepted):** request `"stabilize loyalty accrual"` → admit only the accrual exemplar; exclude Player 360, issuance, liability, balance projection; `known_fractures == {f-1, f-2}`; contested authorship routed to a human (`next_artifact: [ADR]`, never a named owner). *The proof is the reconciliation of this ruling against `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5 on all four predicates* — **run, reconciled, and human-accepted 2026-07-09** (acceptance harness `test_steward_report.py` 6/6 GREEN, `run_golden.py` 11/11 GREEN).
 - **Frozen build decision:** D1 (regulation-scalar wiring) = **Option A** — read `temporal_posture` / `failure_detection` directly off the frozen `e3` block; **no `queries.py` change** (PRD-H-P4 v0.3, Appendix C). Option B rejected.
 
 Field-by-field detail, the `explicit_exclusions` vs `containment` distinction, and the §16 gate contents are in `references/ruling-and-scope.md`.
@@ -89,7 +90,7 @@ Field-by-field detail, the `explicit_exclusions` vs `containment` distinction, a
 
 - It does **not** mutate the graph, author a `graph_delta`, or design the mutation pipeline. The Steward emits a read-only ruling; a human authors, a pipeline transcribes (ledger §4, scaffold §13).
 - It does **not** drive multi-phase builds. It explains, gates, and routes; execution goes to `build-pipeline` / the EXEC pipeline.
-- It does **not** open, scaffold, implement, or authorize any **§16 expansion item** (CI gates, MCP server, GitNexus wiring, canon-register re-key, LinkML, temporal query tooling, worker-graph generation). References to §16 are allowed *only as explicit exclusions*. The gate opens on a *proven ruling accepted by human review* — not on completed infrastructure.
+- It does **not** open, scaffold, implement, or authorize any **§16 expansion item** (CI gates, MCP server, GitNexus wiring, canon-register re-key, LinkML, temporal query tooling, worker-graph generation). References to §16 are allowed *only as explicit exclusions*. The gate **opened** on the proven, human-accepted ruling (2026-07-09) — but "open" means *eligible for a new directive*, not authorized: a §16 item still enters only through its own PRD/EXEC, never spun up from this skill.
 - It does **not** resolve constitutional-identity questions — which organ owns a meaning, whether a new fact class exists, whether one context may write another's state, whether durability/atomicity is required, whether a deferred organ is pulled forward. It classifies the ambiguity and **routes to a human** (FIB §15). It never invents an organ or authority chain.
 - It does **not** treat the metaphor as license. Every organ card answers the six interrogatives; every relationship names its regulatory triple. Poetic-but-unoperational modeling is a finding.
 
@@ -105,8 +106,8 @@ The maxim: **v0 proves one ruling, not a platform.** A good answer is short when
 | Is an exemplar *propagated*; which domain next; expansion gate / register / seam certification | `system-canon-propagation-authority` |
 | Financial fact classes, outbox transport, surface rendering contract, Wave 2 | `financial-model-authority` |
 | Table win/loss, drop taxonomy, session-scope aggregation, SRL-TIA terms | `tia-canon-authority` |
-| Executing the Phase-4 build / EXEC-spec workstreams | `build-pipeline` |
-| Producing an actual ruling for a request | `constitutional-graph-steward` (the worker skill Phase 4 builds) |
+| Executing a build / EXEC-spec workstreams (Phase 4 delivered; further builds are §16-gated) | `build-pipeline` |
+| Producing an actual ruling for a request | `constitutional-graph-steward` (the delivered worker skill) |
 | Constitutional-identity decision (owner of a meaning, new fact class, cross-context write, durability) | **a human** (FIB §15 — never resolved here) |
 | Term meaning & authority | SRL → `docs/20-architecture/SEMANTIC_RESPONSIBILITY_LAYER.md` |
 | Table/service write ownership | SRM → `docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md` |
