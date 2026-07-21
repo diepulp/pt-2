@@ -1,0 +1,58 @@
+{
+  "id": "EXEC-H-P4",
+  "prd": "PRD-H-P4",
+  "prd_path": "docs/00-vision/agentic-loop/agentic-harness/10-requirements/PRD-H-P4-steward-ruling-skill-v0.md",
+  "exec_spec": "docs/00-vision/agentic-loop/agentic-harness/20-plans-briefs/EXEC-H-P4-steward-ruling-skill-v0.md",
+  "status": "complete (human terminal-proof accepted 2026-07-09; WS5 ledger Phase-4 gate note authored; FIB §16 expansion gate open; arc ENDED)",
+  "input_mode": "existing-exec-spec (generation skipped)",
+  "gov010_check": "not_applicable (input is EXEC-SPEC; PRD-H-P4 prerequisites frozen per spec frontmatter)",
+  "gov010_srl_check": "not_applicable",
+  "complexity_prescreen": "full",
+  "fib_h_ref": "docs/00-vision/agentic-loop/agentic-harness/00-authority/FIB-constitutional-graph-steward.md",
+  "fib_s_ref": null,
+  "fib_s_loaded": false,
+  "write_path_classification": "none",
+  "gate_b_classification": "none",
+  "gate_b_presence": "not_applicable",
+  "srl_preflight": "skipped",
+  "temporal_integrity": "clean (stale=false, no unresolved ADRs)",
+  "validation": "passed_with_warnings (5x deprecated task-agent executor_type — deliberate: Python harness tooling, no project-skill executor applies; gate names aliased to registry equivalents, harness gates in gates: section govern success criteria)",
+  "current_phase": 5,
+  "completed_workstreams": ["WS1", "WS2", "WS3", "WS4", "WS5"],
+  "in_progress_workstreams": [],
+  "pending_workstreams": [],
+  "dormant_workstreams": [],
+  "artifacts_ws5": {
+    "docs/00-vision/agentic-loop/agentic-harness/00-authority/ORG-GRAPH-PHASE-LEDGER-001.md": "Phase-4 gate note authored: §3 Phase-4 gate-passed blockquote (4 terminal predicates, harness 6/6 + run_golden 11/11, D1=Option-A frozen, DEC-BUILD-1 comment-form, known limitations surfaces_at_risk==[]); §5 ledger state phase_4_steward_ruling → gate_passed 2026-07-09, terminal_proof: accepted, fib_16_expansion_gate: open, current_actionable_phase: none (arc ended)"
+  },
+  "artifacts_ws4": {
+    "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml": "independent adjudication (fresh agent, golden/EXEC/checkpoint provably unread; input = CLI stdout + SKILL.md + diagnosis §5); admit_with_containment, 4 exclusions, 5 containment rules, next_artifact [ADR], no owner named",
+    "docs/00-vision/agentic-loop/agentic-harness/90-status/WS4-adjudication-transcript.md": "118-line reasoning transcript for the WS5 human review",
+    "tools/organism-graph/test_steward_report.py": "6-check acceptance harness (schema-valid, DEC-BUILD-1 stdout grep, mechanical deep-equal modulo sha, 4 structural predicates, read-only proof w/ PYTHONDONTWRITEBYTECODE, regression re-runs); fail-closed proven non-vacuous"
+  },
+  "gates_passed": ["mechanical-fidelity (human-approved)", "schema-self-validate (human-approved)", "skill-doc-complete (orchestrator-verified; human then inserted skill-validation gate)", "skill-validation (USER-INSERTED gate, not in EXEC-SPEC: skill-creator audit vs Anthropic best practices — 2 fixes applied: allowed-tools YAML list → comma-separated string per Claude Code convention; explicit 7-step Procedure added after intro. Governed content untouched.)", "golden-reconcile (orchestrator-verified: harness check b — mechanical deep-equal modulo sha)", "read-only (orchestrator-verified: harness check d + run_golden 11/11)", "terminal-proof (orchestrator-verified: harness check c — all 4 structural predicates)", "human-terminal-proof-review (HUMAN-ACCEPTED 2026-07-09: reconciled recorded ruling vs SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5; 4/4 predicates accepted; ledger Phase-4 gate marked passed; no §16 item opened; arc ENDED)"],
+  "artifacts_ws3": {
+    ".claude/skills/constitutional-graph-steward/SKILL.md": "174-line worker skill; 6-field overwrite table, FIB §15 + scaffold §13 hard walls, diagnosis-§5 reconciliation duty, DEC-BUILD-1 note; allowed-tools limited to Read/Grep + steward_report.py/run_golden.py"
+  },
+  "artifacts_ws2": {
+    "tools/organism-graph/steward_report.py": "FR-6 fail-closed Draft2020-12 self-validation (stderr errors, exit 1, stdout empty on invalid); dep guard covers pyyaml/jsonschema/networkx",
+    "tools/organism-graph/README": "NFR-6 canonical-interpreter note, requirements.txt as dep source of truth"
+  },
+  "artifacts_ws1": {
+    "tools/organism-graph/steward_report.py": "mechanical tier concrete + judgment sentinels; DEC-BUILD-1 comment-form provenance; byte-stable; run_golden 11/11 GREEN"
+  },
+  "phase_plan": [
+    {"phase": 1, "workstreams": ["WS1"], "gates": ["mechanical-fidelity (alias: script-test)"]},
+    {"phase": 2, "workstreams": ["WS2"], "gates": ["schema-self-validate (alias: schema-validation)"]},
+    {"phase": 3, "workstreams": ["WS3"], "gates": ["skill-doc-complete (alias: artifact-review)"]},
+    {"phase": 4, "workstreams": ["WS4"], "gates": ["golden-reconcile", "read-only", "terminal-proof (alias: script-test)"]},
+    {"phase": 5, "workstreams": ["WS5"], "gates": ["human-terminal-proof-review (alias: decision-approved) — HUMAN GATE"]}
+  ],
+  "decisions": [
+    {"decision_id": "DEC-D1", "status": "frozen (Option A — direct e3 regulation-block read, zero queries.py change)"},
+    {"decision_id": "DEC-BUILD-1", "status": "resolved during WS1", "statement": "PRD Appendix-A prescribes a top-level `direct_graph_evidence:` YAML list, but the frozen ruling contract (STEWARD-RULING-SCHEMA-v0.yaml, additionalProperties:false, frozen commit 09cf561f) declares no such key and the golden records the Option-A provenance as inline YAML comments only. Schema amendment is inadmissible (EXEC Out-of-Scope: no schema expansion; schema header: no additive fields without version bump). RESOLUTION: steward_report.py emits the two provenance strings as inline YAML comments on the temporal_posture/failure_visibility lines, matching the golden convention; acceptance harness verifies via raw-stdout grep. PRD Appendix-A convention is honored in comment form; the parsed document stays schema-shaped.", "test_injection": "WS4 harness must grep raw CLI stdout for `e3.regulation.temporal_posture` and `e3.regulation.failure_detection` comment strings (verification: assumption -> verification-focused test)"}
+  ],
+  "artifacts": {},
+  "created_at": "2026-07-09T22:50:00Z",
+  "updated_at": "2026-07-09T23:30:00Z"
+}

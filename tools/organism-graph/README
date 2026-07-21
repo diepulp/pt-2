@@ -1,0 +1,7 @@
+# tools/organism-graph — run interpreter (PRD-H-P4 NFR-6)
+
+Canonical run interpreter: system `python3` with dependencies installed via
+`pip install --user -r tools/organism-graph/requirements.txt` (that file is the
+single source of truth for deps — pyyaml, jsonschema, networkx; loose-pinned).
+Packages are NOT worktree-scoped: no per-worktree `.venv` exists or is required.
+Every tool here fails closed with the install hint if a dependency is missing.

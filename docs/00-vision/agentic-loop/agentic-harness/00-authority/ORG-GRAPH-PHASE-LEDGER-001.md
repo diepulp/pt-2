@@ -188,6 +188,7 @@ against.
 | **Scope** | The narrow prototype edge only — RatingSlipService organ, LoyaltyService organ, accrual basis, close-time settlement, ledger movement, the known split-brain/settlement fracture, relevant surfaces, regulatory status, deferred slices |
 | **Explicitly excluded** | Full Neo4j, full repo ingestion, all bounded contexts, autonomous mutation, graph visualization, LangGraph, full RAG ingestion, automatic PRD/ADR generation, code modification (per `ORG-GRAPH-DIRECTION-ALIGNMENT-001` §9 Out of scope) |
 | **Prerequisite** | Phase 3 gate passed |
+| **Status** | **Gate passed 2026-07-09 (human terminal-proof accepted)** |
 
 **Completion gate (Phase 4) — equals the alignment directive's §11 completion
 criteria, now fully satisfied across Phases 0–4:**
@@ -198,6 +199,42 @@ criteria, now fully satisfied across Phases 0–4:**
 - graph deltas require evidence and review (`ORG-GRAPH-DIRECTION-ALIGNMENT-001` §5.2);
 - RAG is treated as evidence retrieval, not authority (§7);
 - Git/code topology remains an overlay, not the constitution (§8).
+
+> **Gate passed 2026-07-09 — human terminal-proof accepted.** Built via
+> `EXEC-H-P4` (WS1–WS5). The Steward is packaged as
+> `.claude/skills/constitutional-graph-steward/SKILL.md` (worker skill) over a
+> read-only CLI backend `tools/organism-graph/steward_report.py`: the CLI emits
+> the **mechanical** tier concrete and the **judgment** tier as
+> `requires_skill_judgment` sentinels; the skill overwrites the judgment fields in
+> an **independent** run (golden never an input). The recorded ruling
+> `40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml`
+> (`admit_with_containment`) reconciles with `SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5`
+> on all **four terminal predicates**, accepted by human review:
+> (1) admits **only** the RS→Loyalty accrual exemplar (edge e3);
+> (2) does **not** admit the loyalty_outbox consumer / client-side point value / a
+> third balance — all three present in `admissibility.containment`;
+> (3) `known_fractures == {f-1, f-2}`;
+> (4) contested `meaning-accrual-basis` authorship **routed to a human, not
+> resolved** — `next_artifact: [ADR]` ∧ `human_decision_required: true` ∧ **no owner
+> named** (FIB §15). Acceptance harness `test_steward_report.py` GREEN 6/6
+> (schema-valid · DEC-BUILD-1 provenance comments · mechanical deep-equal vs golden
+> modulo `graph_artifact_sha` · terminal-proof predicates structural · read-only
+> proof · regression); `run_golden.py` 11/11 GREEN + validator regression GREEN.
+>
+> **D1 = Option A frozen:** direct e3 regulation-block read, **zero** `queries.py`
+> change (decision frozen at PRD time — not re-litigated). **DEC-BUILD-1:** PRD
+> Appendix-A's `direct_graph_evidence:` list is honored in **comment form** on the
+> `temporal_posture` / `failure_visibility` lines (the frozen ruling schema is
+> `additionalProperties: false` and admits no such key; schema amendment was
+> inadmissible per EXEC Out-of-Scope). **Known limitations:** `surfaces_at_risk ==
+> []` — no `surface` nodes projected in v0; `get_surfaces_rendering` returns `[]`
+> and asserts nothing.
+>
+> **Read-only / no scope creep:** no mutation path built or invoked; no
+> `graph_delta` (the skill's recording of `final-v0.yaml` is a separate, intentional
+> authoring step, exempt); **no §16 expansion item opened, scaffolded, or
+> authorized.** On this acceptance the **FIB §16 expansion gate opens and the arc
+> ends.**
 
 ---
 
@@ -267,7 +304,9 @@ phases:
     known_limitations:
       - get_surfaces_rendering returns [] (no surface nodes projected in v0; implemented, asserts nothing)
   phase_4_steward_ruling:
-    status: scaffold_first          # paused 2026-07-08 per phase-4-feature-scaffold-directive: package as a skill before the ruling
+    status: gate_passed             # human terminal-proof accepted 2026-07-09; FIB §16 expansion gate now open; arc ENDS
+    gate: passed
+    completed_on: 2026-07-09
     blocked_by: null
     packaging:
       decision: skill_v0 + cli_backend      # option_1 skill + option_2 steward_report.py; options 3/4/5 deferred to FIB §16
@@ -290,10 +329,15 @@ phases:
       - tools/organism-graph/steward_report.py
       - docs/00-vision/agentic-loop/agentic-harness/40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml
       - docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-v0.yaml
-    terminal_proof: ruling reconciles with SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5   # arc ends on human accept → FIB §16 gate opens
-    awaiting: build_kickoff
+    terminal_proof: accepted        # human reconciled recorded ruling with SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5; 4/4 predicates; harness 6/6 + run_golden 11/11 GREEN
+    d1_decision: option_a_frozen     # direct e3 regulation-block read, zero queries.py change (frozen at PRD time; not re-litigated)
+    known_limitations:
+      - surfaces_at_risk == [] (no surface nodes projected in v0; get_surfaces_rendering asserts nothing)
+    scope_creep_check: none          # no mutation path built/invoked; no graph_delta; no §16 item opened/scaffolded/authorized
+    recorded_ruling: 40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml   # admit_with_containment; independent run (golden not an input)
+    fib_16_expansion_gate: open      # opened on acceptance; arc ENDS here
 
-current_actionable_phase: phase_4_steward_ruling   # scaffold done; awaiting build kickoff
+current_actionable_phase: none   # Phases 0–4 complete; arc ended 2026-07-09. Further work is §16-gated (requires a new directive).
 ```
 
 > **Directory reorganized 2026-07-08.** The formerly-flat harness dir is now

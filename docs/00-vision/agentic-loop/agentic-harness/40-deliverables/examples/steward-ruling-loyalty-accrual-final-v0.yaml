@@ -1,0 +1,77 @@
+request: stabilize loyalty accrual
+request_mapping: curated_v0
+graph_version: 0.1.0
+graph_artifact_sha: 7b32b4c32a99ecca5746f3eb8bc3231e42952afe
+traversal_evidence:
+- loyalty-service -[consumes]-> rating-slip-service (e3)
+- loyalty-service -[authors]-> meaning-accrual-basis (loyalty-service--authors-->meaning-accrual-basis)
+- rating-slip-service -[authors]-> meaning-accrual-basis (rating-slip-service--authors-->meaning-accrual-basis)
+- edge:e3 -[fractures]-> f-1
+- f-1 -[violates]-> inv-01 (f-1--violates-->inv-01)
+- f-1 -[violates]-> inv-09 (f-1--violates-->inv-09)
+- node:loyalty-service -[fractures]-> f-1
+- node:loyalty-service -[fractures]-> f-2
+- loyalty-service -[deferred_to]-> deferred-balance-projection (loyalty-service--deferred_to-->deferred-balance-projection)
+- loyalty-service -[deferred_to]-> deferred-issuance (loyalty-service--deferred_to-->deferred-issuance)
+- loyalty-service -[deferred_to]-> deferred-liability (loyalty-service--deferred_to-->deferred-liability)
+affected_organs:
+- rating-slip-service
+- loyalty-service
+affected_edges:
+- id: e3
+  from: loyalty-service
+  to: rating-slip-service
+  type: consumes
+  constitutional: true
+  arrow_convention: consumes = consumer->producer; data flows producer->consumer (RatingSlip->Loyalty)
+affected_meanings:
+- id: meaning-accrual-basis
+  authors:
+  - loyalty-service
+  - rating-slip-service
+  contested: true
+  classification: split_brain_fracture
+implicated_invariants:
+- inv-01
+- inv-09
+known_fractures:
+- f-1
+- f-2
+observed_sibling_hazards:
+- e7
+- e10
+- e13
+- e17
+- e18
+authority_status: contested
+temporal_posture: live estimate -> settled movement         # e3.regulation.temporal_posture (L-07)
+obligation_status: absent
+failure_visibility: incomplete         # e3.regulation.failure_detection
+recovery_owner: null
+human_decision_required: true
+human_decision_reason: >-
+  meaning-accrual-basis carries two authors edges (rating-slip-service and
+  loyalty-service), authority_status is contested, and the fracture chain
+  f-1 -> inv-01/inv-09 classifies it as a split_brain_fracture. Which organ
+  owns the accrual basis is a constitutional-identity question (f-2:
+  requires_architecture_decision); per FIB §15 the Steward classifies the
+  ambiguity but may not resolve it by invention, so ownership is routed to a
+  human ADR. This ruling names no owner.
+admissibility:
+  decision: admit_with_containment
+  admitted_scope: >-
+    The RatingSlip->Loyalty accrual exemplar only (edge e3, accrue-on-close
+    diagnostic slice) — no producer expansion, no consumer/surface migration.
+  explicit_exclusions:
+  - deferred-issuance
+  - deferred-liability
+  - deferred-balance-projection
+  - player360-dashboard-service
+  containment:
+  - do not connect any consumer to loyalty_outbox until the envelope is canonical (L-06)
+  - do not add surfaces that recompute point value client-side
+  - do not introduce a third balance representation
+  - do not resolve the contested meaning-accrual-basis ownership inside the Steward (FIB §15 — routed to human decision)
+  - do not promote the observed sibling hazards (e7, e10, e13, e17, e18) to prerequisites of this exemplar
+next_artifact:
+- ADR
