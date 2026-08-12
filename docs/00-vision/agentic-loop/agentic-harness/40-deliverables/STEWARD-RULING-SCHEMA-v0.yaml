@@ -32,6 +32,7 @@
 # fields without a schema version bump.
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "STEWARD-RULING-SCHEMA-v0"
+# Candidate body for ruling_schema_version 0.1.0 (governance retrofit).
 title: steward_ruling
 description: >
   A bounded stewardship admission ruling. The Steward reasons over read-only
@@ -69,6 +70,19 @@ required:
   - recovery_owner
   - human_decision_required
   - human_decision_reason
+  # --- governance tier, added by the re-freeze (ADR-064) ---
+  - ruling_schema_version
+  - ruling_schema_sha
+  - governance_binding_sha
+  - oracle_rca_revision
+  - oracle_base_revision
+  - governing_decisions
+  - control_coverage
+  - authority_site_facts
+  - permitted_sdlc_routes
+  - required_sdlc_artifact
+  - selected_route_reason
+  # ---------------------------------------------------------
   - admissibility
   - next_artifact
 
@@ -206,10 +220,259 @@ properties:
   human_decision_required:
     type: boolean
     description: >
-      MECHANICAL. steward_report.py emits `true` whenever authority_status ==
-      "contested" (or any constitutional-identity question is implicated). Makes
-      terminal-proof predicate #4 explicit and enforces the FIB §15 escalation at
-      the backend so the skill cannot forget it. Never the sentinel.
+      MECHANICAL, still backend-derived. NARROWED by the re-freeze (ADR-064
+      Decision item 3) to fire only on genuine constitutional need:
+        (a) authority is contested or unratified;
+        (b) a frozen-decision conflict requires amendment or supersession;
+        (c) ownership or constitutional semantics must be established.
+      Any OTHER non-implementation outcome yields admissibility.decision = defer,
+      NOT a human escalation. This is a NARROWING of the FIB §6 trigger-(c)
+      wording, not a widening — ADR-064 says so in its own text. Note ADR-064 has
+      no numbered sections, so cite "Decision item 3", never "§3".
+      Still enforced at the backend so the skill cannot silently forget the
+      FIB §15 escalation. Never the sentinel.
+
+  human_decision_trigger:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      enum: [contested_or_unratified_authority, frozen_decision_conflict, ownership_or_semantics_unestablished]
+    description: >
+      MECHANICAL. Which of ADR-064 item 3's three triggers fired. Present when
+      human_decision_required is true. Makes the narrowing auditable rather than
+      asserted — a reviewer can check the trigger against the graph facts instead
+      of trusting the boolean.
+
+  # ───────────────── governance tier — MECHANICAL (graph lookups) ─────────────
+  # Every field below is READ from the ratified e3 governance_binding. None is
+  # reasoned into existence; none may carry the skill sentinel (ADR-064 item 1).
+
+  ruling_schema_version:
+    type: string
+    const: "0.1.0"
+    description: >
+      The contract version this ruling was emitted against. Pre-re-freeze rulings
+      carry no such field and validate against the archived v0.0 body instead
+      (AC-10 / DEC-094-5).
+
+  ruling_schema_sha:
+    type: string
+    pattern: "^[0-9a-f]{40}$"
+    description: >
+      git blob SHA of STEWARD-RULING-SCHEMA-v0.yaml post re-freeze
+      (`git hash-object <path>`) — DEC-094-3.
+
+  governance_binding_sha:
+    type: string
+    pattern: "^[0-9a-f]{64}$"
+    description: >
+      SHA-256 over the canonical serialization of the EXTRACTED e3
+      governance_binding sub-document:
+      yaml.safe_dump(block, sort_keys=True, default_flow_style=False,
+      allow_unicode=True).encode("utf-8") — DEC-094-3. The 64-hex vs 40-hex split
+      is deliberate and expressed as distinct patterns so a git blob SHA and a
+      content digest can never be confused. sort_keys makes it key-order
+      independent; scoping it to the sub-document means unrelated graph edits do
+      not invalidate the binding hash.
+
+  oracle_rca_revision:
+    type: string
+    pattern: "^[0-9a-f]{40}$"
+    description: >
+      git blob SHA of LOYALTY-DECAY-GENEALOGY-RCA.md (C9 oracle pinning). Pinned
+      independently of the base oracle so AC-5 cannot silently reconcile against
+      a moved target.
+
+  oracle_base_revision:
+    type: string
+    pattern: "^[0-9a-f]{40}$"
+    description: >
+      git blob SHA of SPLIT-BRAIN-DIAGNOSIS-loyalty.md (C9 oracle pinning).
+
+  governing_decisions:
+    type: array
+    minItems: 1
+    description: >
+      Which ratified decision governs the affected meaning, its lifecycle, and
+      its implementation posture — mirrored from e3.governance_binding. This is
+      the RULING contract, a SEPARATE schema from organism.schema.json, so its
+      lifecycle enum is declared here in its own right and must independently
+      admit `approved_conditional`. If it did not, steward_report.py's
+      self-validation would fail on the CORRECT value for the wrong reason.
+    items:
+      type: object
+      additionalProperties: false
+      required: [decision_id, path, anchor, normalized_effect, lifecycle, implementation_posture]
+      properties:
+        decision_id: { type: string }
+        path: { type: string, description: "Must RESOLVE on disk (C2)." }
+        anchor: { type: string }
+        normalized_effect:
+          type: string
+          description: "Ratified normalized effect id; never inferred from prose (FIB §5.1)."
+        lifecycle:
+          type: string
+          enum: [proposed, approved_conditional, accepted, superseded, rejected]
+          description: >
+            Faithfully normalized from the source artifact's own status, never
+            rounded UP to a stronger status than the source states (DA VER-4).
+        lifecycle_verbatim:
+          type: string
+          description: "The source's status string copied exactly, so the normalization is checkable without opening the file."
+        implementation_posture:
+          type: array
+          minItems: 1
+          description: >
+            One element per co-present posture, each independently assertable
+            with its OWN evidence path. Two elements sharing one evidence path is
+            a defect: it looks correct while proving only one state (AC-1).
+          items:
+            type: object
+            additionalProperties: false
+            required: [posture, evidence_path, evidence_anchor, observation_status]
+            properties:
+              posture:
+                type: string
+                enum: [implemented, partially_implemented, bypassed, absent]
+              evidence_path:
+                type: string
+                description: "CODE evidence. An ADR proves a DECISION, never that code implements it (DA VER-5)."
+              evidence_anchor: { type: string }
+              observation_status:
+                type: string
+                enum: [ratified, unratified]
+                description: "ADR-065. Looked up from a ratified finding, never inferred."
+
+  control_coverage:
+    type: array
+    minItems: 1
+    description: >
+      Per-invariant control obligations and the gaps a ratified finding reports.
+      There is deliberately NO `controlled` or `satisfied` value anywhere in this
+      contract: binding-present != binding-correct (FIB §4), and a populated
+      required_controls list is a CLAIM, not a control. The appearance of any such
+      value is a build defect, not a passing ruling (SEC T2, false control
+      recursion).
+    items:
+      type: object
+      additionalProperties: false
+      required: [invariant_id, required_controls, bound_evidence, control_gaps, gap_source]
+      properties:
+        invariant_id: { type: string }
+        statement: { type: string }
+        required_controls:
+          type: array
+          minItems: 1
+          items: { type: string }
+        bound_evidence:
+          type: array
+          items: { type: string }
+          description: "MAY be empty — an empty array is a finding, not an omission."
+        control_gaps:
+          type: array
+          minItems: 1
+          items: { type: string }
+          description: >
+            minItems is 1 because v0 asserts no invariant is controlled. A
+            zero-gap invariant would be the first "controlled" claim in the
+            vocabulary and is not admissible at this tier.
+        gap_source:
+          type: string
+          description: "path#anchor of the ratified finding the gaps were LOOKED UP from (AC-2, DA P1-1)."
+
+  authority_site_facts:
+    type: object
+    additionalProperties: false
+    required: [meaning, observation_status, authority_status, authoritative_site, observed_competing_sites, provenance]
+    description: >
+      ADR-065 firewall. observation_status and authority_status are INDEPENDENT:
+      a RATIFIED OBSERVATION of a CONTESTED authority is the normal state, not a
+      contradiction. The Steward exposes authority ambiguity and routes it to a
+      human; it never resolves it. A violation reads "bypasses current ratified
+      authority" — never "non-canonical" ("canonical" is reserved for durable
+      semantic identity, not current architectural authority).
+    properties:
+      meaning: { type: string }
+      authority_scope: { type: string }
+      observation_status:
+        type: string
+        enum: [ratified, unratified]
+      authority_status:
+        type: string
+        enum: [ratified, contested, provisional]
+      authoritative_site:
+        type: [string, "null"]
+        description: >
+          MUST be null while authority_status is contested. A non-null value
+          requires a resolvable ratified_by authority artifact; the C5 validator
+          rejects it otherwise (DEC-094-6, AC-3).
+      observed_competing_sites:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          additionalProperties: false
+          required: [site, behavior, evidence_path]
+          properties:
+            site:
+              type: string
+              description: "RECORDED, never ranked — recording a site is not nominating it."
+            behavior: { type: string }
+            evidence_path: { type: string }
+            evidence_anchor: { type: string }
+      provenance:
+        type: string
+        description: "path#anchor of the ratified investigation, including the ratification record (C2 predicate 5)."
+      ratified_by:
+        type: [string, "null"]
+        description: "null while contested. A future ratified ADR lawfully lifts the bar (ADR-065, DA P2-3)."
+      effective_from:
+        type: [string, "null"]
+        description: "ADR-064 item 1. Date the ratified authority took effect; null while none is ratified."
+      superseded_by:
+        type: [string, "null"]
+        description: >
+          ADR-064 item 1 / AC-11. Supersession is carried HERE, separately from
+          authority_status — a superseded authority is not an active status.
+
+  permitted_sdlc_routes:
+    type: array
+    minItems: 1
+    items:
+      type: string
+      enum: [FIB, scaffold, ADR, PRD, investigation, no_action]
+    description: >
+      MECHANICAL and DERIVED — the routes the graph PERMITS, computed from
+      posture + coverage + conflict facts. This is the SET, not the selection.
+      Enumerating both routes belongs here; it never belongs in next_artifact.
+      Never the sentinel.
+
+  # ───────────────── governance tier — JUDGMENT (sentinel-able) ──────────────
+
+  required_sdlc_artifact:
+    anyOf:
+      - type: string
+        enum: [FIB, scaffold, ADR, PRD, investigation, no_action]
+      - $ref: "#/$defs/skill_sentinel"
+    description: >
+      JUDGMENT. Exactly ONE route, selected by the Steward from the mechanically-
+      derived permitted_sdlc_routes. The schema does not pin WHICH member — FIB
+      §10 is explicit that the next artifact is conditioned on the resolved
+      posture and "does not preordain [ADR]". Pinning it here would destroy the
+      worker's judgment and the base arc's blind-input independence property
+      (DA VER-13, DEC-094-7).
+
+  selected_route_reason:
+    anyOf:
+      - type: string
+      - $ref: "#/$defs/skill_sentinel"
+    description: >
+      JUDGMENT. Why this route and not the others. Must cite evidence that
+      actually supports the chosen route — a citation to ADR-065 must match what
+      ADR-065 actually says (it names the permitted set and disclaims resolving
+      what constitutes ratification), not a stronger claim than it makes (C2
+      "section-supports" predicate, DA CONS-2).
 
   # ─────────────────────── judgment tier (sentinel-able) ──────────────────
   # steward_report.py MAY emit `requires_skill_judgment`; the skill overwrites.
@@ -267,8 +530,22 @@ properties:
         minItems: 1
         items:
           type: string
-          enum: [FIB, scaffold, ADR, PRD, no_action]
+          enum: [FIB, scaffold, ADR, PRD, investigation, no_action]
       - $ref: "#/$defs/skill_sentinel"
     description: >
-      What the admitted scope routes to next. Judgment tier — may be the sentinel
-      in generator output.
+      The single concrete handoff for the admitted scope. Judgment tier — may be
+      the sentinel in generator output.
+
+      CARDINALITY IS NOT ENFORCED HERE, DELIBERATELY. AC-4 requires exactly one
+      member, but that rule is owned by `validate_governance.py` — the C5 NAMED
+      validator component (DEC-094-2). Encoding it in this schema as well would
+      create two enforcement sites for one invariant, which is the exact disease
+      this exemplar exists to represent (`inv-one-theo-authority`: owner declared
+      AND subordinated). One rule, one owner; this description is the pointer.
+
+      The validator enforces CARDINALITY (exactly one) on whatever the worker
+      selects, and MEMBERSHIP (the selection is in permitted_sdlc_routes). It does
+      NOT enforce WHICH member — cardinality and membership are independent axes,
+      and conflating them is what DEC-094-7 was corrected to stop doing.
+      `investigation` is admitted to the enum because ADR-065 names it in the
+      permitted set; a worker selecting it is a valid pass, not a failure.
