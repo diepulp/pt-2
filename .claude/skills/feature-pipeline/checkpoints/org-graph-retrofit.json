@@ -1,0 +1,216 @@
+{
+  "schema_version": 8,
+  "feature_id": "org-graph-retrofit",
+  "current_phase": 5,
+  "status": "in_progress",
+  "sec_approval": {
+    "mode": "accepted_with_mandatory_triggers",
+    "gate_meaning": "Security DESIGN approved; implementation NOT releasable until named controls enforced+verified.",
+    "before_first_real_constitutional_artifact_accepted": ["C8 repository change-control (branch protection/CODEOWNERS/no-autonomous-merge) — stronger than before-first-ruling; nothing mutated under weaker controls during build"],
+    "before_exemplar_can_ship": ["C2 provenance validation", "C5 validator ownership named+implemented", "C6 content-hash compatibility", "C9 oracle revision pinning"],
+    "release_rule": "unmet_trigger = fail_closed",
+    "fixture_nuance": "State-4 synthetic fixture may precede but stays fixture-scoped; never counts as the first real ruling"
+  },
+  "timestamp": "2026-08-06",
+  "fib_context": {
+    "mode": "fib-bound",
+    "fib_h": "docs/00-vision/agentic-loop/agentic-harness/00-authority/FIB-org-graph-governance-retrofit.md",
+    "fib_s": null,
+    "deviation": "Scope authority is a ratified constitutional FIB (agentic-harness authority class), not a docs/60-release FIB-H/FIB-S pair. No structured FIB-S JSON exists. Coherence anchors extracted manually from FIB sections; treated as fib-bound to retain scope containment (the FIB carries stronger scope discipline than a standard FIB-H/S). Ratified by user 2026-08-06.",
+    "scope_authority": "FIB-org-graph-governance-retrofit.md",
+    "ratified": true,
+    "ratified_on": "2026-08-06"
+  },
+  "coherence": {
+    "scope_authority": "FIB-org-graph-governance-retrofit.md (frozen: proposed->ratified 2026-08-06)",
+    "non_goals": [
+      "Ingest full ADR corpus or SDLC taxonomy as nodes (bind by path/ID/status only) [FIB §8]",
+      "Execute any control — run contract tests, integrity checks, or fitness functions [FIB §8/§13]",
+      "CI enforcement of control coverage or governance rulings [FIB §8/§13]",
+      "Automatic ADR amendment, superseding-decision authoring, or remediation-artifact generation [FIB §8]",
+      "Authority-site auto-assignment or ownership adjudication [FIB §8/§11]",
+      "Expansion beyond the one theo/accrual exemplar (second fracture/domain/full register) [FIB §8]",
+      "Turn the graph into a code-topology or document-search engine [FIB §8]",
+      "Everything out-of-scope in base FIB (Neo4j, RAG/embeddings, MCP server, LinkML, worker-graph generation) [FIB §8]"
+    ],
+    "deferred_items": [
+      { "item": "Control execution (run tests/integrity checks/fitness functions, report pass/fail)", "cite": "FIB §13" },
+      { "item": "CI enforcement of control coverage and governance rulings on PRs", "cite": "FIB §13" },
+      { "item": "Full ADR / SDLC-taxonomy ingestion and register re-keying", "cite": "FIB §13" },
+      { "item": "Automatic remediation-artifact generation and superseding-decision drafting", "cite": "FIB §13" },
+      { "item": "Multi-fracture / multi-domain expansion beyond theo/accrual exemplar", "cite": "FIB §13" },
+      { "item": "Runtime / GitNexus drift detection", "cite": "FIB §13" },
+      { "item": "Worker-graph generation from a governance ruling", "cite": "FIB §13" },
+      { "item": "Durable ORG-GRAPH-GOVERNANCE-LEDGER (multi-phase) — deferred until exemplar proves out", "cite": "FIB §15 / PATCH-8" }
+    ],
+    "deferred_items_extraction": { "status": "extracted" },
+    "expansion_triggers": [
+      { "trigger": "Assigning an authority-site where none is ratified", "cite": "FIB §11", "route": "HUMAN" },
+      { "trigger": "Whether a new fact class exists (new class of ratified decision or control)", "cite": "FIB §11", "route": "HUMAN" },
+      { "trigger": "Whether to amend, supersede, or override a frozen ADR (conflict route)", "cite": "FIB §11", "route": "HUMAN" },
+      { "trigger": "Whether a governance binding is authoritative when no ratifying artifact resolves it", "cite": "FIB §11", "route": "HUMAN" },
+      { "trigger": "Re-freezing the steward-ruling schema (add governance fields)", "cite": "FIB §6", "route": "HUMAN" }
+    ],
+    "expansion_triggers_extraction": { "status": "extracted" },
+    "feature_loop_frozen": true
+  },
+  "exemplar_scope": {
+    "evaluated": true,
+    "applies": true,
+    "mode": "required",
+    "boundary": "The Loyalty theo/accrual fracture (RCA Fractures A+B) ONLY: bind ADR-039 (close-time theo materialization) to theo/accrual meanings + close->accrue obligation; represent the ratified canonical theo authority-site; split into 3 invariants (one-theo-authority, durable-close-to-accrual-obligation, ledger-balance-conservation) with per-invariant control gaps; emit ONE amended governance ruling.",
+    "first_surface_or_pair": [
+      "D3LT-ORGANISM-GRAPH-v0.yaml e3 binding fields",
+      "STEWARD-RULING-SCHEMA-v0.yaml re-freeze",
+      "one amended steward ruling (theo/accrual)"
+    ],
+    "downstream_consumers": [],
+    "forbidden_during_exemplar": [
+      "A second fracture or second domain",
+      "Full ADR/invariant register ingestion",
+      "Control execution",
+      "CI enforcement",
+      "Code-topology discovery of authority sites",
+      "Standing multi-phase governance ledger"
+    ],
+    "declaration_source": "FIB §7 (scope) + §9 (five-state proof)",
+    "criteria": {
+      "note": "EXEMPLAR discipline applies — single vertical slice, one already-diagnosed fracture, explicit forbidden-expansion set, downstream deferred behind §13 expansion gate."
+    }
+  },
+  "decision_scope": {
+    "adr_candidate_scope_matrix_completed": true,
+    "fib_scope_authority": {
+      "artifact": "FIB-org-graph-governance-retrofit.md",
+      "frozen": true
+    },
+    "all_candidates": [
+      { "id": "D-1", "title": "Formal ruling-schema re-freeze (governance fields; widen human_decision_required; overturn DEC-BUILD-1 comment-form)", "scope_status": "constrained", "trace": "FIB §6", "allowed_form": "prepare candidate schema + field semantics", "forbidden_form": "declaring schema authoritative / self-ratifying re-freeze (human act)" },
+      { "id": "D-2", "title": "e3 binding metadata (governed_by/decision_binding/required_controls/control_evidence/authority_site)", "scope_status": "in_exemplar", "trace": "FIB §5, §7" },
+      { "id": "D-3", "title": "Does the loyalty-accrual audit finding RATIFY a canonical theo authority-site?", "scope_status": "unresolved_but_nonblocking", "trace": "FIB §5.3, §9, §11", "resolution": "RESOLVED 2026-08-06 (user): observed-only binding — canonical_author=null, authority_status=contested, observed_competing_sites=[close_time_materialization, mint_time_recomputation, preview_estimate], provenance=human_ratified_investigation. actual_exemplar_route=state_5 (contested→human, no owner named). state_4_proof=conditional_fixture (explicitly-ratified TEST binding, never asserts real Loyalty authority resolved). Steward exposes the crack, does not repair constitutional ambiguity." },
+      { "id": "D-4", "title": "Which normalized_effects ADR-039 ratifies + provenance path", "scope_status": "constrained", "trace": "FIB §5.1", "allowed_form": "bind theo_materialized_at_close via ADR-039 §D3 path", "forbidden_form": "inferring other effects from prose" },
+      { "id": "D-5", "title": "Three split invariants + per-invariant required_controls/control_gaps", "scope_status": "in_exemplar", "trace": "FIB §7, §5.2" },
+      { "id": "D-6", "title": "Inline bindings vs separate decision-binding registry", "scope_status": "in_exemplar", "trace": "FIB §5.1, §12" },
+      { "id": "D-7", "title": "Comment-form provenance instead of formal re-freeze", "scope_status": "out_of_scope", "trace": "FIB §6", "reason": "Rejected by FIB §6; recorded for audit." },
+      { "id": "D-8", "title": "Control execution / effectiveness assertion", "scope_status": "deferred", "trace": "FIB §4, §8, §13", "reason": "§13 expansion gate; explicit exclusion only." },
+      { "id": "D-9", "title": "permitted_sdlc_routes derivation (mechanical) + required_sdlc_artifact selection (judgment)", "scope_status": "in_exemplar", "trace": "FIB §5.4" }
+    ],
+    "approved_candidates": ["D-1", "D-2", "D-3", "D-4", "D-5", "D-6", "D-9"],
+    "blocked_candidates": {
+      "deferred": ["D-8"],
+      "out_of_scope": ["D-7"],
+      "amendment_required": []
+    },
+    "blocked_disposition": "D-3 resolved non-blocking (see resolution). D-7 rejected (FIB §6), recorded for audit. D-8 deferred as explicit exclusion (FIB §13). No actionable blocker remains.",
+    "rfc_refinements_2026_08_06": [
+      "authority_site_facts split: observation_status(ratified) vs authority_status(contested) vs canonical_author(null) — ratified observation != ratified authority decision.",
+      "State-4 fixture is TEST-ONLY: synthetic/fixture-scoped; MUST NOT be serialized into D3LT-ORGANISM-GRAPH-v0.yaml as a real Loyalty authority binding.",
+      "human_decision_required NARROWED from FIB §6 trigger (c): fires only on genuine constitutional need (contested/unratified authority; frozen-decision conflict needing amend/supersede; ownership/constitutional semantics must be established). Other non-implementation outcomes -> defer. **RECONCILE INTO §6 RE-FREEZE at Phase 4 (D-1).**",
+      "required_sdlc_artifact (governance classification) is DISTINCT from next_artifact (concrete pipeline handoff) — must not collapse.",
+      "Fail-closed rule: unresolvable evidence path / invalid lifecycle-posture combo / route outside permitted set / missing authority-site provenance -> ruling VALIDATION FAILURE, no admissibility emitted (distinct from a control gap).",
+      "Version compatibility: graph_schema_version + ruling_schema_version + governance_binding_version must match; validator rejects incompatible combos.",
+      "Inline e3 binding is an EXEMPLAR-CONTAINMENT choice for v0 locality only — no conclusion drawn on permanent storage topology."
+    ],
+    "fib_reconciliation_flags": [
+      "FIB §6 trigger (c) narrowed by RFC §4.1 — must be reconciled into the D-1 schema re-freeze text (human-ratified act). Directed by human 2026-08-06. Not a silent divergence."
+    ]
+  },
+  "adr_scope": {
+    "user_choice": "decompose",
+    "active_index": null,
+    "phase_4_decision": {
+      "decompose": ["D-1", "D-3"],
+      "defer_to_prd": ["D-6"],
+      "implementation_only": ["D-2", "D-4", "D-5", "D-9"]
+    },
+    "sequence": [
+      "1. Human ratifies D-1 (the schema re-freeze + narrowed human_decision_required) — CONSTITUTIONAL ACT",
+      "2. ADR records D-1 (records the ratification; does not make it)",
+      "3. ADR records D-3 (observed-vs-canonical firewall)",
+      "4. Exemplar PRD carries D-2, D-4, D-5, D-6, D-9",
+      "5. EXEC realizes the mechanics"
+    ],
+    "boundary": "Human ratifies D-1; the ADR only RECORDS that act. ADR-D-1 must not be authored before explicit human ratification.",
+    "d1_ratified": "2026-08-06 — human ratified re-freeze as scoped (4 points). ADR-064 records it.",
+    "adr_064": { "candidate_id": "D-1", "constrained": true, "allowed_scope_summary": "records human ratification of re-freeze; does not make it", "forbidden_form_honored": "does not declare schema authoritative by agent / no self-ratification — explicit in Status + Non-Goals" },
+    "adr_065": { "candidate_id": "D-3", "records": "observed-vs-ratified authority firewall (renamed from -canonical- 2026-08-06)" },
+    "terminology_refinement_2026_08_06": "Human pre-freeze refinement to D-1 (terminology, not substance): field canonical_author -> authoritative_site; authority_status enum ratified|contested|provisional|superseded; add authority_scope/ratified_by/effective_from/superseded_by; violation reads 'bypasses current ratified authority' not 'non-canonical'. 'Canonical' reserved for durable semantic identity, not current architectural authority. Applied across RFC/SEC/boundary/scaffold/ADR-064; ADR-065 rewritten+renamed. Split-brain protection unchanged.",
+    "semantic_extension_required": false,
+    "srl_note": "Governance vocabulary is harness-internal (not runtime DTO/migration/API/UI) → SRL §9 not triggered. The §6 re-freeze (ADR-064) IS the vocabulary-admission gate, human-ratified. governance_vocabulary_review_required=true satisfied by ADR-064."
+  },
+  "feature_classification": {
+    "primary": "support_tooling",
+    "qualifier": null,
+    "selected_transport": "none_no_domain_transport",
+    "classification_basis": "decision-tree step 8 branch_no: support/governance tooling, no domain transport applies (read-only artifact authoring; zero tables/services/events/surfaces)",
+    "scope_expansion_check": "no_trigger_fires_within_exemplar; constitution-scope expansion carried by ratified FIB; new_authority_claim does NOT fire (graph represents, never creates authority — firewall FIB §5)",
+    "adm_checks": {
+      "adm_1": "support_tooling",
+      "adm_2": "None",
+      "adm_3": "none_no_domain_transport",
+      "adm_4": false,
+      "adm_5": false,
+      "adm_6": false,
+      "adm_7": false,
+      "adm_8": false,
+      "adm_9": true,
+      "adm_10": "FIB-org-graph-governance-retrofit.md §6 (ratified) is the amendment vehicle"
+    }
+  },
+  "gates": {
+    "srm-ownership": "passed",
+    "scaffold-approved": "passed",
+    "design-approved": "passed",
+    "sec-approved": "passed",
+    "adr-frozen": "passed",
+    "prd-approved": "pending"
+  },
+  "artifacts": {
+    "feature_boundary": "docs/20-architecture/specs/org-graph-retrofit/FEATURE_BOUNDARY.md",
+    "scaffold": "docs/01-scaffolds/SCAFFOLD-ORG-GRAPH-RETROFIT.md",
+    "rfc": "docs/02-design/RFC-ORG-GRAPH-RETROFIT.md",
+    "sec_note": "docs/30-security/SEC-NOTE-ORG-GRAPH-RETROFIT.md",
+    "adr": ["docs/80-adrs/ADR-064-governance-ruling-schema-refreeze.md", "docs/80-adrs/ADR-065-observed-vs-ratified-authority-firewall.md"],
+    "prd": "docs/10-prd/PRD-094-org-graph-governance-retrofit-exemplar.md"
+  },
+  "da_review": {
+    "verdict": "Ship w/ gates",
+    "p0": 0,
+    "findings": {
+      "P1-1": "posture + control_gaps provenance: mark as RATIFIED FINDINGS bound-not-inferred (AC-1/AC-2) — PATCHED",
+      "P1-2": "fixture-leakage: named concrete check (real-graph authoritative_site null invariant + test-only fixture paths) (AC-3) — PATCHED",
+      "P1-3": "validator scope: bounded to the ONE exemplar ruling; general validator §13-deferred (AC-9 + §5) — PATCHED",
+      "P1-4": "C8 verification method + owner (repo admin) added (AC-8) — PATCHED",
+      "P2-1": "AC-5 'smaller/safer' replaced with enumerated reconciliation predicates — PATCHED",
+      "P2-2": "classification standard-gap note filed (add support_tooling to PRD enum) — PATCHED"
+    },
+    "mode": "single-pass, no team, no auto-retry (per standing feedback)",
+    "all_p0_p1_resolved": true
+  },
+  "semantic_posture": {
+    "semantic_extension_pending": "not_applicable_to_runtime_srl",
+    "governance_vocabulary_review_required": true,
+    "new_terms": ["governing_decisions", "control_coverage", "control_gap", "authority_site", "decision_lifecycle", "implementation_posture", "permitted_sdlc_routes"],
+    "rationale": "Harness-internal vocabulary — never in DTO/migration/API/UI, so SRL §9 not formally triggered. BUT still a semantic extension of the harness ontology; the FIB §6 schema re-freeze is the vocabulary-admission gate and is human-ratified. Not to be treated as a no-op."
+  },
+  "artifact_authority": {
+    "graph_artifact_amendable_by_feature": true,
+    "schema_amendment_requires_human_refreeze": true,
+    "normalized_effects_require_ratified_provenance": true,
+    "authority_site_facts_require_ratified_investigation": true
+  },
+  "phase_label_scope": "Phase 4/5 refer to the EXISTING feature-pipeline lifecycle (ADR gate / PRD gate), NOT a new org-graph governance phase ledger. The multi-phase ledger is deferred per FIB §15 / PATCH-8.",
+  "delegation_overrides": {
+    "phase_2_rfc": "agentic-harness-authority (NOT lead-architect) — per FIB §15 routing: ruling-shape interpretation + §13-gate scope questions are harness authority, not application service-layer authority. Feature has zero application-layer surface.",
+    "phase_4_adr": "agentic-harness-authority for scope/gate adjudication; constitutional acts (§6 re-freeze, §11) route to HUMAN. lead-architect not engaged (no application-architecture decision exists).",
+    "rationale": "agentic-harness-authority is teacher/boundary-keeper: explains, gates, routes; does not drive builds or mutate the graph. Correct for design-time RFC/ADR-scope adjudication.",
+    "recorded": "2026-08-06 per user routing correction"
+  },
+  "notes": [
+    "Ownership is meta/non-runtime: feature owns ZERO SRM tables and ZERO runtime services by design (FIB §7 read-only representational).",
+    "Firewall: feature may MODIFY the candidate ruling schema; it may NOT RATIFY it. Re-freeze is a human constitutional act (FIB §6).",
+    "ADR-039 binding path correction tracked: FIB cites docs/adr/ADR-039.md#close-time-materialization; real path is docs/80-adrs/ADR-039-measurement-layer.md §D3. Substantively valid; path/anchor to correct in PRD phase.",
+    "Feature-pipeline Phase 4 (ADR gate) will HARD STOP for multi-decision manifest (FIB §6 schema re-freeze + §11 constitutional decisions) — no auto-decompose.",
+    "SEC note (2026-08-06): security_posture=conditionally_sound; sec_approved=false. Models TWO failure classes — Steward misinterprets governance (T1-T7) + governance artifacts corrupted (T8 mutation, T9 oracle tampering). Blocking implementation obligations: C8 repo change-control (branch protection/CODEOWNERS/no-autonomous-merge), C9 oracle integrity+revision pinning, C6 content-hash compat (graph_artifact_sha/ruling_schema_sha/governance_binding_sha/oracle_revision — reconciled into RFC §4.4), C5 validator ownership named in PRD, C2 provenance VALIDATED not merely present. sec_approved awaits human implement-or-accept-with-trigger."
+  ]
+}

@@ -1,10 +1,39 @@
 # LoyaltyService Decay Genealogy & Root-Cause Analysis
 
 > **Question:** By what sequence of development decisions, implementation shortcuts, missing controls, and later additions did a thoroughly-designed bounded context lose its coherence and metastasize into split-brain entropy?
-> **Status:** Forensic investigation. Scope: LoyaltyService alone.
+> **Status:** Forensic investigation — **RATIFIED as investigation findings, 2026-08-12, Vladimir Ivanov (human, sole maintainer).** Scope: LoyaltyService alone. See the Ratification Record immediately below for what that ratification does and does not cover.
 > **Date:** 2026-07-17
 > **Method:** 4 parallel evidence agents — (1) as-designed baseline, (2) migration decision-timeline, (3) fracture→origin mapping with decay-mechanism frequency, (4) deep root-cause on two fractures — reconciled against the known fracture register (`SPLIT-BRAIN-DIAGNOSIS-loyalty.md` L-01..L-15, accrual audit L-16..L-21, consolidation review M1..M5) and the org-graph encoding (`D3LT-ORGANISM-GRAPH-v0.yaml` f-1/f-2).
 > **Evidence:** `supabase/migrations/`, `lib/theo.ts`, the close hooks, `docs/10-prd/_archive/PRD-004-loyalty-service.md`, `docs/00-vision/LoyaltyService_Points_Policy_PT-2.md`, git history.
+
+---
+
+## Ratification Record (2026-08-12)
+
+**Ratified by:** Vladimir Ivanov — human, sole maintainer.
+**Date:** 2026-08-12.
+**Basis:** reviewed **as-is**, on the base arc's precedent, without re-running the investigation. The findings ratified below are independently corroborated by `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` (fracture register L-01…L-15) and by the specific migration line-ranges this document cites as evidence, each confirmed present on disk.
+
+**What is ratified — findings as *observations* (ADR-065 `observation_status`):**
+
+1. **§5 root cause** — *point-of-need authority accretion under a missing-control substrate* — is ratified as the investigation's finding on how LoyaltyService lost coherence.
+2. **§7 missing-control class**, including the per-invariant control gaps, is ratified as the investigation's finding on which controls are absent. EXEC-094 WS1 binds these gaps to `inv-one-theo-authority`, `inv-durable-close-to-accrual-obligation`, and `inv-ledger-balance-conservation` by path + anchor.
+3. **The implemented-but-bypassed posture of the accrual path** is ratified as an observation, evidenced at two distinct code locations recorded in this document's evidence appendix:
+   - `implemented` — `supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql:114-124` (materializes `computed_theo_cents` at slip close)
+   - `bypassed` — `supabase/migrations/20260318131945_snapshot_rounding_policy.sql:270-276` (the mint RPC independently recomputes theo via `calculate_theo_from_snapshot` rather than consuming the materialized value)
+
+**What is expressly NOT ratified — the ADR-065 firewall:**
+
+This ratification establishes **what was observed**, never **who owns the meaning** or **what the architecture should be**. Specifically, it does **not**:
+
+- assign or ratify an `authoritative_site` for the theo/accrual meaning — that authority remains **contested**, `authoritative_site` stays **null**, and resolving it is reserved to a future human ADR (D-3 / FIB §11);
+- convert any observation into an authority decision. `observation_status: ratified` and `authority_status: contested` are independent dimensions (ADR-065), and this record sets only the former;
+- ratify any remediation, migration, or design proposal this document may suggest;
+- extend beyond LoyaltyService.
+
+**Why this scope bound matters:** EXEC-094 WS1 hardcodes `governance_binding.authority_site.observation_status: ratified` onto the real `e3` edge, sourced from this document. That literal value is authorable **only** because this record exists — and it is truthful **only** because the ratification is bounded to observation. A broader reading of this record would breach the represent-vs-decide firewall the exemplar exists to demonstrate.
+
+**Closes:** DA-EXEC-094 VER-2 (this document previously carried zero occurrences of "ratif" while PRD-094 AC-1/AC-2 described it as a "human-ratified investigation finding" — that description is now accurate, and bounded).
 
 ---
 
