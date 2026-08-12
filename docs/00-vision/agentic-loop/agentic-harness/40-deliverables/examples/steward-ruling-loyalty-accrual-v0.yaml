@@ -1,6 +1,14 @@
 # GOLDEN steward_ruling — RS->Loyalty accrual exemplar (v0 terminal proof target).
 #
-# Conforms to STEWARD-RULING-SCHEMA-v0.yaml (directive OPERATIONAL FORM + amendments,
+# CONTRACT VERSION: this is a PRE-RE-FREEZE ruling. It conforms to the archived
+# v0.0 contract at archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml (git blob
+# 9f6646b309971290a6a42082f0cd7e45f60e14dc), NOT to the current canonical
+# STEWARD-RULING-SCHEMA-v0.yaml, which the WS3 re-freeze advanced to 0.1.0 by
+# adding the required governance tier. It remains valid under its ORIGINAL
+# version and is simply not a valid input to the retrofit contract
+# (AC-10 / DEC-094-5; the re-point itself is FIND-094-B, closed by EXEC-094 WS4).
+#
+# Conforms to the archived v0.0 contract (directive OPERATIONAL FORM + amendments,
 # reconciled 2026-07-09). Every value below is the ACTUAL return from the Phase-3
 # queries on the built sidecar (graph_version 0.1.0), captured 2026-07-09 — not a
 # mock. This is the FULLY ADJUDICATED ruling: all judgment fields carry concrete
