@@ -1,6 +1,6 @@
 # Feature Boundary: Org-Graph Governance-Control-Plane Retrofit (v0 exemplar)
 
-> **Scope Authority:** `docs/00-vision/agentic-loop/agentic-harness/00-authority/FIB-org-graph-governance-retrofit.md` (ratified 2026-08-06). Extends, does not supersede, `FIB-constitutional-graph-steward.md`.
+> **Scope Authority:** `docs/00-vision/agentic-loop/agentic-harness/00-authority/FIB-org-graph-governance-retrofit.md` (**ratified 2026-08-12** — corrected 2026-08-12 from "2026-08-06", which no ratification record substantiated; see that document's Ratification Record and DA-EXEC-094 VER-1). Extends, does not supersede, `FIB-constitutional-graph-steward.md`.
 
 > **Ownership Sentence:** This feature belongs to the **Constitutional Graph Steward tooling** (org-graph harness — a non-runtime, read-only governance artifact set) and may only touch **the org-graph deliverables** — the graph artifact's `e3` binding fields, the frozen steward-ruling schema, `steward_report.py`, and the one exemplar ruling; it writes to **zero SRM-owned tables and zero runtime services**; cross-context needs are met by **binding external authorities (ADR-039, the loyalty-accrual audit finding, the SDLC taxonomy) by stable path/ID/status/effect only — never by copying their prose** (map-federation, FIB §12).
 
@@ -19,6 +19,30 @@ This is a **meta / governance-infrastructure** feature. It has **no PT-2 bounded
   - `tools/organism-graph/steward_report.py` — mechanical emission of the new mechanical-tier fields.
   - `docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-*-v0.yaml` — the one amended governance ruling (the deliverable).
   - `tools/organism-graph/test_steward_report.py` / `run_golden.py` — coverage for the new fields.
+
+### v0 support-file admission — BOUNDARY PATCH, 2026-08-12 (DEC-094-2A)
+
+EXEC-094 realizes SEC controls C2/C5/C6/C8/C9 and AC-10 historical-schema compatibility, which require supporting artifacts the original enumeration above does not name. Per DEC-094-2A, EXEC may not silently enlarge a frozen boundary — so exactly the following are admitted, and **no other write surface**. This patch adds *plumbing required by already-ratified controls*; it opens no capability and reaches no §13 item.
+
+**Admitted by DEC-094-2A's own enumeration:**
+- `tools/organism-graph/validate_governance.py` — the C5 named validator component (WS5).
+- `tools/organism-graph/check_constitutional_change_control.py` — the re-runnable C8 verification script (WS0).
+- `docs/00-vision/agentic-loop/agentic-harness/40-deliverables/archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml` — archived pre-re-freeze contract (AC-10 / DEC-094-5).
+- `docs/00-vision/agentic-loop/agentic-harness/40-deliverables/candidate/STEWARD-RULING-SCHEMA-v0.candidate.yaml` — the non-authoritative candidate path (DEC-094-10 / DA VER-9). Kept off the canonical path so `steward_report.py` keeps validating until WS3 promotes it.
+- `docs/00-vision/agentic-loop/agentic-harness/00-authority/ORG-GRAPH-REFREEZE-RATIFICATION-RECORD.md` — the WS3 re-freeze ratification record.
+- `docs/00-vision/agentic-loop/agentic-harness/90-status/C8-org-graph-change-control-verification.md` — the WS0 C8 verification record.
+- `docs/00-vision/agentic-loop/agentic-harness/90-status/PRD-094-ratification-state-verification.md` — the WS0 FIB/RCA ratification-state record (DEC-094-9 / DA VER-1, VER-2).
+
+**Additionally admitted 2026-08-12 — enumeration gap found while applying this patch.** DEC-094-2A's list is incomplete relative to the workstream `outputs` declared in the same EXEC-SPEC. The following are genuine, already-specified v0 outputs that the original list omits; admitting them here is a *correction of the enumeration*, not an expansion of scope. Recorded explicitly so the omission is visible rather than silently absorbed:
+- `docs/00-vision/agentic-loop/agentic-harness/40-deliverables/organism.schema.json` — the graph-schema `$defs/edge` amendment (WS1 / DEC-094-1). DEC-094-1's rationale already asserts this file is "instrumentation for an artifact this feature is explicitly authorized to amend," but the Writes list above never named the file itself.
+- `tools/organism-graph/validate_graph.py` — WS5 wires the C5 validator into this existing entry point (DEC-094-2 names it as a call site).
+- `tools/organism-graph/fixtures/state4/e3-ratified-authority.fixture.yaml` and `tools/organism-graph/fixtures/negative/*.yaml` — WS6 five-state and fail-closed fixtures. The `fixtures/` path is deliberately unreachable from `load_graph.py` (DEC-094-6 barrier 1).
+- `tools/organism-graph/test_governance_binding.py` — WS6's negative-direction runner (DEC-094-11).
+- `tools/organism-graph/golden_questions.yaml` — WS6 extends the existing golden set.
+- `docs/00-vision/agentic-loop/agentic-harness/90-status/PRD-094-reconciliation-record.md` — WS7 AC-5 reconciliation.
+- `docs/00-vision/agentic-loop/agentic-harness/90-status/PRD-094-efficacy-review.md` — WS8 terminal human review.
+
+**Not admitted (unchanged):** any database table, migration, RPC, RLS policy, route, service, or UI surface; any second fracture's artifacts; a general or multi-fracture governance validator (§13-deferred, AC-9 / DA P1-3); a durable governance ledger.
 
 - **Writes (database tables): NONE.** This is the invariant that defines the feature. No migration, no RPC, no RLS policy.
 

@@ -1,79 +1,202 @@
 {
   "prd": "PRD-094",
-  "prd_title": "Org-Graph Governance-Control-Plane Retrofit — theo/accrual exemplar (v0)",
+  "prd_title": "Org-Graph Governance-Control-Plane Retrofit \u2014 theo/accrual exemplar (v0)",
   "prd_path": "docs/10-prd/PRD-094-org-graph-governance-retrofit-exemplar.md",
   "exec_spec": "docs/21-exec-spec/EXEC-094-org-graph-governance-retrofit-exemplar-PATCHED.md",
-  "input_mode": "exec-spec path (generation SKIPPED — DA-patched spec supplied directly)",
-
-  "current_phase": 0,
-  "status": "preconditions_cleared_ws0_ready",
+  "input_mode": "exec-spec path (generation SKIPPED \u2014 DA-patched spec supplied directly)",
+  "current_phase": 1,
+  "status": "phase_1_in_progress",
   "ws0_precondition_state": {
-    "c8": "deferred_on_record (SEC-NOTE Disposition Amendment 1, 2026-08-12) — NOT satisfied, NOT to be configured",
+    "c8": "deferred_on_record (SEC-NOTE Disposition Amendment 1, 2026-08-12) \u2014 NOT satisfied, NOT to be configured",
     "fib_ratification": "ratified 2026-08-12 (human)",
     "rca_ratification": "ratified 2026-08-12 (human), observation-scoped per ADR-065",
     "note": "All three WS0 items resolved. WS0 may now execute and produce its three verification artifacts; the decision-approved gate remains a human act."
   },
-
   "gov010_check": "passed",
-  "gov010_srl_check": "not_applicable (SRL §1 requires every term bind to an SRM-owned service/table; this feature owns zero tables and zero services per FEATURE_BOUNDARY, so an SRL §8 record is structurally impossible. FEATURE_BOUNDARY records semantic_extension_pending: not_applicable_to_runtime_srl; the FIB §6 human re-freeze is the vocabulary-admission gate instead)",
+  "gov010_srl_check": "not_applicable (SRL \u00a71 requires every term bind to an SRM-owned service/table; this feature owns zero tables and zero services per FEATURE_BOUNDARY, so an SRL \u00a78 record is structurally impossible. FEATURE_BOUNDARY records semantic_extension_pending: not_applicable_to_runtime_srl; the FIB \u00a76 human re-freeze is the vocabulary-admission gate instead)",
   "srl_preflight": "skipped",
-
   "fib_h_ref": "docs/00-vision/agentic-loop/agentic-harness/00-authority/FIB-org-graph-governance-retrofit.md",
   "fib_s_ref": null,
   "fib_s_loaded": false,
-
   "complexity_prescreen": "full",
-  "design_authority": "agentic-harness-authority (routing deviation from lead-architect default, per RFC frontmatter + FIB §15)",
-
+  "design_authority": "agentic-harness-authority (routing deviation from lead-architect default, per RFC frontmatter + FIB \u00a715)",
   "write_path_classification": "none",
   "gate_b_classification": "none",
   "gate_b_presence": "not_applicable",
   "gate_a_fidelity": null,
-
-  "validation": "passed_with_warnings (9x deprecated task-agent executor_type — deliberate: Python governance tooling, no VALID_SKILLS member applies; same precedent as EXEC-H-P4 base arc)",
+  "validation": "passed_with_warnings (9x deprecated task-agent executor_type \u2014 deliberate: Python governance tooling, no VALID_SKILLS member applies; same precedent as EXEC-H-P4 base arc)",
   "temporal_integrity": "clean (stale=false, no unresolved ADRs)",
-
-  "completed_workstreams": [],
+  "completed_workstreams": [
+    {
+      "id": "WS0",
+      "name": "Change-Control + Ratification Preconditions (C8, FIB, RCA)",
+      "completed_at": "2026-08-12",
+      "executed_by": "inline (executor_type task-agent \u2014 no VALID_SKILLS member owns Python governance tooling; subagent dispatch not requested)",
+      "outputs": [
+        "tools/organism-graph/check_constitutional_change_control.py",
+        "docs/00-vision/agentic-loop/agentic-harness/90-status/C8-org-graph-change-control-verification.md",
+        "docs/00-vision/agentic-loop/agentic-harness/90-status/PRD-094-ratification-state-verification.md"
+      ],
+      "prerequisite_output": "docs/20-architecture/specs/org-graph-retrofit/FEATURE_BOUNDARY.md (v0 support-file admission patch per DEC-094-2A, applied BEFORE any WS0 artifact was written)",
+      "check_script_result": "GREEN exit 0 \u2014 deferral holds, no revisit trigger fired; collaborator count 1 confirms the single-maintainer premise mechanically",
+      "gate": "decision-approved",
+      "gate_status": "PASSED \u2014 human approved 2026-08-12 (Vladimir Ivanov). All three WS0 items resolved: C8 deferred on record, FIB ratified, RCA ratified."
+    }
+  ],
   "in_progress_workstreams": [],
-  "pending_workstreams": ["WS0", "WS1", "WS2", "WS3", "WS4", "WS5", "WS6", "WS7", "WS8"],
+  "pending_workstreams": [
+    "WS1",
+    "WS2",
+    "WS3",
+    "WS4",
+    "WS5",
+    "WS6",
+    "WS7",
+    "WS8"
+  ],
   "dormant_workstreams": [],
-
-  "gates_passed": [],
+  "baseline_regression": {
+    "captured_at": "2026-08-12 (pre-WS1, before any graph mutation)",
+    "validate_graph.py": "GREEN \u2014 17 organs, 22 edges, 8 fractures; Tier A + Tier B satisfied",
+    "test_steward_report.py": "GREEN 6/6",
+    "run_golden.py": "GREEN 11/11",
+    "note": "This is the surface AC-10 / DEC-094-5 must keep GREEN after the re-freeze adds required fields."
+  },
+  "boundary_patch_finding": {
+    "id": "FIND-094-A",
+    "severity": "recorded",
+    "statement": "DEC-094-2A's enumeration of admissible v0 support files is INCOMPLETE relative to the workstream `outputs` declared in the same EXEC-SPEC. Omitted: organism.schema.json (WS1 amends it per DEC-094-1), validate_graph.py (WS5 call site per DEC-094-2), tools/organism-graph/fixtures/** (WS6), test_governance_binding.py (WS6), golden_questions.yaml (WS6), and the WS7 reconciliation + WS8 efficacy records under 90-status. Admitted in the FEATURE_BOUNDARY patch as a CORRECTION OF THE ENUMERATION, not a scope expansion \u2014 each is an already-specified output of an already-approved workstream. Recorded rather than silently absorbed."
+  },
+  "gates_passed": [
+    "decision-approved (WS0 \u2014 C8 deferred / FIB ratified / RCA ratified, human 2026-08-12)"
+  ],
   "gates_pending": [
-    "decision-approved (WS0 — C8 attestation, HUMAN/repo admin)",
     "schema-validation (WS1)",
     "artifact-review (WS2)",
-    "decision-approved (WS3 — schema re-freeze, HUMAN constitutional act)",
+    "decision-approved (WS3 \u2014 schema re-freeze, HUMAN constitutional act)",
     "script-test (WS4)",
     "script-test (WS5)",
     "test-pass (WS6)",
     "artifact-review (WS7)",
-    "decision-approved (WS8 — human efficacy review)"
+    "decision-approved (WS8 \u2014 human efficacy review)"
   ],
-
   "phase_plan": [
-    { "phase": 0, "workstreams": ["WS0"], "gates": ["decision-approved"], "note": "HUMAN/repo-admin precondition; blocks WS1" },
-    { "phase": 1, "workstreams": ["WS1", "WS2"], "gates": ["schema-validation", "artifact-review"] },
-    { "phase": 2, "workstreams": ["WS5"], "gates": ["script-test"] },
-    { "phase": 3, "workstreams": ["WS3"], "gates": ["decision-approved"], "note": "HARD STOP — constitutional re-freeze, human act" },
-    { "phase": 4, "workstreams": ["WS4"], "gates": ["script-test"] },
-    { "phase": 5, "workstreams": ["WS6"], "gates": ["test-pass"] },
-    { "phase": 6, "workstreams": ["WS7"], "gates": ["artifact-review"] },
-    { "phase": 7, "workstreams": ["WS8"], "gates": ["decision-approved"] }
+    {
+      "phase": 0,
+      "workstreams": [
+        "WS0"
+      ],
+      "gates": [
+        "decision-approved"
+      ],
+      "note": "HUMAN precondition; blocks WS1"
+    },
+    {
+      "phase": 1,
+      "workstreams": [
+        "WS1",
+        "WS2"
+      ],
+      "gates": [
+        "schema-validation",
+        "artifact-review"
+      ]
+    },
+    {
+      "phase": 2,
+      "workstreams": [
+        "WS3"
+      ],
+      "gates": [
+        "decision-approved"
+      ],
+      "note": "HARD STOP - constitutional re-freeze, human act"
+    },
+    {
+      "phase": 3,
+      "workstreams": [
+        "WS4"
+      ],
+      "gates": [
+        "script-test"
+      ]
+    },
+    {
+      "phase": 4,
+      "workstreams": [
+        "WS5"
+      ],
+      "gates": [
+        "script-test"
+      ],
+      "note": "AFTER WS4 - WS5 gate reuses steward_report.py which cannot emit new required fields until WS4 lands (DA VER-9)"
+    },
+    {
+      "phase": 5,
+      "workstreams": [
+        "WS6"
+      ],
+      "gates": [
+        "test-pass"
+      ]
+    },
+    {
+      "phase": 6,
+      "workstreams": [
+        "WS7"
+      ],
+      "gates": [
+        "artifact-review"
+      ]
+    },
+    {
+      "phase": 7,
+      "workstreams": [
+        "WS8"
+      ],
+      "gates": [
+        "decision-approved"
+      ]
+    }
   ],
-
   "decisions": [
-    { "decision_id": "DEC-094-1", "statement": "organism.schema.json $defs/edge is additionalProperties:false — D-2 binding fields require a graph-schema amendment (one nested governance_binding block), not just the ruling-schema re-freeze. Gap not named by PRD or RFC." },
-    { "decision_id": "DEC-094-2", "statement": "SEC C5 validator ownership = new module tools/organism-graph/validate_governance.py, called from validate_graph.py and steward_report.py." },
-    { "decision_id": "DEC-094-3", "statement": "ADR-064 §4 digest byte sources pinned: git blob SHA (40-hex) for whole-file artifacts; SHA-256 (64-hex) over canonical yaml.safe_dump(sort_keys=True) of the extracted e3 governance_binding sub-document." },
-    { "decision_id": "DEC-094-4", "statement": "No queries.py change — governance binding reads are direct reads off the frozen e3 block, consistent with the frozen D1=Option A." },
-    { "decision_id": "DEC-094-5", "statement": "AC-10 realized by archiving the pre-re-freeze contract so the two existing example rulings stay valid under their ORIGINAL version while the new contract adds required fields. Without this the base regression harness breaks or the re-freeze is silently defeated." },
-    { "decision_id": "DEC-094-6", "statement": "State-4 fixture containment via two independent barriers: fixtures path unreachable from load_graph.py + validator rejects non-null authoritative_site for meaning-accrual-basis absent a resolvable ratified_by (keeps it exemplar-scoped, lawfully liftable per ADR-065)." },
-    { "decision_id": "DEC-094-7", "statement": "Upstream contradiction surfaced: RFC §6.1 line 169 reads next_artifact: [ADR, investigation]; PRD AC-4 (DA P0) mandates single-member [ADR]. PRD governs. RFC patch recommended." },
-    { "decision_id": "DEC-094-8", "statement": "C8 is external repo governance — build verifies, does not configure (PRD AC-8 / DA P1-4). Unmet = fail_closed. SUPERSEDED IN PART 2026-08-12 — see DEC-094-12." },
-    { "decision_id": "DEC-094-12", "statement": "SEC-NOTE Disposition Amendment 1 (human, sole maintainer, 2026-08-12): C8's independent-enforcement limb (branch protection / CODEOWNERS) is DEFERRED for the single-maintainer v0 exemplar. Enacted UPSTREAM in the SEC-NOTE — the route DEC-094-8 itself names — not as a build-local waiver, which preserves the non-self-referential property (the constrained party did not relax its own constraint). C8 is deferred-on-record, never claimed satisfied, and must NOT be configured (configuring it would manufacture the appearance of independent review). Residual risk accepted by name; T8 drops preventive -> detective. Compensating controls are largely already engineered: C6 digests (WS4), C2/C5/C9 provenance (WS5), WS3+WS8 human ratification gates. Reverts to fail_closed on any of four revisit triggers." }
+    {
+      "decision_id": "DEC-094-1",
+      "statement": "organism.schema.json $defs/edge is additionalProperties:false \u2014 D-2 binding fields require a graph-schema amendment (one nested governance_binding block), not just the ruling-schema re-freeze. Gap not named by PRD or RFC."
+    },
+    {
+      "decision_id": "DEC-094-2",
+      "statement": "SEC C5 validator ownership = new module tools/organism-graph/validate_governance.py, called from validate_graph.py and steward_report.py."
+    },
+    {
+      "decision_id": "DEC-094-3",
+      "statement": "ADR-064 \u00a74 digest byte sources pinned: git blob SHA (40-hex) for whole-file artifacts; SHA-256 (64-hex) over canonical yaml.safe_dump(sort_keys=True) of the extracted e3 governance_binding sub-document."
+    },
+    {
+      "decision_id": "DEC-094-4",
+      "statement": "No queries.py change \u2014 governance binding reads are direct reads off the frozen e3 block, consistent with the frozen D1=Option A."
+    },
+    {
+      "decision_id": "DEC-094-5",
+      "statement": "AC-10 realized by archiving the pre-re-freeze contract so the two existing example rulings stay valid under their ORIGINAL version while the new contract adds required fields. Without this the base regression harness breaks or the re-freeze is silently defeated."
+    },
+    {
+      "decision_id": "DEC-094-6",
+      "statement": "State-4 fixture containment via two independent barriers: fixtures path unreachable from load_graph.py + validator rejects non-null authoritative_site for meaning-accrual-basis absent a resolvable ratified_by (keeps it exemplar-scoped, lawfully liftable per ADR-065)."
+    },
+    {
+      "decision_id": "DEC-094-7",
+      "statement": "Upstream contradiction surfaced: RFC \u00a76.1 line 169 reads next_artifact: [ADR, investigation]; PRD AC-4 (DA P0) mandates single-member [ADR]. PRD governs. RFC patch recommended."
+    },
+    {
+      "decision_id": "DEC-094-8",
+      "statement": "C8 is external repo governance \u2014 build verifies, does not configure (PRD AC-8 / DA P1-4). Unmet = fail_closed. SUPERSEDED IN PART 2026-08-12 \u2014 see DEC-094-12."
+    },
+    {
+      "decision_id": "DEC-094-12",
+      "statement": "SEC-NOTE Disposition Amendment 1 (human, sole maintainer, 2026-08-12): C8's independent-enforcement limb (branch protection / CODEOWNERS) is DEFERRED for the single-maintainer v0 exemplar. Enacted UPSTREAM in the SEC-NOTE \u2014 the route DEC-094-8 itself names \u2014 not as a build-local waiver, which preserves the non-self-referential property (the constrained party did not relax its own constraint). C8 is deferred-on-record, never claimed satisfied, and must NOT be configured (configuring it would manufacture the appearance of independent review). Residual risk accepted by name; T8 drops preventive -> detective. Compensating controls are largely already engineered: C6 digests (WS4), C2/C5/C9 provenance (WS5), WS3+WS8 human ratification gates. Reverts to fail_closed on any of four revisit triggers."
+    }
   ],
-
   "sec_disposition_amendments": [
     {
       "id": "SEC-AMEND-1",
@@ -89,12 +212,11 @@
         "second human contributor gains write access",
         "autonomous merge or write capability introduced",
         "Steward begins materially gating production work",
-        "governance layer expands beyond the v0 exemplar (FIB §13/§16)"
+        "governance layer expands beyond the v0 exemplar (FIB \u00a713/\u00a716)"
       ],
       "scope_note": "Applies to C8 ONLY. C2/C5/C6/C9 remain fail_closed and fully in force. FIB and RCA ratification are NOT covered and have no deferral lane."
     }
   ],
-
   "blockers": [
     {
       "id": "BLOCK-C8",
@@ -109,11 +231,11 @@
       "workstream": "WS0",
       "severity": "resolved",
       "resolved_at": "2026-08-12",
-      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12. Ratification Record added to the FIB Status block; the 2026-07-29 revision note's 'status unchanged / awaiting ratification' line marked superseded. Ratified body = the 2026-07-29 PATCH-DELTA revision, unedited by the act. Scope of the act: the scope BOUNDARY only (§7 exemplar, §9 proof, §8 exclusions, §13 gate) — expressly NOT any authority-site assignment, and expressly NOT the §6 schema re-freeze, which remains a separate human act gated at WS3. ADR-064/ADR-065 frontmatter corrected from the unsubstantiated 'ratified 2026-08-06' to 2026-08-12, with a scope_authority_note recording plainly that both ADRs PREDATE their own scope authority's ratification.",
-      "statement": "FIB-org-graph-governance-retrofit.md header reads 'Proposed — awaiting human ratification' (last revision 2026-07-29) and the file has ZERO git history — never committed. ADR-064 and ADR-065 frontmatter both assert the FIB 'was ratified 2026-08-06', but nothing on disk substantiates that claim, and both ADRs are themselves uncommitted. This EXEC's own frontmatter names the FIB as fib_h — the scope authority. Re-verified unchanged 2026-08-12.",
-      "no_deferral_lane": "Correct — DEC-094-9 second pass. Unlike C8, no disposition-change route exists. An unratified scope authority is not a wording defect; editing downstream language only makes every document agree the build has no licence. Cures: (a) actual dated human ratification act, or (b) explicitly naming a different already-ratified artifact as scope authority, which this EXEC does not do and may not invent mid-build.",
+      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12. Ratification Record added to the FIB Status block; the 2026-07-29 revision note's 'status unchanged / awaiting ratification' line marked superseded. Ratified body = the 2026-07-29 PATCH-DELTA revision, unedited by the act. Scope of the act: the scope BOUNDARY only (\u00a77 exemplar, \u00a79 proof, \u00a78 exclusions, \u00a713 gate) \u2014 expressly NOT any authority-site assignment, and expressly NOT the \u00a76 schema re-freeze, which remains a separate human act gated at WS3. ADR-064/ADR-065 frontmatter corrected from the unsubstantiated 'ratified 2026-08-06' to 2026-08-12, with a scope_authority_note recording plainly that both ADRs PREDATE their own scope authority's ratification.",
+      "statement": "FIB-org-graph-governance-retrofit.md header reads 'Proposed \u2014 awaiting human ratification' (last revision 2026-07-29) and the file has ZERO git history \u2014 never committed. ADR-064 and ADR-065 frontmatter both assert the FIB 'was ratified 2026-08-06', but nothing on disk substantiates that claim, and both ADRs are themselves uncommitted. This EXEC's own frontmatter names the FIB as fib_h \u2014 the scope authority. Re-verified unchanged 2026-08-12.",
+      "no_deferral_lane": "Correct \u2014 DEC-094-9 second pass. Unlike C8, no disposition-change route exists. An unratified scope authority is not a wording defect; editing downstream language only makes every document agree the build has no licence. Cures: (a) actual dated human ratification act, or (b) explicitly naming a different already-ratified artifact as scope authority, which this EXEC does not do and may not invent mid-build.",
       "resolution_options": [
-        "Human ratifies the FIB — update the Status block with a dated ratification record and commit it",
+        "Human ratifies the FIB \u2014 update the Status block with a dated ratification record and commit it",
         "Human explicitly designates a different already-ratified artifact as scope authority (requires a spec amendment; not currently drafted)"
       ]
     },
@@ -122,16 +244,17 @@
       "workstream": "WS0",
       "severity": "resolved",
       "resolved_at": "2026-08-12",
-      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12, reviewed AS-IS on the base-arc precedent. Ratification Record added to the RCA. Bounded to OBSERVATIONS per ADR-065: ratifies §5 root cause, §7 missing-control class / per-invariant gaps, and the implemented-but-bypassed accrual posture with its two distinct code evidence paths. Expressly does NOT assign an authoritative_site, does not convert any observation into an authority decision (observation_status and authority_status stay independent), does not ratify remediation proposals, and does not extend beyond LoyaltyService. This bound is load-bearing: WS1's hardcoded observation_status: ratified on the real e3 edge is truthful ONLY under the observation-scoped reading.",
-      "statement": "LOYALTY-DECAY-GENEALOGY-RCA.md header reads 'Forensic investigation' / 'Method: 4 parallel evidence agents'; grep -ci ratif returns 0. PRD AC-1/AC-2 describe it as a 'human-ratified investigation finding' — not yet true. Re-verified unchanged 2026-08-12.",
-      "no_deferral_lane": "Correct. WS1 hardcodes governance_binding.authority_site.observation_status: ratified on the REAL e3 edge, sourced from this RCA. That literal value cannot be authored truthfully unless the RCA has actually been ratified. Deferring would not accept a residual risk — it would make WS1 write a false value into the constitutional graph.",
-      "mitigating_context": "EXEC WS0 notes the RCA's findings are independently corroborated by SPLIT-BRAIN-DIAGNOSIS-loyalty.md and by the exact migration line-ranges cited as evidence (20260307114918:114-124 implemented, 20260318131945:270-276 bypassed, both confirmed on disk), so a review-as-is ratification following the base arc's precedent is reasonable — but the ratification ACT still has to happen.",
+      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12, reviewed AS-IS on the base-arc precedent. Ratification Record added to the RCA. Bounded to OBSERVATIONS per ADR-065: ratifies \u00a75 root cause, \u00a77 missing-control class / per-invariant gaps, and the implemented-but-bypassed accrual posture with its two distinct code evidence paths. Expressly does NOT assign an authoritative_site, does not convert any observation into an authority decision (observation_status and authority_status stay independent), does not ratify remediation proposals, and does not extend beyond LoyaltyService. This bound is load-bearing: WS1's hardcoded observation_status: ratified on the real e3 edge is truthful ONLY under the observation-scoped reading.",
+      "statement": "LOYALTY-DECAY-GENEALOGY-RCA.md header reads 'Forensic investigation' / 'Method: 4 parallel evidence agents'; grep -ci ratif returns 0. PRD AC-1/AC-2 describe it as a 'human-ratified investigation finding' \u2014 not yet true. Re-verified unchanged 2026-08-12.",
+      "no_deferral_lane": "Correct. WS1 hardcodes governance_binding.authority_site.observation_status: ratified on the REAL e3 edge, sourced from this RCA. That literal value cannot be authored truthfully unless the RCA has actually been ratified. Deferring would not accept a residual risk \u2014 it would make WS1 write a false value into the constitutional graph.",
+      "mitigating_context": "EXEC WS0 notes the RCA's findings are independently corroborated by SPLIT-BRAIN-DIAGNOSIS-loyalty.md and by the exact migration line-ranges cited as evidence (20260307114918:114-124 implemented, 20260318131945:270-276 bypassed, both confirmed on disk), so a review-as-is ratification following the base arc's precedent is reasonable \u2014 but the ratification ACT still has to happen.",
       "resolution_options": [
         "Human reviews the RCA as-is and records a dated ratification (base-arc precedent; EXEC WS0 recommends this)",
         "Human performs a fuller review before ratifying"
       ]
     }
   ],
-
   "created_at": "2026-08-11T22:05:00Z",
-  "updated_at": "2026-08-12T00:00:00Z"}
+  "updated_at": "2026-08-12T00:00:00Z",
+  "phase_plan_correction": "Checkpoint phase_plan was stale from the pre-patch EXEC (had WS5 at phase 2, WS3 at phase 3, WS4 at phase 4). Corrected 2026-08-12 to the PATCHED spec ordering per DEC-094-10 / DA VER-9: WS3 re-freeze at phase 2, then WS4 (emission) at phase 3 BEFORE WS5 (validator) at phase 4."
+}
