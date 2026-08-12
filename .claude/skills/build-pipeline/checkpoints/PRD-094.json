@@ -4,8 +4,8 @@
   "prd_path": "docs/10-prd/PRD-094-org-graph-governance-retrofit-exemplar.md",
   "exec_spec": "docs/21-exec-spec/EXEC-094-org-graph-governance-retrofit-exemplar-PATCHED.md",
   "input_mode": "exec-spec path (generation SKIPPED — DA-patched spec supplied directly)",
-  "current_phase": 3,
-  "status": "phase_3_pending_ws4_emission",
+  "current_phase": 4,
+  "status": "phase_4_pending_ws5_validator",
   "ws0_precondition_state": {
     "c8": "deferred_on_record (SEC-NOTE Disposition Amendment 1, 2026-08-12) — NOT satisfied, NOT to be configured",
     "fib_ratification": "ratified 2026-08-12 (human)",
@@ -89,11 +89,56 @@
         "statement": "EXEC-094 WS3 words the promotion as byte-for-byte. Applied literally it installs the candidate's 38-line 'CANDIDATE — NOT AUTHORITATIVE / DO NOT LOAD AS THE CONTRACT' banner atop the ratified constitutional contract, plus one factually false line (the AC-10 re-point claim, FIND-094-B). Ratifier ruled 'strip banner only': lines 1-38 removed, every other byte copied unaltered. Proven twice, not asserted: (1) `tail -n +39 candidate | diff - canonical` = identical; (2) yaml.safe_load(candidate) == yaml.safe_load(canonical) = True, so the stripped lines were purely comments. Anti-drift intent of 'no re-authoring' preserved in substance."
       },
       "notes": "Structural precondition confirmed at the gate: canonical blob was still 9f6646b3 (== archive == pre-re-freeze), so no downstream consumer could have loaded the amended contract. DA VER-9 held by file layout, not by trust. validate_governance.py / fixtures/ / test_governance_binding.py all confirmed absent."
+    },
+    {
+      "id": "WS4",
+      "name": "steward_report.py Governance Emission (mechanical tier)",
+      "completed_at": "2026-08-12",
+      "executed_by": "inline (executor_type task-agent, same precedent as WS0-WS3)",
+      "outputs": [
+        "tools/organism-graph/steward_report.py",
+        "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-v0.yaml (FIND-094-B re-point)",
+        "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml (FIND-094-B re-point)"
+      ],
+      "gate": "script-test",
+      "gate_status": "GREEN — test_steward_report.py restored to 6/6; validate_graph GREEN 17/22/8; test_validate_regression GREEN; run_golden GREEN 11/11; output byte-stable across 3 runs.",
+      "emitted_values": {
+        "ruling_schema_version": "0.1.0",
+        "permitted_sdlc_routes": [
+          "ADR",
+          "investigation"
+        ],
+        "human_decision_required": true,
+        "human_decision_trigger": [
+          "contested_or_unratified_authority",
+          "frozen_decision_conflict",
+          "ownership_or_semantics_unestablished"
+        ],
+        "ruling_schema_sha": "06bfbfb582e2b0f1b6b51562aa4c39c54a37be72",
+        "governance_binding_sha": "d419f61050320e9f48b5c3908052e5ce5ff47bde7b889a7156c910fa688c9799",
+        "oracle_rca_revision": "466eaa2e48a61ed731abb02b48217f6c2fec8930",
+        "oracle_base_revision": "43c9a4e4bf8623269bb712d362d97be6386c5a5a",
+        "note": "graph_artifact_sha is recomputed per run. ruling_schema_sha is recomputed at emission via git hash-object, NOT hardcoded — it currently resolves to the blob WS3 ratified."
+      },
+      "route_derivation": "Four NAMED predicates over posture + coverage + conflict facts, not a hardcoded answer. ADR = authority unresolved AND >1 competing site. investigation = >=1 invariant with control_gaps and EMPTY bound_evidence. PRD = authority RESOLVED and gaps remain (deliberately FALSE while contested — scheduling remediation for an unowned meaning is how the original fracture spread). no_action = no gaps AND authority ratified. FIB/scaffold are NOT derived at v0: program-level intake acts no single-edge fact can settle; deriving them would be inference dressed as a lookup (documented in the function docstring as a scope statement, not an omission).",
+      "faithfulness_checks_passed": [
+        "no mechanical governance field carries the sentinel (asserted programmatically)",
+        "required_sdlc_artifact + selected_route_reason DO carry the sentinel (judgment tier)",
+        "no 'controlled'/'satisfied' token anywhere in control_coverage output (SEC T2)",
+        "two implementation_posture elements at DISTINCT evidence paths (AC-1)",
+        "authoritative_site null, both competing sites recorded, neither ranked (ADR-065)",
+        "lifecycle emitted as approved_conditional with lifecycle_verbatim carrying the source's own words (DA VER-4)",
+        "queries.py unchanged — git diff empty (DEC-094-4)",
+        "no field literally named failure_detection in the ruling",
+        "validate_governance.py NOT imported or called — AST-verified, 0 code references (WS4 scope bound)"
+      ],
+      "fail_closed_verified": "Positive direction proven at the gate. Lookup fail-closed demonstrated at three sites: (1) missing governance_binding, (2) missing required fact (authority_site.provenance), (3) governed_by decision with no matching decision_binding — each refuses to emit rather than defaulting or inventing a lifecycle. Schema-invalid ruling emits NO admissibility.decision (steward_report.py self_validate -> main returns 1, prints nothing to stdout). NEGATIVE DEMONSTRATION against deliberately malformed fixtures remains WS6 (DA VER-10).",
+      "live_fail_closed_observation": "The fail-closed path was observed LIVE in the WS3->WS4 window, not merely constructed: after the re-freeze promoted the contract and before WS4 landed, steward_report.py exited 1 and emitted no ruling for exactly the three newly-required governance fields. That is a real, unstaged demonstration that an un-upgraded generator meeting an upgraded contract produces nothing rather than an ungoverned ruling.",
+      "notes": "FIND-094-B closed: both pre-re-freeze example rulings now carry a header stating they conform to the ARCHIVED v0.0 contract (git blob 9f6646b3...), so the documented AC-10 mechanism matches disk. Comments only — invisible to yaml.safe_load, so checks b and c are unaffected."
     }
   ],
   "in_progress_workstreams": [],
   "pending_workstreams": [
-    "WS4",
     "WS5",
     "WS6",
     "WS7",
@@ -116,7 +161,7 @@
     "id": "FIND-094-B",
     "severity": "recorded",
     "raised_at": "WS3 gate, 2026-08-12",
-    "disposition": "assigned to WS4 (ratifier ruling)",
+    "disposition": "CLOSED by WS4 2026-08-12 — both example rulings re-pointed at the archived v0.0 contract via header comments.",
     "statement": "Both the checkpoint and the WS2 candidate banner asserted that the two base-arc example rulings 'are re-pointed' at archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml. They are NOT — the archive is referenced by nothing on disk; test_steward_report.py:61 still resolves RULING_SCHEMA_PATH to the canonical path.",
     "severity_narrowed": "The initial reading (that promotion would invalidate the two example rulings) was WRONG and is corrected on the record. _schema_errors() is invoked only at test_steward_report.py:150 against CLI stdout; the examples are deep-equal/structurally compared, never schema-validated. Confirmed empirically post-promotion: checks b and c pass. The archive is provenance, not load-bearing protection.",
     "residual": "The AC-10 mechanism as WRITTEN still does not match disk. WS4 re-points it."
@@ -125,10 +170,10 @@
     "decision-approved (WS0 — C8 deferred / FIB ratified / RCA ratified, human 2026-08-12)",
     "schema-validation (WS1 — GREEN; scope honestly bounded per DEC-094-10: proves STRUCTURAL admissibility only)",
     "artifact-review (WS2 — human approved 2026-08-12)",
-    "decision-approved (WS3 — RE-FREEZE RATIFIED by human 2026-08-12; candidate promoted, de-bannered per DEC-094-13)"
+    "decision-approved (WS3 — RE-FREEZE RATIFIED by human 2026-08-12; candidate promoted, de-bannered per DEC-094-13)",
+    "script-test (WS4 — GREEN; test_steward_report.py restored 6/6, byte-stable, fail-closed verified at every lookup site)"
   ],
   "gates_pending": [
-    "script-test (WS4)",
     "script-test (WS5)",
     "test-pass (WS6)",
     "artifact-review (WS7)",
@@ -313,7 +358,7 @@
     }
   ],
   "created_at": "2026-08-11T22:05:00Z",
-  "updated_at": "2026-08-12T21:30:00Z",
+  "updated_at": "2026-08-12T22:30:00Z",
   "phase_plan_correction": "Checkpoint phase_plan was stale from the pre-patch EXEC (had WS5 at phase 2, WS3 at phase 3, WS4 at phase 4). Corrected 2026-08-12 to the PATCHED spec ordering per DEC-094-10 / DA VER-9: WS3 re-freeze at phase 2, then WS4 (emission) at phase 3 BEFORE WS5 (validator) at phase 4.",
   "phase_1_regression": {
     "validate_graph.py": "GREEN 17/22/8",
@@ -326,26 +371,19 @@
   "single_owner_note": "next_artifact cardinality (AC-4) deliberately NOT encoded in the candidate schema. Owner is validate_governance.py (C5 named component, DEC-094-2). Two enforcement sites for one invariant would reproduce inv-one-theo-authority's own failure mode inside the harness.",
   "handoff_for_next_session": {
     "resume_command": "/build --resume   (or: /build docs/21-exec-spec/EXEC-094-org-graph-governance-retrofit-exemplar-PATCHED.md)",
-    "next_workstream": "WS4 — steward_report.py Governance Emission (Phase 3, gate: script-test)",
+    "next_workstream": "WS5 — Governance Validator (Phase 4, gate: script-test)",
     "critical_read_first": [
-      "docs/21-exec-spec/EXEC-094-org-graph-governance-retrofit-exemplar-PATCHED.md (WS4 block, line ~197, + WS4 acceptance criteria at line ~1011)",
-      "docs/00-vision/agentic-loop/agentic-harness/00-authority/ORG-GRAPH-REFREEZE-RATIFICATION-RECORD.md (what was ratified and what was expressly NOT)",
-      "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml (NOW the ratified 0.1.0 contract — 31 required fields)",
-      "tools/organism-graph/steward_report.py (currently exits 1, fail-closed, against the new contract)"
+      "docs/21-exec-spec/EXEC-094-org-graph-governance-retrofit-exemplar-PATCHED.md (WS5 block line ~227 + acceptance criteria line ~1030)",
+      "tools/organism-graph/steward_report.py (WS4 emission — WS5 EXTENDS its pre-emission self-validation, does not replace it)",
+      "docs/30-security/SEC-NOTE-ORG-GRAPH-RETROFIT.md (C2 five predicates, C5 ownership, C6 digests, C9 oracle pinning)"
     ],
-    "ws3_outcome": {
-      "verdict": "RATIFIED 2026-08-12 by Vladimir Ivanov. Canonical path is now authoritative at ruling_schema_version 0.1.0.",
-      "deviation": "De-bannered promotion per DEC-094-13 (ratifier's ruling) — lines 1-38 stripped, all other bytes unaltered, equivalence proven byte-level AND semantically.",
-      "record": "docs/00-vision/agentic-loop/agentic-harness/00-authority/ORG-GRAPH-REFREEZE-RATIFICATION-RECORD.md"
-    },
     "post_refreeze_state_verified": {
       "validate_graph.py": "GREEN 17/22/8",
+      "test_steward_report.py": "GREEN 6/6 (restored by WS4)",
       "test_validate_regression.py": "GREEN",
       "run_golden.py": "GREEN 11/11",
-      "test_steward_report.py": "RED 3/6 — checks a (schema-valid CLI output), a2 (DEC-BUILD-1 provenance comments), d (read-only proof CLI execution). Checks b, c, e still PASS.",
-      "steward_report.py": "exit 1, FAIL-CLOSED, emits NO admissibility.decision. Missing: permitted_sdlc_routes, required_sdlc_artifact, selected_route_reason.",
-      "diagnosis": "All three RED checks share ONE cause: the generator self-validates before emitting and cannot yet produce the governance tier. This is the re-freeze working as designed. WS4 closes all three at once.",
-      "ANTI_REQUIREMENT": "Do NOT make governance fields optional to turn these green. That silently defeats the re-freeze (DEC-094-5) and converts a fail-closed contract into a permissive one while appearing GREEN."
+      "steward_report.py": "exit 0, emits ruling_schema_version 0.1.0, byte-stable across runs",
+      "ANTI_REQUIREMENT": "Governance fields must NEVER be made optional to force a green — that silently defeats the re-freeze (DEC-094-5)."
     },
     "phase_order_warning": "WS4 (Mechanical Emission) runs at Phase 3, BEFORE WS5 (Governance Validator) at Phase 4. This is DA VER-9 / DEC-094-10 and is load-bearing: WS5's script-test gate reuses steward_report.py, which cannot emit the new required fields until WS4 lands. The checkpoint's original phase_plan had these reversed and was corrected 2026-08-12. Do not revert.",
     "ws4_scope_boundary": "WS4 self-validates against the ruling SCHEMA only. It must NOT call validate_governance.py — that is a WS5 output that does not exist yet.",
@@ -370,6 +408,12 @@
       "dfb37abb ratifications + C8 deferral",
       "c359d4f2 WS0",
       "(this commit) Phase 1 WS1+WS2"
-    ]
+    ],
+    "ws4_outcome": {
+      "verdict": "GREEN. Ruling v0.1.0 emits the full governance tier as graph lookups; regression fully restored.",
+      "commit": "533e6d4d",
+      "carry_forward": "WS5 must EXTEND steward_report.py's existing self_validate() pre-emission check, not replace it. WS4's check is ruling-SCHEMA validity; WS5 adds the C2/C6/C9/AC-3/AC-4 semantic layer on top and re-runs the script-test gate to demonstrate the FULL positive contract."
+    },
+    "ws5_negative_probes_owed": "WS4's phase_1-style scope honesty applies here too: the WS4 gate proves the POSITIVE contract only. Mutations WS4 accepts and cannot catch, by design, all owed to WS5: a non-null authoritative_site without a resolvable ratified_by (AC-3), a required_sdlc_artifact outside permitted_sdlc_routes or a multi-member next_artifact (AC-4), a cited section that does not SUPPORT the normalized claim (C2 predicate 4), an incompatible digest combination (C6), and a moved oracle (C9). WS4 RECORDS the digests; it does not adjudicate them."
   }
 }
