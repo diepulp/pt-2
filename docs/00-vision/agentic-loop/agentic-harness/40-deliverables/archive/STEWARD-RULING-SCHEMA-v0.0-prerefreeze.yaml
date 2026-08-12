@@ -1,0 +1,274 @@
+# STEWARD-RULING-SCHEMA-v0 — the frozen contract for a steward_ruling.
+#
+# RULING SHAPE: directive OPERATIONAL FORM (+ amendments), per the reconciliation
+# decision of 2026-07-09. This supersedes the earlier structured form
+# (authority_conflicts[] / temporal_posture_risks[] nested arrays), which drifted
+# from the recorded decision in SCAFFOLD-CONSTITUTIONAL-GRAPH-STEWARD-SKILL-v0 §6/§8
+# and ledger `ruling_shape: directive_operational_form`.
+#
+# The operational form decomposes directive §4.4's vague risk fields into concrete
+# scalars that map 1:1 onto the `e3` regulation block. Amendments folded in:
+#   - human_decision_required / human_decision_reason — make terminal-proof
+#     predicate #4 (contested authorship routed to human, never resolved) EXPLICIT
+#     instead of implied. human_decision_required is MECHANICAL (backend emits it
+#     true whenever authority_status == contested) so the FIB §15 escalation cannot
+#     be silently forgotten by the skill.
+#   - observed_sibling_hazards / admissibility.containment / graph_artifact_sha —
+#     kept from the structured form (genuinely useful; P3-4 / diagnosis §5 line 106).
+#   - affected_meanings / implicated_invariants — KEPT (mechanical graph lookups;
+#     affected_meanings is the subject the escalation names).
+# Rejected for v0: generalized authority_conflicts[] array, `requires-investigation`
+# decision enum value, NL/RAG request mapping.
+#
+# TWO-TIER EMISSION (scaffold §8 Decision 4):
+#   - MECHANICAL fields — steward_report.py emits them CONCRETE from the frozen
+#     graph. They may NOT carry the sentinel.
+#   - JUDGMENT fields — steward_report.py MAY emit the sentinel
+#     `requires_skill_judgment`; the skill overwrites with a concrete value. The
+#     schema accepts both (oneOf) on those fields only.
+#
+# Expressed as JSON Schema (Draft 2020-12) in YAML so steward_report.py output is
+# machine-validatable, parallel to organism.schema.json. FROZEN for v0: no additive
+# fields without a schema version bump.
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "STEWARD-RULING-SCHEMA-v0"
+title: steward_ruling
+description: >
+  A bounded stewardship admission ruling. The Steward reasons over read-only
+  graph query answers and emits exactly one of these. It never mutates the
+  graph and never resolves a constitutional-identity question by invention
+  (FIB §15) — it classifies and routes such questions to human decision.
+type: object
+additionalProperties: false
+
+# Reusable sentinel for judgment fields the CLI leaves for the skill to overwrite.
+$defs:
+  skill_sentinel:
+    const: requires_skill_judgment
+    description: >
+      Pre-adjudication placeholder emitted by steward_report.py on JUDGMENT
+      fields, for the skill to overwrite (scaffold §8 Decision 4). Never valid on
+      a MECHANICAL field, and never present in the final adjudicated ruling.
+
+required:
+  - request
+  - request_mapping
+  - graph_version
+  - graph_artifact_sha
+  - traversal_evidence
+  - affected_organs
+  - affected_edges
+  - affected_meanings
+  - implicated_invariants
+  - known_fractures
+  - observed_sibling_hazards
+  - authority_status
+  - temporal_posture
+  - obligation_status
+  - failure_visibility
+  - recovery_owner
+  - human_decision_required
+  - human_decision_reason
+  - admissibility
+  - next_artifact
+
+properties:
+
+  # ─────────────────────────── request envelope ───────────────────────────
+  request:
+    type: string
+    description: >
+      The proposed change, as a free-text LABEL. v0 does not infer intent from
+      it (no RAG); affected-node identification is curated for the exemplar.
+
+  request_mapping:
+    const: curated_v0
+    description: >
+      Pins scaffold §5 P3-5: the request→node mapping is CURATED for the v0
+      exemplar, not inferred. No NL/RAG. Any inference-based mapping is a §16
+      expansion concern and requires a schema bump.
+
+  # ─────────────────────── mechanical tier (CONCRETE) ─────────────────────
+  # steward_report.py emits every field below as a concrete value read from the
+  # frozen graph. None may carry the skill sentinel.
+
+  graph_version:
+    type: string
+    description: Semantic tag from the sidecar (graph.graph["graph_version"]), e.g. "0.1.0".
+
+  graph_artifact_sha:
+    type: string
+    pattern: "^[0-9a-f]{40}$"
+    description: >
+      git blob SHA of D3LT-ORGANISM-GRAPH-v0.yaml at ruling time (read-only git
+      call; no mutation). Makes the ruling reproducible and staleness detectable.
+
+  traversal_evidence:
+    type: array
+    minItems: 1
+    items: { type: string }
+    description: >
+      The traversal_evidence path strings returned verbatim by each query. The
+      path IS the justification (evidence-bound; directive §6). MECHANICAL —
+      concrete always; never the sentinel.
+
+  affected_organs:
+    type: array
+    items: { type: string }
+    description: As-built organ node ids (e.g. rating-slip-service, loyalty-service).
+
+  affected_edges:
+    type: array
+    minItems: 1
+    description: >
+      As-built relationship edge(s) with stored direction. Single member in v0
+      (e3). Arrow convention (scaffold §5 P3-6): `consumes` points
+      consumer→producer; data flows producer→consumer.
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, from, to, type, constitutional]
+      properties:
+        id: { type: string }
+        from: { type: string, description: "consumer organ (consumes edges)" }
+        to: { type: string, description: "producer organ (consumes edges)" }
+        type: { type: string, description: "e.g. consumes" }
+        constitutional: { type: boolean }
+        arrow_convention:
+          type: string
+          description: >
+            Optional inline guard so prose/queries don't flip the arrow, e.g.
+            "consumes = consumer→producer; data flows producer→consumer".
+
+  affected_meanings:
+    type: array
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, authors, contested]
+      properties:
+        id: { type: string }
+        authors: { type: array, items: { type: string } }
+        contested: { type: boolean }
+        classification:
+          type: string
+          description: e.g. split_brain_fracture
+
+  implicated_invariants:
+    type: array
+    items: { type: string }
+    description: Invariant node ids from get_invariants (e.g. inv-01, inv-09).
+
+  known_fractures:
+    type: array
+    items: { type: string }
+    description: Fracture ids attached to the affected organs/edges (e.g. f-1, f-2).
+
+  observed_sibling_hazards:
+    type: array
+    items: { type: string }
+    description: >
+      Edge ids that share the exemplar's failure mode but are OUT OF SCOPE for
+      this ruling — recorded, never converted into prerequisites, never silently
+      dropped (scaffold §5 P3-4). E.g. the other no-recovery-owner edges beyond e3.
+
+  # Flat regulation scalars — 1:1 with the e3 regulation block (operational form).
+  authority_status:
+    type: string
+    description: >
+      e3.regulation.authority_owner (e.g. "contested"). When "contested" the
+      ownership question is a constitutional-identity question — see
+      human_decision_required.
+
+  temporal_posture:
+    type: string
+    description: >
+      e3.regulation.temporal_posture (e.g. "live estimate -> settled movement"),
+      the L-07 risk.
+
+  obligation_status:
+    type: string
+    enum: [proven, implemented_unproven, partial, absent, unknown]
+    description: >
+      e3.regulation.status. For the exemplar edge this is "absent"
+      (find_unregulated_edges -> [e3]). NOTE: the query is named
+      find_unregulated_edges, but the stored field VALUE is "absent" — do not
+      coin "unregulated" as a value (that is a fresh split-brain).
+
+  failure_visibility:
+    type: string
+    description: e3.regulation.failure_detection (e.g. "incomplete").
+
+  recovery_owner:
+    type: [string, "null"]
+    description: e3.regulation.recovery_owner (null for the exemplar).
+
+  human_decision_required:
+    type: boolean
+    description: >
+      MECHANICAL. steward_report.py emits `true` whenever authority_status ==
+      "contested" (or any constitutional-identity question is implicated). Makes
+      terminal-proof predicate #4 explicit and enforces the FIB §15 escalation at
+      the backend so the skill cannot forget it. Never the sentinel.
+
+  # ─────────────────────── judgment tier (sentinel-able) ──────────────────
+  # steward_report.py MAY emit `requires_skill_judgment`; the skill overwrites.
+
+  human_decision_reason:
+    type: string
+    description: >
+      Why the human decision is required (e.g. the contested-authorship question).
+      Judgment tier — a plain string already admits the `requires_skill_judgment`
+      sentinel in generator output, so no alternation is needed here.
+
+  admissibility:
+    type: object
+    additionalProperties: false
+    required: [decision, admitted_scope, explicit_exclusions]
+    properties:
+      decision:
+        anyOf:
+          - enum: [admit, admit_with_containment, requires_decision, defer]
+          - $ref: "#/$defs/skill_sentinel"
+        description: >
+          P2-1: directive §4.4 shape authority — four values, underscored. Brief
+          §2's fifth value `requires-investigation` is NOT adopted in v0. Judgment
+          tier — may be the sentinel in generator output.
+      admitted_scope:
+        type: string
+        description: >
+          The single admitted scope (v0: the accrual exemplar only). Judgment tier —
+          a plain string already admits the sentinel in generator output.
+      explicit_exclusions:
+        anyOf:
+          - type: array
+            minItems: 1
+            items: { type: string }
+          - $ref: "#/$defs/skill_sentinel"
+        description: >
+          DEFERRED SCOPE BOUNDARIES only — declared organs/slices not admitted
+          (e.g. player360-dashboard-service, deferred-issuance, deferred-liability,
+          deferred-balance-projection). NOT the same as containment (see below).
+      containment:
+        anyOf:
+          - type: array
+            items: { type: string }
+          - $ref: "#/$defs/skill_sentinel"
+        description: >
+          DANGEROUS ACTIONS FORBIDDEN INSIDE the admitted exemplar. Present when
+          decision == admit_with_containment. Holds the diagnosis §5 line-106
+          rules (e.g. do not connect a consumer to loyalty_outbox; no client-side
+          point-value surface; no third balance representation). This is where
+          predicate #2 is satisfied — NOT explicit_exclusions.
+
+  next_artifact:
+    anyOf:
+      - type: array
+        minItems: 1
+        items:
+          type: string
+          enum: [FIB, scaffold, ADR, PRD, no_action]
+      - $ref: "#/$defs/skill_sentinel"
+    description: >
+      What the admitted scope routes to next. Judgment tier — may be the sentinel
+      in generator output.

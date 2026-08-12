@@ -569,6 +569,152 @@ edges:
       ordering: "accrual after close settlement"
       completion_condition: "ledger movement written idempotently (failure-visibility unproven)"
     fractures: [f-1, f-2]
+    # --- governance tier (PRD-094 / EXEC-094 WS1, D-2/D-4/D-5) -------------------
+    # Every posture and every gap below is LOOKED UP from a human-ratified finding,
+    # cited by path+anchor. Nothing here is derived from prose, and nothing here
+    # asserts authority: authoritative_site stays null while contested (ADR-065).
+    governance_binding:
+      meaning: meaning-accrual-basis
+      governed_by:
+        - decision_id: ADR-039
+          source_type: adr
+          path: docs/80-adrs/ADR-039-measurement-layer.md
+          anchor: "§D3 — computed_theo_cents Materialized at Slip Close"
+          normalized_effect: theo_materialized_at_close
+      decision_binding:
+        decision_id: ADR-039
+        # Normalized from the ADR's OWN status field, not rounded up (DA VER-4).
+        lifecycle: approved_conditional
+        lifecycle_source:
+          path: docs/80-adrs/ADR-039-measurement-layer.md
+          anchor: "L4 (frontmatter status); Approval Conditions item 3"
+          verbatim_status: "Approved (conditional — see Approval Conditions)"
+          normalization_note: >
+            ADR-039's own Approval Condition 3 states its status "must not advance to
+            'Accepted' until SRM registration is complete." Recording this binding as
+            `accepted` would therefore assert a status the source artifact explicitly
+            withholds from itself.
+        implementation_posture:
+          # TWO co-present states, each independently assertable, each with its OWN
+          # code evidence at a DISTINCT path. Sharing one path would look correct while
+          # proving only one state (AC-1).
+          - posture: implemented
+            evidence:
+              path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+              anchor: "114-124"
+              claim: >
+                rpc_close_rating_slip computes theo via calculate_theo_from_snapshot and
+                materializes it into computed_theo_cents at slip close, as ADR-039 §D3 decided.
+              cited_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "Appendix — evidence provenance (Deep RCA: materialization)"
+            observation_status: ratified
+            observed_by:
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "§4 / Appendix — evidence provenance"
+              ratification_record: "Ratification Record (2026-08-12)"
+          - posture: bypassed
+            evidence:
+              path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+              anchor: "270-276"
+              claim: >
+                The mint RPC independently re-calls calculate_theo_from_snapshot rather than
+                consuming the value materialized at close — a second computation site for the
+                same fact, which is what makes the implemented path bypassed in practice.
+              cited_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "Appendix — evidence provenance (Deep RCA: mint-still-recomputes)"
+            observation_status: ratified
+            observed_by:
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "§4 / Appendix — evidence provenance"
+              ratification_record: "Ratification Record (2026-08-12)"
+      control_coverage:
+        # No invariant is reported "controlled" — the vocabulary has no such value.
+        # required_controls is a CLAIM about what would enforce the invariant, never
+        # a claim that anything does (FIB §4, SEC T2).
+        - invariant_id: inv-one-theo-authority
+          statement: >
+            One theo owner: theo is computed by a single named owner, and every other site
+            consumes that owner's value rather than recomputing it.
+          required_controls:
+            - "A single named owner declared for the theo derived fact, AND subordinated — new sites consume the owner, never recompute (RCA §7.1)"
+            - "Shared golden theo vectors across the TS and SQL implementations, so the two computation surfaces cannot silently diverge (RCA §7.2)"
+          bound_evidence: []
+          control_gaps:
+            - "No owner is declared for theo; the close RPC and the mint RPC each compute it independently"
+            - "No shared golden vectors bind lib/theo.ts to calculate_theo_from_snapshot"
+          gap_source:
+            path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+            anchor: "§7 — The missing control class (items 1, 2)"
+        - invariant_id: inv-durable-close-to-accrual-obligation
+          statement: >
+            Close-and-accrue is one durable obligation: a closed slip either produces its
+            accrual or produces a visible failure — never a silent nothing.
+          required_controls:
+            - "close-and-accrue declared as ONE obligation rather than two independently-failing steps (RCA §7.1)"
+            - "A reconciliation test asserting computed_theo_cents <=> minted points (RCA §7.2)"
+            - "A recurring sweep for closed-but-unaccrued slips (RCA §7.2)"
+            - "A settlement_state representation making a failed settlement distinguishable on disk from a successful one (RCA §7.3)"
+          bound_evidence: []
+          control_gaps:
+            - "No reconciliation test binds materialized theo to minted points"
+            - "No sweep detects closed-unaccrued slips"
+            - "No settlement_state column exists; a failed settlement is on-disk-identical to success"
+            - "ADR-039 wrote the discrepancy query as a COMMENT at 20260307114918:124 and never built it as a gate — the control was articulated and not implemented"
+          gap_source:
+            path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+            anchor: "§7 — The missing control class (items 1, 2, 3)"
+        - invariant_id: inv-ledger-balance-conservation
+          statement: >
+            balance = SUM(ledger): the ledger is the sole balance authority, and any cached
+            or derived balance must be conserved against it.
+          required_controls:
+            - "The ledger declared the sole balance authority (RCA §7.1)"
+            - "A generated column or trigger enforcing balance = SUM(ledger) (RCA §7.2)"
+          bound_evidence:
+            - source_type: drift_diagnosis
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "Appendix — Baseline (append-only ledger RLS, 20251213003000:224-236)"
+          control_gaps:
+            - "The append-only RLS protects ledger IMMUTABILITY, not balance CONSERVATION — a cached balance may still diverge without violating it"
+            - "No generated column, trigger, or fitness function enforces balance = SUM(ledger); the invariant exists only as prose"
+          gap_source:
+            path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+            anchor: "§5 (missing-control substrate) / §7 (items 1, 2)"
+      authority_site:
+        # ADR-065 firewall: a RATIFIED OBSERVATION of a CONTESTED authority is the normal
+        # state here, not a contradiction. The graph records that several sites exist; it
+        # does not decide which one owns the meaning.
+        observation_status: ratified
+        authority_status: contested
+        authoritative_site: null
+        authority_scope: loyalty-accrual-theo-basis
+        observed_competing_sites:
+          - site: rpc_close_rating_slip
+            behavior: "Computes theo at close and materializes it to computed_theo_cents"
+            evidence:
+              path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+              anchor: "114-124"
+              claim: "Materializes computed_theo_cents at slip close"
+              cited_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "Appendix — evidence provenance (Deep RCA)"
+          - site: mint_points_rpc
+            behavior: "Recomputes theo from the snapshot instead of consuming the materialized value"
+            evidence:
+              path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+              anchor: "270-276"
+              claim: "Independently calls calculate_theo_from_snapshot at mint time"
+              cited_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "Appendix — evidence provenance (Deep RCA)"
+        provenance:
+          path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+          anchor: "§5 (root cause) / §7 (missing-control class)"
+          ratification_record: "Ratification Record (2026-08-12)"
+        ratified_by: null
+        superseded_by: null
 
   # --- e4 Visit -> Loyalty (register) ---
   - { id: e4, type: consumes, from: loyalty-service, to: visit-service, constitutional: false, confidence: explicit,

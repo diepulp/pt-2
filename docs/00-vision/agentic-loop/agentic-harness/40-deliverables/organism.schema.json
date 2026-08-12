@@ -292,7 +292,318 @@
           "default": false
         },
         "regulation": { "$ref": "#/$defs/regulation_block" },
-        "fractures": { "type": "array", "items": { "type": "string" } }
+        "fractures": { "type": "array", "items": { "type": "string" } },
+        "governance_binding": { "$ref": "#/$defs/governance_binding" }
+      }
+    },
+    "governance_binding": {
+      "type": "object",
+      "description": "OPTIONAL governance tier (PRD-094 / EXEC-094 D-2, DEC-094-1). Binds an edge's authored meaning to the ratified decision that governs it, the invariants that should constrain it, and the OBSERVED authority sites — WITHOUT asserting authority. Contained on ONE key rather than five sibling edge keys so the anatomy/governance mixing stays visible and the D-6 inline-vs-registry choice stays cheap to reverse. Every posture and every gap is LOOKED UP from a ratified finding cited by path+anchor — never derived from prose (FIB §5.1/§5.3). The graph binds external authorities; it never becomes one (map-federation, FIB §12).",
+      "additionalProperties": false,
+      "required": [
+        "meaning",
+        "governed_by",
+        "decision_binding",
+        "control_coverage",
+        "authority_site"
+      ],
+      "properties": {
+        "meaning": {
+          "type": "string",
+          "description": "Stable id of the authored meaning this binding governs (e.g. 'meaning-accrual-basis'). Together with authority_site.authority_scope it scopes the AC-11 single-authority invariant: at most one active ratified authoritative_site per (meaning, authority_scope)."
+        },
+        "governed_by": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/decision_reference" },
+          "description": "DECISION provenance — the artifact(s) that DECIDED an effect would happen."
+        },
+        "decision_binding": { "$ref": "#/$defs/decision_binding" },
+        "control_coverage": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/invariant_coverage" }
+        },
+        "authority_site": { "$ref": "#/$defs/authority_site_facts" }
+      }
+    },
+    "decision_reference": {
+      "type": "object",
+      "description": "A ratified decision artifact and the normalized effect it ratifies. This is DECISION provenance only — it proves a decision was MADE, never that code implements it (DA VER-5). Implementation claims live in decision_binding.implementation_posture and must cite CODE.",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "source_type",
+        "path",
+        "anchor",
+        "normalized_effect"
+      ],
+      "properties": {
+        "decision_id": { "type": "string" },
+        "source_type": {
+          "type": "string",
+          "enum": ["adr", "fib", "prd", "sec"],
+          "description": "Allowed AUTHORITY types for a governing decision. Narrower than evidence_item.source_type: an srm/precis/drift_diagnosis is not a decision."
+        },
+        "path": {
+          "type": "string",
+          "description": "Repo-relative path. Must RESOLVE on disk (SEC C2 predicate 2)."
+        },
+        "anchor": {
+          "type": "string",
+          "description": "Section or line locator within the artifact."
+        },
+        "normalized_effect": {
+          "type": "string",
+          "description": "Ratified normalized effect id (e.g. 'theo_materialized_at_close'). Enters only via a ratifying artifact; never inferred from prose (FIB §5.1, PATCH-3)."
+        }
+      }
+    },
+    "decision_binding": {
+      "type": "object",
+      "description": "Lifecycle and implementation posture as INDEPENDENT dimensions (FIB PATCH-1). A decision may be accepted-but-bypassed, or approved-conditional-and-implemented; collapsing the two into one status is the modeling error this split exists to prevent.",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "lifecycle",
+        "lifecycle_source",
+        "implementation_posture"
+      ],
+      "properties": {
+        "decision_id": { "type": "string" },
+        "lifecycle": {
+          "type": "string",
+          "enum": [
+            "proposed",
+            "approved_conditional",
+            "accepted",
+            "superseded",
+            "rejected"
+          ],
+          "description": "FAITHFULLY NORMALIZED from the source artifact's own status field — an enum value, not a literal transcription, and NEVER rounded UP to a stronger status than the source states (DA VER-4). 'approved_conditional' exists precisely so an ADR whose own approval conditions bar advancement to Accepted is not recorded as 'accepted'."
+        },
+        "lifecycle_source": {
+          "type": "object",
+          "description": "Where the normalized lifecycle was read from, so the normalization is auditable rather than asserted.",
+          "additionalProperties": false,
+          "required": ["path", "anchor", "verbatim_status"],
+          "properties": {
+            "path": { "type": "string" },
+            "anchor": { "type": "string" },
+            "verbatim_status": {
+              "type": "string",
+              "description": "The source's status string, copied exactly, so a reviewer can check the normalization without opening the file."
+            },
+            "normalization_note": { "type": "string" }
+          }
+        },
+        "implementation_posture": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/implementation_posture_element" },
+          "description": "One element per co-present posture. A composite such as [implemented, bypassed] is TWO STATES CO-PRESENT — each independently assertable, each with its OWN evidence path. Two elements sharing one evidence path is a defect: it looks correct while proving only one state (AC-1, EXEC risk register)."
+        }
+      }
+    },
+    "implementation_posture_element": {
+      "type": "object",
+      "description": "One independently-assertable implementation posture with its own CODE evidence.",
+      "additionalProperties": false,
+      "required": ["posture", "evidence", "observation_status", "observed_by"],
+      "properties": {
+        "posture": {
+          "type": "string",
+          "enum": [
+            "implemented",
+            "partially_implemented",
+            "bypassed",
+            "absent"
+          ],
+          "description": "Note there is deliberately NO 'controlled'/'satisfied' member — see invariant_coverage (SEC T2, false control recursion)."
+        },
+        "evidence": { "$ref": "#/$defs/code_evidence" },
+        "observation_status": {
+          "type": "string",
+          "enum": ["ratified", "unratified"],
+          "description": "ADR-065: whether this posture is a human-RATIFIED investigation finding. The Steward LOOKS THIS UP; it never infers a posture from ADR/RCA prose, and a posture the mechanical tier derived rather than looked up does not pass (AC-1)."
+        },
+        "observed_by": {
+          "type": "object",
+          "description": "The ratified finding that supplies this posture, cited by path+anchor.",
+          "additionalProperties": false,
+          "required": ["path", "anchor"],
+          "properties": {
+            "path": { "type": "string" },
+            "anchor": { "type": "string" },
+            "ratification_record": {
+              "type": "string",
+              "description": "Anchor of the ratification act within that artifact (SEC C2 predicate 5)."
+            }
+          }
+        }
+      }
+    },
+    "code_evidence": {
+      "type": "object",
+      "description": "A pointer to the SOURCE that exhibits a behavior. Distinct from evidence_item on purpose: an ADR proves a DECISION, code proves an IMPLEMENTATION, and conflating them is exactly DA VER-5.",
+      "additionalProperties": false,
+      "required": ["path", "anchor", "claim"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Repo-relative path to the migration/module exhibiting the behavior."
+        },
+        "anchor": {
+          "type": "string",
+          "pattern": "^L?[0-9]+(-[0-9]+)?$",
+          "description": "Line or line-range, e.g. '114-124'."
+        },
+        "claim": {
+          "type": "string",
+          "description": "What this location demonstrates, in one sentence."
+        },
+        "cited_by": {
+          "type": "object",
+          "description": "The ratified finding that supplied this pointer — so the code citation is itself looked-up, not discovered by the graph (FIB §5.3: sites/postures never code-discovered).",
+          "additionalProperties": false,
+          "required": ["path", "anchor"],
+          "properties": {
+            "path": { "type": "string" },
+            "anchor": { "type": "string" }
+          }
+        }
+      }
+    },
+    "invariant_coverage": {
+      "type": "object",
+      "description": "Control coverage for ONE invariant. Reports required_controls / bound_evidence / control_gaps ONLY. There is deliberately NO 'controlled' or 'satisfied' field anywhere in this schema: binding-present != binding-correct (FIB §4), and a populated required_controls list is a CLAIM, not a control (SEC T2 false control recursion). A reviewer encountering any such value should treat it as a build defect.",
+      "additionalProperties": false,
+      "required": [
+        "invariant_id",
+        "statement",
+        "required_controls",
+        "bound_evidence",
+        "control_gaps",
+        "gap_source"
+      ],
+      "properties": {
+        "invariant_id": { "type": "string" },
+        "statement": {
+          "type": "string",
+          "description": "The invariant in one sentence, as the ratified finding states it."
+        },
+        "required_controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Controls that WOULD enforce this invariant. Naming them does not enforce them."
+        },
+        "bound_evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidence_item" },
+          "description": "Evidence of controls actually bound. MAY be empty — an empty array is a finding, not an omission."
+        },
+        "control_gaps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Controls the ratified finding reports as ABSENT. minItems is 1 because v0 asserts no invariant is controlled; a zero-gap invariant would be the first 'controlled' claim in the vocabulary and is not admissible at this tier."
+        },
+        "gap_source": {
+          "type": "object",
+          "description": "The ratified finding the gap list was LOOKED UP from, cited by path+anchor. The Steward does not read prose and derive which control is missing (AC-2, DA P1-1).",
+          "additionalProperties": false,
+          "required": ["path", "anchor"],
+          "properties": {
+            "path": { "type": "string" },
+            "anchor": { "type": "string" }
+          }
+        }
+      }
+    },
+    "authority_site_facts": {
+      "type": "object",
+      "description": "OBSERVED authority facts under the ADR-065 firewall. observation_status and authority_status are INDEPENDENT dimensions: the graph may record a RATIFIED OBSERVATION that several sites exist while asserting NO ratified authoritative_site. authoritative_site stays null while contested; the Steward exposes the ambiguity and routes it to a human, never resolving it.",
+      "additionalProperties": false,
+      "required": [
+        "observation_status",
+        "authority_status",
+        "authoritative_site",
+        "observed_competing_sites",
+        "provenance"
+      ],
+      "properties": {
+        "observation_status": {
+          "type": "string",
+          "enum": ["ratified", "unratified"],
+          "description": "Whether the OBSERVATION (that these sites exist) comes from a human-ratified investigation. Authoring 'ratified' requires an actual ratification act on the cited artifact."
+        },
+        "authority_status": {
+          "type": "string",
+          "enum": ["ratified", "contested", "provisional"],
+          "description": "AC-11. Whether AUTHORITY over the meaning is settled. Orthogonal to observation_status — a ratified observation of a contested authority is the normal state, not a contradiction."
+        },
+        "authoritative_site": {
+          "type": ["string", "null"],
+          "description": "The ratified owner of the meaning, or null. MUST be null while authority_status is 'contested'. A non-null value requires a resolvable ratified_by authority artifact (DEC-094-6); the validator rejects it otherwise."
+        },
+        "authority_scope": {
+          "type": "string",
+          "description": "Scopes the AC-11 single-authority invariant with governance_binding.meaning."
+        },
+        "observed_competing_sites": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["site", "behavior", "evidence"],
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "Where the meaning is computed/settled. RECORDED, never ranked — recording a site is not nominating it."
+              },
+              "behavior": { "type": "string" },
+              "evidence": { "$ref": "#/$defs/code_evidence" }
+            }
+          },
+          "description": "Sites enter ONLY from a human-ratified investigation or accepted review; never code-discovered (FIB §5.3, PATCH-2)."
+        },
+        "provenance": {
+          "type": "object",
+          "description": "The ratified investigation supplying these facts.",
+          "additionalProperties": false,
+          "required": ["path", "anchor", "ratification_record"],
+          "properties": {
+            "path": { "type": "string" },
+            "anchor": { "type": "string" },
+            "ratification_record": {
+              "type": "string",
+              "description": "Anchor of the ratification act (SEC C2 predicate 5 — ratification RECORDED, not merely claimed)."
+            }
+          }
+        },
+        "ratified_by": {
+          "type": ["object", "null"],
+          "description": "DEC-094-6 escape hatch. null while contested. A future human-ratified ADR resolving the authority sets this, which LAWFULLY lifts the validator's authoritative_site bar (ADR-065, DA P2-3) — keeping the rule exemplar-scoped tamper-evidence rather than a hard-coded business rule that goes stale after a legitimate authority decision.",
+          "additionalProperties": false,
+          "required": ["decision_id", "source_type", "path", "anchor"],
+          "properties": {
+            "decision_id": { "type": "string" },
+            "source_type": { "type": "string", "enum": ["adr"] },
+            "path": { "type": "string" },
+            "anchor": { "type": "string" }
+          }
+        },
+        "effective_from": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "ADR-064 Decision item 1. Date the ratified authority took effect; null while no authority is ratified."
+        },
+        "superseded_by": {
+          "type": ["string", "null"],
+          "description": "AC-11 supersession. Id of the authority record replacing this one, or null. A superseded authority is not an active status — supersession is carried here, separately from authority_status, mirroring the decision-lifecycle separation (ADR-064 item 1)."
+        }
       }
     },
     "regulation_block": {
