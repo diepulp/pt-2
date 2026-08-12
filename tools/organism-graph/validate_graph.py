@@ -282,7 +282,36 @@ def validate(doc, schema) -> Report:
     check_provenance_pointer(doc, rep)
     check_tier_a_completeness(doc, nodes, rep)
     check_tier_b_exemplar(doc, nodes, rep)
+    check_governance_binding(doc, rep)
     return rep
+
+
+def check_governance_binding(doc, rep: Report) -> None:
+    """EXEC-094 WS5 / DEC-094-2 — the graph-side call-out to the C5 named owner.
+
+    This function OWNS NO RULES. Every governance predicate lives in
+    validate_governance.py so there is exactly one enforcement site (C5);
+    duplicating one here would reproduce `inv-one-theo-authority`'s own failure
+    mode inside the validator built to detect it.
+
+    Import is LOCAL to keep the module dependency a DAG: validate_governance.py
+    is a leaf that imports nothing from this file.
+    """
+    from validate_governance import format_report, validate_graph_governance
+
+    gov = validate_graph_governance(doc)
+    for err in gov.errors:
+        rep.err(f"[governance] {err}")
+    # Human triggers and standing review obligations are NOT gate failures — they
+    # route to a human (SEC-NOTE C2 failure mode). Surfacing them as notes keeps
+    # them visible without letting an unprovable predicate read as a hard pass.
+    for line in gov.human_decision_triggers:
+        rep.note(f"[governance:human] {line}")
+    if gov.review_obligations:
+        rep.note(
+            f"[governance:review] {len(gov.review_obligations)} standing C2.4 "
+            f"semantic-support obligation(s) routed to the WS8 human review"
+        )
 
 
 def self_test_constants_vs_constitution() -> Report:

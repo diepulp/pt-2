@@ -703,10 +703,26 @@ def build_ruling(G: nx.MultiDiGraph, request: str) -> dict:
     return ruling
 
 
-def self_validate(ruling: dict) -> list[str]:
-    """FR-6 — validate the assembled ruling against the frozen ruling contract
-    (STEWARD-RULING-SCHEMA-v0.yaml) under Draft202012Validator. Returns error
-    strings; the caller refuses to print an invalid ruling (fail-closed)."""
+def self_validate(ruling: dict, binding: dict | None = None) -> list[str]:
+    """FR-6 — the pre-emission fail-closed gate. Returns error strings; the
+    caller refuses to print an invalid ruling.
+
+    TWO LAYERS, in order, and the order matters:
+
+      1. SCHEMA validity against the frozen ruling contract (WS4's own scope).
+      2. GOVERNANCE SEMANTICS via validate_governance.py — C6 digest
+         compatibility, C9 oracle pinning, AC-3 authority pin, AC-4 route
+         contract (EXEC-094 WS5, DEC-094-2).
+
+    Layer 2 EXTENDS layer 1; it does not replace it. Schema validity is the prior
+    question — a document that is not even the right shape cannot be meaningfully
+    asked whether its digests agree. Running the semantic layer first would
+    produce confusing cascades of errors about fields that simply aren't there,
+    so layer 2 is skipped entirely when layer 1 already failed.
+
+    The semantic rules live in validate_governance.py and nowhere else (C5). This
+    function is a call site, not a second owner.
+    """
     if not RULING_SCHEMA_PATH.is_file():
         raise StewardReportError(f"ruling schema not found: {RULING_SCHEMA_PATH}")
     schema = load_yaml(RULING_SCHEMA_PATH)
@@ -715,6 +731,24 @@ def self_validate(ruling: dict) -> list[str]:
     for e in sorted(validator.iter_errors(ruling), key=lambda e: list(e.path)):
         loc = "/".join(str(p) for p in e.path) or "(root)"
         errors.append(f"[ruling-schema] {loc}: {e.message}")
+    if errors:
+        return errors
+
+    from validate_governance import validate_ruling_governance
+
+    gov = validate_ruling_governance(ruling, binding)
+    errors.extend(f"[governance] {e}" for e in gov.errors)
+    # Human triggers and standing review obligations do NOT block emission — they
+    # route to a human (SEC-NOTE C2 failure mode). Emitting them to stderr keeps
+    # them visible without turning an unprovable predicate into a false gate.
+    for line in gov.human_decision_triggers:
+        print(f"NOTE [governance:human] {line}", file=sys.stderr)
+    if gov.review_obligations:
+        print(
+            f"NOTE [governance:review] {len(gov.review_obligations)} standing C2.4/C9 "
+            f"obligation(s) routed to the WS8 human review",
+            file=sys.stderr,
+        )
     return errors
 
 
@@ -732,7 +766,11 @@ def main() -> int:
     try:
         G = load_graph()
         ruling = build_ruling(G, args.request)
-        errors = self_validate(ruling)
+        # Pass the binding the ruling was BUILT from, so the C6 digest check
+        # compares emitter and validator on the same bytes rather than re-reading
+        # the sidecar and silently comparing two different reads.
+        edge_id = CURATED_REQUESTS[args.request]["edge_id"]
+        errors = self_validate(ruling, _read_governance_binding(G, edge_id))
     except (GraphLoadError, StewardReportError) as exc:
         print(f"RED: {exc}", file=sys.stderr)
         return 1
