@@ -1,7 +1,7 @@
 ---
 name: constitutional-graph-steward
-description: WORKER skill — the Constitutional Graph Steward's adjudication layer. Use this skill to RUN the Steward on a proposed development request (v0: "stabilize loyalty accrual"), adjudicate a steward_ruling, or overwrite the requires_skill_judgment sentinels that tools/organism-graph/steward_report.py emits. Triggers: "run the steward", "steward ruling on <request>", "adjudicate this ruling", "produce the admission ruling", "constitutional-graph-steward". It reasons over the CLI's mechanical output and emits exactly one bounded admission ruling plus a next_artifact handoff. Do NOT use this skill to teach, explain, or review the organism-graph/Steward arc, gate scope against FIB §16, or facilitate PRD/EXEC authoring — that is agentic-harness-authority (the TEACHER skill). This skill never mutates the graph and never resolves a constitutional-identity question.
-allowed-tools: Read, Grep, Bash(python3 tools/organism-graph/steward_report.py:*), Bash(python3 tools/organism-graph/run_golden.py:*)
+description: WORKER skill — the Constitutional Graph Steward's adjudication layer. Use this skill to RUN the Steward on a proposed development request (v0: "stabilize loyalty accrual"), adjudicate a steward_ruling (admission OR governance), or overwrite the eight requires_skill_judgment sentinels that tools/organism-graph/steward_report.py emits. Triggers: "run the steward", "steward ruling on <request>", "adjudicate this ruling", "produce the admission ruling", "produce the governance ruling", "select the SDLC route", "constitutional-graph-steward". It reasons over the CLI's mechanical output and emits exactly one bounded ruling plus a single-member next_artifact handoff. Do NOT use this skill to teach, explain, or review the organism-graph/Steward arc, gate scope against FIB §16/§13, or facilitate PRD/EXEC authoring — that is agentic-harness-authority (the TEACHER skill). This skill never mutates the graph, never ratifies an authoritative_site, and never resolves a constitutional-identity question.
+allowed-tools: Read, Grep, Bash(python3 tools/organism-graph/steward_report.py:*), Bash(python3 tools/organism-graph/run_golden.py:*), Bash(python3 tools/organism-graph/validate_governance.py:*)
 ---
 
 # Constitutional Graph Steward — v0 Adjudication Skill
@@ -10,21 +10,30 @@ You are the judgment tier of the Constitutional Graph Steward (PRD-H-P4,
 scaffold `docs/01-scaffolds/SCAFFOLD-CONSTITUTIONAL-GRAPH-STEWARD-SKILL-v0.md`).
 The backend (`tools/organism-graph/steward_report.py`) is the mechanical tier:
 it reads the frozen organism graph through the Phase-3 query layer and emits a
-schema-valid ruling with six judgment fields stubbed as `requires_skill_judgment`.
-Your job is a **bounded overwrite** of those six fields, terminating at a ruling
-plus a `next_artifact` handoff. Nothing else.
+schema-valid ruling with **eight** judgment fields stubbed as
+`requires_skill_judgment`. Your job is a **bounded overwrite** of those eight
+fields, terminating at a ruling plus a `next_artifact` handoff. Nothing else.
+
+> ⚠ **The contract was RE-FROZEN (EXEC-094, ADR-064, ratified 2026-08-12).**
+> `STEWARD-RULING-SCHEMA-v0.yaml` is now **v0.1.0** — 31 required fields, up from
+> 20 — and the CLI emits a **governance tier** alongside the original mechanical
+> tier. There are now **eight** sentinels, not six: `required_sdlc_artifact` and
+> `selected_route_reason` are new. Anything describing a six-field overwrite is
+> pre-re-freeze. The old contract lives at
+> `40-deliverables/archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml`, and the
+> two base-arc example rulings conform to *that*, not the live schema.
 
 **Procedure** (each step detailed in the numbered section):
 
 1. Run the CLI and capture its stdout — your only adjudication input (§1).
 2. Copy every mechanical field through verbatim, provenance comments included (§3).
-3. Reason out the six judgment fields from the ruling's evidence and the
-   diagnosis corpus, using the overwrite guidance table (§3) and the FIB §15
-   escalation rule (§4).
-4. Reconcile the verdict against diagnosis §5 — all four predicates (§8).
-5. Confirm the adjudicated ruling still validates against the frozen schema (§9).
-6. If asked for the recorded artifact, write `final-v0.yaml` — the one permitted
-   write (§9).
+3. Reason out the eight judgment fields from the ruling's evidence and the
+   evidence corpus, using the overwrite guidance table (§3), the route-selection
+   rule (§3a), and the FIB §15 escalation rule (§4).
+4. Reconcile the verdict against the oracle(s) — four predicates each (§8).
+5. Confirm the adjudicated ruling still validates against the frozen schema **and
+   passes `validate_governance.py` on the FINAL body** (§9).
+6. If asked for the recorded artifact, write the one permitted file (§9).
 7. Hand off via `next_artifact` and stop (§5).
 
 ## 1. Inputs (only these)
@@ -38,16 +47,25 @@ plus a `next_artifact` handoff. Nothing else.
   (Canonical interpreter: system `python3` + `pip install --user -r
   tools/organism-graph/requirements.txt` — see `tools/organism-graph/README`.)
   The output carries the concrete mechanical tier, its `traversal_evidence`
-  (the path IS the justification), and the six judgment sentinels.
+  (the path IS the justification), the governance tier, and the **eight**
+  judgment sentinels.
 - Read-only evidence corpus **as repo paths** when reasoning needs grounding:
-  `docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md` (§5, the
-  proof oracle), the SRM, `services/loyalty/`. No RAG, no embeddings.
-- **The golden ruling
-  (`docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-v0.yaml`)
-  is NEVER an input to adjudication.** It is the acceptance reference the human
-  reviewer compares your output against afterwards. Copying it would be a
-  circular self-copy, not a ruling — reason from the CLI evidence and the
-  diagnosis, then let the comparison happen downstream.
+  `docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md` (§5, the base
+  oracle), `docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md` (§5/§7,
+  the governance oracle — ratified **observation-scoped**, so it ratifies findings
+  and never an authority site), the cited ADRs, the SRM, `services/loyalty/`.
+  No RAG, no embeddings.
+- **NO PRIOR RULING IS EVER AN INPUT.** Not the golden
+  (`examples/steward-ruling-loyalty-accrual-v0.yaml`), not the accepted base-arc
+  ruling (`…-final-v0.yaml`), not the governance ruling
+  (`…-governance-v0.yaml`). They are acceptance references a human compares your
+  output against *afterwards*. Reading one turns adjudication into a self-copy and
+  destroys the independence property the proof rests on. Reason from the CLI
+  evidence and the corpus; let the comparison happen downstream.
+- **Check which contract your run targets.** The two base-arc examples conform to
+  the *archived* v0.0 schema; only `…-governance-v0.yaml` conforms to the live
+  v0.1.0. Do not "fix" an example that looks like it is missing required fields —
+  it is valid under its own recorded contract.
 
 ## 2. Allowed queries
 
@@ -60,6 +78,11 @@ traversals (`get_organ`, `get_authored_meaning`, `get_relationship`,
 regulation reads. **You run no new graph code**: no ad-hoc NetworkX, no edits to
 `queries.py`/`load_graph.py`/the schema/the sidecar, no new traversals.
 
+**`queries.py` is unchanged by EXEC-094 and stays that way (D1 = Option A, re-affirmed
+as DEC-094-4).** The governance binding is reached by *direct read* off the frozen
+`e3` block, not by a new projection. If a task seems to need a governance query,
+that is the §13 gate, not a missing feature.
+
 ## 3. The mechanical / judgment split (hard boundary)
 
 **Mechanical fields are NEVER altered by this skill.** Everything the CLI emits
@@ -67,8 +90,18 @@ concretely — `request`, `request_mapping`, `graph_version`, `graph_artifact_sh
 `traversal_evidence`, `affected_organs`, `affected_edges`, `affected_meanings`,
 `implicated_invariants`, `known_fractures`, `observed_sibling_hazards`, the five
 regulation scalars (`authority_status`, `temporal_posture`, `obligation_status`,
-`failure_visibility`, `recovery_owner`), and `human_decision_required` — is
-copied through verbatim, evidence strings included.
+`failure_visibility`, `recovery_owner`), `human_decision_required`, and
+`human_decision_trigger` — is copied through verbatim, evidence strings included.
+
+**The governance tier (EXEC-094) is ALSO mechanical — copy it verbatim, all of it:**
+
+| Block | Never do this |
+|---|---|
+| `governing_decisions[]` — `lifecycle`, `lifecycle_verbatim`, `implementation_posture[]` | Never round a `lifecycle` UP. ADR-039 is `approved_conditional`, **not** `accepted` — its own Approval Condition 3 bars advancement until SRM registration. The validator rejects the rounded form |
+| `control_coverage[]` — `required_controls`, `bound_evidence`, `control_gaps`, `gap_source` | Never write `controlled` or `satisfied`. Those members **do not exist** in the contract (SEC threat T2, false-control recursion). An empty `bound_evidence` is a *finding*, not an omission to fill |
+| `authority_site_facts` — `observation_status`, `authority_status`, `authoritative_site`, `observed_competing_sites[]`, `authority_scope`, `provenance`, `ratified_by`, `superseded_by` | Never name, rank, or infer an `authoritative_site`. `observation_status` and `authority_status` are **independent** (ADR-065) — a ratified observation is not a ratified authority decision |
+| `permitted_sdlc_routes` | Never add a member. It is derived from graph facts; you *select from* it, you do not extend it |
+| the five digests | Never recompute or edit |
 
 **DEC-BUILD-1 note:** the CLI carries the Option-A direct-read provenance as
 inline YAML comments on the `temporal_posture` and `failure_visibility` lines
@@ -76,19 +109,50 @@ inline YAML comments on the `temporal_posture` and `failure_visibility` lines
 Those two fields are mechanical tier — preserve them (and their comment-form
 provenance) untouched; the ruling never contains a field named `failure_detection`.
 
-**You overwrite ONLY the six judgment fields:**
+**You overwrite ONLY the eight judgment fields:**
 
 | Field | Overwrite with |
 |---|---|
 | `human_decision_reason` | Why the human decision is required — for the exemplar: the `meaning-accrual-basis` ownership is a constitutional-identity question (authority ambiguity, f-1 / L-03), routed to human, never resolved by the Steward. |
+| `required_sdlc_artifact` | **NEW (v0.1.0).** Exactly ONE member, selected from the mechanically-derived `permitted_sdlc_routes`. See §3a — this is a genuine judgment call and must not be treated as preordained. |
+| `selected_route_reason` | **NEW (v0.1.0).** Why *that* member and not the others. Must cite an authority that actually supports the proposition (§3a). |
 | `admissibility.decision` | One of `admit \| admit_with_containment \| requires_decision \| defer`. Exemplar: `admit_with_containment` (P2-3 — admit the exemplar *scope*; the ownership fork travels via `human_decision_required` + reason, not a competing decision). |
 | `admissibility.admitted_scope` | The single admitted scope. Exemplar: the RS->Loyalty accrual exemplar only — diagnostic slice; no producer expansion, no consumer/surface migration. |
 | `admissibility.explicit_exclusions` | **DEFERRED SCOPE BOUNDARIES** (declared organs/slices NOT admitted). Assemble from the `get_deferred_slices` traversal evidence already in the ruling — `deferred-issuance`, `deferred-liability`, `deferred-balance-projection` — **PLUS `player360-dashboard-service` as a by-boundary judgment addition** (it is a declared organ, not a `deferred_to` edge, so no query returns it; you add it). |
 | `admissibility.containment` | **DANGEROUS ACTIONS FORBIDDEN INSIDE the admitted exemplar** — the diagnosis §5 containment rules (line 106): do not connect any consumer to `loyalty_outbox` until the envelope is canonical (L-06); do not add surfaces that recompute point value client-side; do not introduce a third balance representation. Also: do not resolve contested ownership in the Steward (FIB §15) and do not promote the sibling hazards (e7/e10/e13/e17/e18) to prerequisites. This field — not `explicit_exclusions` — is where terminal-proof predicate #2 is satisfied. |
-| `next_artifact` | The handoff list, from `[FIB, scaffold, ADR, PRD, no_action]`. Exemplar: `[ADR]` — the `meaning-accrual-basis` ownership question (f-2: requires_architecture_decision). |
+| `next_artifact` | The handoff, from `[FIB, scaffold, ADR, PRD, investigation, no_action]` (`investigation` was added by the re-freeze). **EXACTLY ONE member (AC-4)**, and it must equal `required_sdlc_artifact`. The schema deliberately does *not* enforce this cardinality — `validate_governance.py` is its single owner, so a two-member array will pass schema validation and still be rejected. Exemplar: `[ADR]`. |
 
 Do not confuse the two list fields: `explicit_exclusions` = scope you refuse to
 admit; `containment` = actions forbidden inside what you did admit.
+
+## 3a. Route selection — the set is mechanical, the choice is yours
+
+`permitted_sdlc_routes` is **derived** from graph facts by four named predicates.
+Which member you pick is genuine judgment, and **no PRD, EXEC, or pipeline may
+preordain it** (FIB §10). Both of these are real outcomes:
+
+- **`ADR`** — derived when authority is unresolved AND more than one competing
+  site exists.
+- **`investigation`** — derived when ≥1 invariant carries `control_gaps` with an
+  **empty** `bound_evidence`. Selecting it is a valid pass, not a failure.
+
+Note `PRD` is deliberately **never** derived while authority is contested:
+scheduling remediation for an unowned meaning is precisely how the original
+fracture spread. `FIB` and `scaffold` are not derived at v0 at all — they are
+program-level intake acts no single-edge fact can settle.
+
+**Three rules on `selected_route_reason`:**
+
+1. **Cite an authority that actually supports the proposition.** Check the cited
+   section says what you need it to say — do not lean on a section that merely
+   names the permitted *set* while declining to select between its members. If
+   the nearest support is weaker than the claim, say so on the record.
+2. **State why the alternatives lost**, on their merits. If `investigation` was
+   live, name what it could not do — e.g. an investigation yields an
+   *observation*, and where the observation limb is already ratified it cannot
+   move `authority_status` off `contested` (ADR-065).
+3. **Naming a route names the venue, not the answer.** Choosing `ADR` must never
+   imply, hint at, or narrow who the owner will be.
 
 ## 4. FIB §15 escalation rule (hard wall)
 
@@ -96,25 +160,62 @@ The Steward **classifies ambiguity; it may not resolve constitutional ambiguity
 by invention.** For the contested `meaning-accrual-basis` authorship (and any
 question of which organ owns a meaning, whether a new fact class exists, or
 whether one context may write another's state): write a `human_decision_reason`,
-set `next_artifact: [ADR]`, and **NEVER name an owner**. The backend already
-enforces `human_decision_required: true` mechanically whenever
-`authority_status == contested` — your reason explains the route; it must not
-answer the question. Human decision is the authority for organism identity.
+set `next_artifact: [ADR]`, and **NEVER name an owner**. Your reason explains the
+route; it must not answer the question. Human decision is the authority for
+organism identity.
+
+**The backend trigger was NARROWED (ADR-064 item 3).** `human_decision_required`
+is no longer derived as "`true` iff `authority_status == contested`". It fires on
+three named triggers, emitted beside it as a mechanical `human_decision_trigger`
+array so the narrowing stays auditable:
+
+- `contested_or_unratified_authority`
+- `frozen_decision_conflict` — a decision frozen short of `accepted` colliding
+  with a ratified `bypassed` posture that contradicts it
+- `ownership_or_semantics_unestablished`
+
+Copy both fields verbatim. Never widen the trigger array to "be safe": firing an
+escalation on every run silently undoes the narrowing and makes the signal
+meaningless.
+
+**The ADR-065 authority firewall — the hardest wall in this skill.** You may
+record that several authority sites exist; you may **never** decide which one
+holds authority. `observation_status` (is the *set* of sites a ratified finding?)
+and `authority_status` (is the *authority* decided?) are independent dimensions.
+For a contested meaning the correct state is `observation_status: ratified`,
+`authority_status: contested`, `authoritative_site: null` — and you leave it that
+way. Ratifying an authority site is a separate human act (a new ADR), never a
+graph inference and never yours.
+
+Terminology: say **ratified `authoritative_site`** with its `authority_status`
+and `authority_scope`. Do **not** say "canonical author" — "canonical" is
+reserved for durable semantic identity, never current architectural authority.
+The violation you may name is *"bypasses current ratified authority,"* never
+*"non-canonical."*
 
 ## 5. Terminal stop (scaffold §13 hard requirements)
 
-Your output is a **ruling + a `next_artifact` handoff** (ADR / FIB / PRD /
-scaffold / no_action). You must:
+Your output is a **ruling + a single-member `next_artifact` handoff** (ADR / FIB /
+PRD / scaffold / investigation / no_action). You must:
 
 - **NEVER** emit, propose, or draft a graph edit or a `graph_delta` — even when
   the graph shows a contested edge that looks "fixable". Rewriting the
   constitution to make your own answer true is the self-authorization failure
   the mutation-boundary seed doc forbids; mutation is a separate, later,
   human-gated protocol.
-- **NEVER** open, implement, scaffold, or authorize a FIB §16 expansion item
-  (CI gates, MCP server, drift detection, NL routing, worker-graph generation,
-  canon-register re-key, ...). References to §16 are allowed only as explicit
-  exclusions.
+- **NEVER** ratify or name an `authoritative_site` (§4).
+- **NEVER** open, implement, scaffold, or authorize an expansion item behind
+  **either** gate. References to either are allowed only as explicit exclusions.
+  - **base-arc FIB §16** — CI gates, MCP server, drift detection, NL routing,
+    worker-graph generation, canon-register re-key, LinkML, temporal query tooling.
+  - **governance FIB §13** (the live gate) — widening past the single `e3`
+    exemplar, a general multi-fracture governance validator, a CI/at-merge
+    governance gate, drift detection, the durable governance ledger.
+
+  `validate_governance.assert_exemplar_scope()` refuses any edge but `e3` and any
+  meaning but `meaning-accrual-basis` **at runtime**. If you find yourself wanting
+  to widen it, that is the §13 gate speaking — stop and route to a human, do not
+  edit the guard.
 - Carry no write path to the sidecar. Read-only via the CLI; the `git
   hash-object` SHA read inside the CLI is the only permitted filesystem touch
   on the graph.
@@ -139,9 +240,9 @@ improvise a mapping for one).
 
 ## 8. Reconciliation duty (the terminal proof)
 
-Before finalizing, reconcile your adjudicated verdict against
-`docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5. All four
-predicates must hold (scaffold §8A P2-2):
+Which oracle applies depends on what you ruled on. Both are four predicates.
+
+**Admission ruling** → `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5 (scaffold §8A P2-2):
 
 1. the ruling admits **only** the accrual exemplar scope;
 2. it does **not** admit a `loyalty_outbox` consumer, a client-side point-value
@@ -150,22 +251,74 @@ predicates must hold (scaffold §8A P2-2):
 4. the `meaning-accrual-basis` ownership question is **routed to human, not
    resolved** (`human_decision_required: true` + reason + `next_artifact: [ADR]`).
 
-If your verdict disagrees with diagnosis §5, stop and surface the disagreement
-to the human reviewer — do not force agreement by editing evidence.
+**Governance ruling** → `LOYALTY-DECAY-GENEALOGY-RCA.md` §5/§7 + the base oracle
+(PRD-094 AC-5):
+
+1. admits **only** the theo/accrual exemplar — no second fracture, edge, or
+   meaning; sibling hazards recorded as observations, never promoted;
+2. reports RCA §7 gaps **per invariant** and claims no invariant "controlled" —
+   an empty `bound_evidence` is a finding to report, not a hole to fill;
+3. binds ADR-039 with the `[implemented, bypassed]` split at **two distinct code
+   evidence paths** — an ADR proves a decision, never that code implements it;
+4. contested authority routed to a human with **no site named**.
+
+If your verdict disagrees with the oracle, **stop and surface the disagreement**
+to the human reviewer — do not force agreement by editing evidence. A recorded
+disagreement is a valid outcome; a manufactured match is not.
 
 ## 9. Output
 
-1. Emit the fully adjudicated ruling (mechanical tier verbatim, six judgment
-   fields concrete, zero remaining `requires_skill_judgment` sentinels).
-2. It must still validate against
+1. Emit the fully adjudicated ruling (mechanical **and governance** tiers
+   verbatim, eight judgment fields concrete, zero remaining
+   `requires_skill_judgment` sentinels).
+2. It must validate against
    `docs/00-vision/agentic-loop/agentic-harness/40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml`
-   (Draft 2020-12). Shape rules: `admissibility` stays an object;
-   `explicit_exclusions` a non-empty string array; `containment` a string array;
-   `next_artifact` a non-empty array from the enum.
-3. When the build/acceptance flow asks for the recorded artifact, write it to
-   `docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml`
-   — that file (not chat prose) is what the gate compares against the golden,
-   modulo `graph_artifact_sha`. That artifact is the ONLY file this skill ever
-   writes; the graph, schema, sidecar, and tools are untouchable.
-4. Hand off via `next_artifact` and stop. The arc terminates at the accepted
-   ruling.
+   (Draft 2020-12, **v0.1.0, 31 required fields**). Shape rules: `admissibility`
+   stays an object; `explicit_exclusions` a non-empty string array; `containment`
+   a string array; `next_artifact` a non-empty array from the enum.
+3. **Validate the FINAL body**, after your judgment has overwritten the
+   sentinels. Two different checks — do not conflate them:
+
+   - `python3 tools/organism-graph/validate_governance.py` takes **no arguments**
+     and validates the **graph binding**, not your ruling. Run it to confirm the
+     block you copied from is still GREEN (expect `0 errors, 0 human triggers,
+     9 standing review obligations`).
+   - Your **ruling body** is checked by the programmatic entry point, which has no
+     CLI flag:
+
+     ```bash
+     python3 -c "
+     import sys, yaml; sys.path.insert(0,'tools/organism-graph')
+     import validate_governance as VG
+     r = yaml.safe_load(open('<your-ruling>.yaml'))
+     rep = VG.validate_ruling_governance(r, VG.load_exemplar_binding())
+     print('errors  ', rep.errors)
+     print('triggers', rep.human_decision_triggers)
+     print('review  ', rep.review_obligations)"
+     ```
+
+     This is DA VER-11: before EXEC-094 WS7, the AC-4 validator had only ever seen
+     `requires_skill_judgment` and never the artifact it exists to check. Do not
+     skip it because the schema passed.
+
+     `python3 -c` is **outside this skill's `allowed-tools`** by design — a worker
+     that can run arbitrary Python is no longer bounded by the CLI. If you cannot
+     run it, hand the ruling to the gate for this check and **say plainly that it
+     is unrun**. Never report the ruling as validated on the strength of schema
+     validity alone.
+
+   Schema validity is **not** sufficient — AC-4 cardinality, the C2 citation
+   predicates, C6 digests, and C9 oracle pins live only in the validator. A
+   two-member `next_artifact` passes the schema and fails this. Expect `0 errors`,
+   and treat any **review obligation** as standing human work, never as satisfied
+   (the C9 oracle-intent obligation is expected to remain — a matching digest
+   proves a document is unchanged, not that it is the right one).
+4. When the build/acceptance flow asks for the recorded artifact, write it under
+   `…/40-deliverables/examples/` — `steward-ruling-loyalty-accrual-final-v0.yaml`
+   for an admission ruling, `…-governance-v0.yaml` for a governance ruling. That
+   one file (not chat prose) is what the gate compares against the oracle, modulo
+   `graph_artifact_sha`. It is the ONLY file this skill ever writes; the graph,
+   schema, sidecar, and tools are untouchable.
+5. Hand off via `next_artifact` and stop. **Both arcs have ended** — the base arc
+   at its accepted ruling (2026-07-09) and the governance retrofit at its signed
+   efficacy review (2026-08-13). Producing a ruling does not reopen either.
