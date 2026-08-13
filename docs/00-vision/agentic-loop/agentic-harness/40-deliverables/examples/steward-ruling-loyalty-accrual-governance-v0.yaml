@@ -1,0 +1,231 @@
+request: stabilize loyalty accrual
+request_mapping: curated_v0
+graph_version: 0.1.0
+ruling_schema_version: 0.1.0
+graph_artifact_sha: 3276334b5bb4f3383b7e6570e5b41b24106fb481
+ruling_schema_sha: 06bfbfb582e2b0f1b6b51562aa4c39c54a37be72
+governance_binding_sha: d419f61050320e9f48b5c3908052e5ce5ff47bde7b889a7156c910fa688c9799
+oracle_rca_revision: 466eaa2e48a61ed731abb02b48217f6c2fec8930
+oracle_base_revision: 43c9a4e4bf8623269bb712d362d97be6386c5a5a
+traversal_evidence:
+- loyalty-service -[consumes]-> rating-slip-service (e3)
+- loyalty-service -[authors]-> meaning-accrual-basis (loyalty-service--authors-->meaning-accrual-basis)
+- rating-slip-service -[authors]-> meaning-accrual-basis (rating-slip-service--authors-->meaning-accrual-basis)
+- edge:e3 -[fractures]-> f-1
+- f-1 -[violates]-> inv-01 (f-1--violates-->inv-01)
+- f-1 -[violates]-> inv-09 (f-1--violates-->inv-09)
+- node:loyalty-service -[fractures]-> f-1
+- node:loyalty-service -[fractures]-> f-2
+- loyalty-service -[deferred_to]-> deferred-balance-projection (loyalty-service--deferred_to-->deferred-balance-projection)
+- loyalty-service -[deferred_to]-> deferred-issuance (loyalty-service--deferred_to-->deferred-issuance)
+- loyalty-service -[deferred_to]-> deferred-liability (loyalty-service--deferred_to-->deferred-liability)
+affected_organs:
+- rating-slip-service
+- loyalty-service
+affected_edges:
+- id: e3
+  from: loyalty-service
+  to: rating-slip-service
+  type: consumes
+  constitutional: true
+  arrow_convention: consumes = consumer->producer; data flows producer->consumer (RatingSlip->Loyalty)
+affected_meanings:
+- id: meaning-accrual-basis
+  authors:
+  - loyalty-service
+  - rating-slip-service
+  contested: true
+  classification: split_brain_fracture
+implicated_invariants:
+- inv-01
+- inv-09
+known_fractures:
+- f-1
+- f-2
+observed_sibling_hazards:
+- e7
+- e10
+- e13
+- e17
+- e18
+authority_status: contested
+temporal_posture: live estimate -> settled movement         # e3.regulation.temporal_posture (L-07)
+obligation_status: absent
+failure_visibility: incomplete         # e3.regulation.failure_detection
+recovery_owner: null
+human_decision_required: true
+governing_decisions:
+- decision_id: ADR-039
+  path: docs/80-adrs/ADR-039-measurement-layer.md
+  anchor: "\xA7D3 \u2014 computed_theo_cents Materialized at Slip Close"
+  normalized_effect: theo_materialized_at_close
+  lifecycle: approved_conditional
+  lifecycle_verbatim: "Approved (conditional \u2014 see Approval Conditions)"
+  implementation_posture:
+  - posture: implemented
+    evidence_path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+    evidence_anchor: 114-124
+    observation_status: ratified
+  - posture: bypassed
+    evidence_path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+    evidence_anchor: 270-276
+    observation_status: ratified
+control_coverage:
+- invariant_id: inv-one-theo-authority
+  required_controls:
+  - "A single named owner declared for the theo derived fact, AND subordinated \u2014\
+    \ new sites consume the owner, never recompute (RCA \xA77.1)"
+  - "Shared golden theo vectors across the TS and SQL implementations, so the two\
+    \ computation surfaces cannot silently diverge (RCA \xA77.2)"
+  bound_evidence: []
+  control_gaps:
+  - No owner is declared for theo; the close RPC and the mint RPC each compute it
+    independently
+  - No shared golden vectors bind lib/theo.ts to calculate_theo_from_snapshot
+  gap_source: "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\xA7\
+    7 \u2014 The missing control class (items 1, 2)"
+  statement: 'One theo owner: theo is computed by a single named owner, and every
+    other site consumes that owner''s value rather than recomputing it.'
+- invariant_id: inv-durable-close-to-accrual-obligation
+  required_controls:
+  - "close-and-accrue declared as ONE obligation rather than two independently-failing\
+    \ steps (RCA \xA77.1)"
+  - "A reconciliation test asserting computed_theo_cents <=> minted points (RCA \xA7\
+    7.2)"
+  - "A recurring sweep for closed-but-unaccrued slips (RCA \xA77.2)"
+  - "A settlement_state representation making a failed settlement distinguishable\
+    \ on disk from a successful one (RCA \xA77.3)"
+  bound_evidence: []
+  control_gaps:
+  - No reconciliation test binds materialized theo to minted points
+  - No sweep detects closed-unaccrued slips
+  - No settlement_state column exists; a failed settlement is on-disk-identical to
+    success
+  - "ADR-039 wrote the discrepancy query as a COMMENT at 20260307114918:124 and never\
+    \ built it as a gate \u2014 the control was articulated and not implemented"
+  gap_source: "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\xA7\
+    7 \u2014 The missing control class (items 1, 2, 3)"
+  statement: "Close-and-accrue is one durable obligation: a closed slip either produces\
+    \ its accrual or produces a visible failure \u2014 never a silent nothing."
+- invariant_id: inv-ledger-balance-conservation
+  required_controls:
+  - "The ledger declared the sole balance authority (RCA \xA77.1)"
+  - "A generated column or trigger enforcing balance = SUM(ledger) (RCA \xA77.2)"
+  bound_evidence:
+  - "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix \u2014\
+    \ Baseline (append-only ledger RLS, 20251213003000:224-236)"
+  control_gaps:
+  - "The append-only RLS protects ledger IMMUTABILITY, not balance CONSERVATION \u2014\
+    \ a cached balance may still diverge without violating it"
+  - No generated column, trigger, or fitness function enforces balance = SUM(ledger);
+    the invariant exists only as prose
+  gap_source: "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\xA7\
+    5 (missing-control substrate) / \xA77 (items 1, 2)"
+  statement: 'balance = SUM(ledger): the ledger is the sole balance authority, and
+    any cached or derived balance must be conserved against it.'
+authority_site_facts:
+  meaning: meaning-accrual-basis
+  authority_scope: loyalty-accrual-theo-basis
+  observation_status: ratified
+  authority_status: contested
+  authoritative_site: null
+  observed_competing_sites:
+  - site: rpc_close_rating_slip
+    behavior: Computes theo at close and materializes it to computed_theo_cents
+    evidence_path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+    evidence_anchor: 114-124
+  - site: mint_points_rpc
+    behavior: Recomputes theo from the snapshot instead of consuming the materialized
+      value
+    evidence_path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+    evidence_anchor: 270-276
+  provenance: "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\xA7\
+    5 (root cause) / \xA77 (missing-control class)"
+  ratified_by: null
+  superseded_by: null
+permitted_sdlc_routes:
+- ADR
+- investigation
+human_decision_reason: >-
+  Which site holds authority for `meaning-accrual-basis` is a constitutional-identity
+  question, not a technical one. The graph carries a RATIFIED OBSERVATION that two sites
+  compute the meaning — rpc_close_rating_slip materializes theo at close, mint_points_rpc
+  recomputes it from the snapshot — while recording `authority_status: contested` and
+  `authoritative_site: null`. ADR-065:49 states that a ratified observation is not a
+  ratified authority decision, so the observation being settled does not settle the
+  authority. Three independent mechanical triggers fired: contested_or_unratified_authority,
+  frozen_decision_conflict (ADR-039 is held at `approved_conditional` by its own Approval
+  Condition 3 while a ratified `bypassed` posture contradicts it in practice), and
+  ownership_or_semantics_unestablished. The Steward classifies this ambiguity and routes
+  it to a human; it does not resolve it and names no site (FIB §15; ADR-065:55, which
+  states the authoritative_site is "never invented by the Steward or inferred from prose
+  or code topology").
+required_sdlc_artifact: ADR
+selected_route_reason: >-
+  ADR, selected from the mechanically-derived permitted set [ADR, investigation]. The set
+  is derived by the graph; this selection is the ruling's own judgment, made on what each
+  artifact class can DISCHARGE rather than on severity.
+
+  `investigation` is genuinely permitted and was genuinely considered: inv-one-theo-authority
+  and inv-durable-close-to-accrual-obligation each carry control_gaps with empty
+  bound_evidence, and an investigation is precisely the artifact that binds evidence to an
+  unevidenced control surface. It is NOT selected because it cannot exit the state this
+  ruling routes. ADR-065:51 makes `observation_status` and `authority_status` independent
+  dimensions, and an investigation yields an OBSERVATION. The observation limb is already
+  discharged here — `observation_status: ratified` on the authority site and on both
+  implementation postures, with every gap_source citing a ratified RCA finding. A further
+  investigation would re-establish what is already ratified while leaving
+  `authority_status: contested` exactly where it stands.
+
+  The affirmative ground is ADR-065:67 (Consequences, "Boundary preserved"), which states
+  that "Any future ratification of the authoritative site is a separate human act (a new
+  ADR), not a graph inference." That sentence is what supports routing to ADR — and §4 is
+  NOT. ADR-065:57 (§4) names the PERMITTED SET, routing "to [ADR, investigation] with no
+  site named", and deliberately does not select between them; ADR-065:73 (Non-Goals)
+  disclaims resolving whether the audit finding constitutes ratification of an authority,
+  stating it "ratifies observed sites only". Citing §4 as authority for "only an ADR
+  discharges this gap" would claim more than §4 says, so it is not cited for that.
+
+  The frozen_decision_conflict trigger points the same way: a conflict between a decision
+  frozen short of `accepted` and a ratified `bypassed` posture contradicting it cannot be
+  closed by further implementation or further observation, only by amending or superseding
+  the decision — which is decision-class work.
+
+  Naming ADR names the VENUE for the authority question. It is not a prediction of that
+  question's answer, and no site is named or implied by this selection.
+admissibility:
+  decision: admit_with_containment
+  admitted_scope: >-
+    The RS->Loyalty theo/accrual governance exemplar ONLY — edge `e3` / `meaning-accrual-basis`,
+    as a diagnostic slice. Admits the governance binding on this one edge and this one ruling
+    about it. Admits no remediation of the fracture, no producer expansion, no consumer or
+    surface migration, and no generalization to a second fracture, edge, or meaning. The
+    observed sibling hazards (e7, e10, e13, e17, e18) are recorded as observations, not
+    admitted as scope.
+  explicit_exclusions:
+  - player360-dashboard-service
+  - deferred-issuance
+  - deferred-liability
+  - deferred-balance-projection
+  containment:
+  - Do not connect any consumer to `loyalty_outbox` until the envelope is canonical (L-06;
+    SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5 containment rule).
+  - Do not add surfaces that recompute point value client-side (SPLIT-BRAIN-DIAGNOSIS-loyalty.md
+    §5 containment rule).
+  - Do not introduce a third balance representation (SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5
+    containment rule).
+  - Do not resolve the contested authorship inside the Steward, and name no site anywhere in
+    or downstream of this ruling (FIB §15; ADR-065:55).
+  - Do not serialize any fixture-scoped ratified `authoritative_site` into the real organism
+    graph; fixture authority stays fixture-scoped (ADR-065:59).
+  - Do not promote the observed sibling hazards (e7, e10, e13, e17, e18) to prerequisites of
+    the admitted scope, or treat their presence as licence to widen it.
+  - Do not open a FIB §13 expansion item — multi-fracture or general governance validator, CI
+    gate, drift detection — on the strength of this ruling; expansion needs a ratified
+    directive after the human efficacy review.
+next_artifact:
+- ADR
+human_decision_trigger:
+- contested_or_unratified_authority
+- frozen_decision_conflict
+- ownership_or_semantics_unestablished

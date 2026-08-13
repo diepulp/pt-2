@@ -5,7 +5,7 @@
   "exec_spec": "docs/21-exec-spec/EXEC-094-org-graph-governance-retrofit-exemplar-PATCHED.md",
   "input_mode": "exec-spec path (generation SKIPPED — DA-patched spec supplied directly)",
   "current_phase": 6,
-  "status": "ws6_gate_approved_phase_6_ws7_next",
+  "status": "ws7_complete_pending_artifact_review",
   "ws0_precondition_state": {
     "c8": "deferred_on_record (SEC-NOTE Disposition Amendment 1, 2026-08-12) — NOT satisfied, NOT to be configured",
     "fib_ratification": "ratified 2026-08-12 (human)",
@@ -172,11 +172,16 @@
       "name": "Fixtures + Test Harness (five-state proof)",
       "gate": "test-pass",
       "result": "GREEN"
+    },
+    {
+      "id": "WS7",
+      "name": "The One Exemplar Governance Ruling",
+      "gate": "artifact-review",
+      "result": "PENDING HUMAN REVIEW — build-side checks GREEN"
     }
   ],
   "in_progress_workstreams": [],
   "pending_workstreams": [
-    "WS7",
     "WS8"
   ],
   "dormant_workstreams": [],
@@ -211,7 +216,7 @@
     "test-pass (WS6)"
   ],
   "gates_pending": [
-    "artifact-review (WS7)",
+    "artifact-review (WS7 — human)",
     "decision-approved (WS8 — human efficacy review)"
   ],
   "phase_plan": [
@@ -406,23 +411,17 @@
   "single_owner_note": "next_artifact cardinality (AC-4) deliberately NOT encoded in the candidate schema. Owner is validate_governance.py (C5 named component, DEC-094-2). Two enforcement sites for one invariant would reproduce inv-one-theo-authority's own failure mode inside the harness.",
   "handoff_for_next_session": {
     "resume_command": "/build --resume",
-    "next_workstream": "WS7 — The One Exemplar Governance Ruling (Phase 6, gate: artifact-review)",
-    "critical_read_first": [
-      "docs/21-exec-spec/EXEC-094-...-PATCHED.md WS7 block (line ~315) + acceptance criteria (line ~1069)",
-      "checkpoint ws6_outcome + findings/FIND-094-C"
+    "next_workstream": "WS8 — Human Efficacy Review (Phase 7, gate: decision-approved) — TERMINAL",
+    "blocked_on": "WS7 artifact-review is a HUMAN gate and has not been granted. WS8 cannot start until it is.",
+    "ws8_asks": [
+      "Confirm 4/4 AC-5 predicates against RCA §5/§7 and diagnosis §5",
+      "Confirm the ADR-065:67 citation reading and that §4 was correctly NOT leaned on (C2.4 semantic support — not mechanically decidable)",
+      "Confirm the AC-1 lifecycle correction (approved_conditional supersedes the drafted `accepted`)",
+      "Confirm C2/C5/C6/C9 enforced by this build; RE-AFFIRM C8 deferred-on-record under SEC-NOTE Amendment 1 explicitly at this terminal gate rather than inheriting it silently from WS0",
+      "Discharge or carry the 9 standing C2.4 review obligations + the C9 oracle-intent obligation",
+      "Confirm the arc STOPS — any further capability is FIB §13-gated and needs a new directive"
     ],
-    "ws7_do_not_preordain": "WS7's route selection is the WORKER's judgment over the mechanically-derived permitted set [ADR, investigation]. FIB §10 forbids preordaining [ADR]. A worker selecting `investigation` is a VALID PASS if evidence-supported, in the permitted set, and it re-validates. Feed the worker ONLY WS4's mechanical stdout (blind-input independence, EXEC-H-P4:278).",
-    "ws7_mandatory_revalidation": "After the worker overwrites the sentinels, re-run validate_governance.py against the FINAL ruling body. This closes DA VER-11: the AC-4 validator has only ever seen requires_skill_judgment sentinels and has never been pointed at the artifact it exists to check. A failing re-validation is a build defect, not a judgment call, and blocks the gate.",
-    "ws7_cardinality_is_now_proven_catchable": "WS6 fixture 05 demonstrates that a two-member next_artifact IS caught by the pre-emission gate and is SCHEMA-VALID (cardinality lives only in validate_governance.py per DEC-094-2). So if the worker emits two routes, the gate will catch it — but the worker must still select one.",
-    "ws7_selected_route_reason": "Must cite a real resolvable anchor whose ACTUAL content supports the proposition. If it cites ADR-065, check ADR-065 §4 actually says it — its Non-Goals disclaim resolving what constitutes ratification (DA CONS-2 section-supports failure mode).",
-    "regression_targets": "see regression_targets_UPDATED_by_ws6 — note run_golden is now 12/12 and test_steward_report 7/7",
-    "commits": [
-      "dfb37abb ratifications + C8 deferral",
-      "c359d4f2 WS0",
-      "(Phase 1) WS1+WS2",
-      "19358220 WS5",
-      "(pending) WS6"
-    ]
+    "route_disagreement_is_not_a_defect": "If the human disagrees with the ADR selection, that is a judgment disagreement to record, not a build defect. investigation was in the permitted set and would have re-validated."
   },
   "ws6_outcome": {
     "verdict": "GREEN. 8/8 governance checks; 9 mutation probes confirm every check BITES.",
@@ -491,5 +490,27 @@
       }
     ],
     "ws7_constraint": "WS7 route selection is UNCONSTRAINED beyond the mechanically-derived permitted set [ADR, investigation]. Explicitly re-affirmed by the human at this gate. Neither this pipeline nor the EXEC may preordain a member (FIB §10, DA VER-13). A worker selection of `investigation` is a valid PASS."
+  },
+  "ws7_outcome": {
+    "artifacts": [
+      "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-governance-v0.yaml",
+      "docs/00-vision/agentic-loop/agentic-harness/90-status/PRD-094-reconciliation-record.md"
+    ],
+    "blind_input": "WS4 mechanical stdout ONLY (161 lines, 8 sentinels). The recorded base-arc ruling was NOT an input (EXEC-H-P4:278 independence property preserved).",
+    "route_selected": "ADR",
+    "route_was_not_preordained": "permitted_sdlc_routes [ADR, investigation] is mechanically derived; the selection is the worker judgment. `investigation` was genuinely live (two invariants carry control_gaps with zero bound_evidence) and is recorded in the reconciliation record as a valid alternative pass. It was not selected because an investigation yields an OBSERVATION (ADR-065:51) and the observation limb is already ratified, so it cannot move authority_status off contested.",
+    "citation_discipline_DA_CONS_2": "selected_route_reason rests on ADR-065:67 (Consequences, \"Boundary preserved\" — \"Any future ratification of the authoritative site is a separate human act (a new ADR), not a graph inference\"). The ruling states EXPLICITLY that §4 does NOT support the proposition: ADR-065:57 names the permitted set only, and ADR-065:73 (Non-Goals) disclaims resolving what constitutes ratification. Verified by reading the ADR, not assumed.",
+    "da_ver_11_closed": "validate_governance.validate_ruling_governance re-run against the FINAL ruling body AFTER the sentinels were overwritten — the first time the AC-4 validator has seen real values. 0 errors / 0 human triggers / 1 review obligation (C9 human limb, routed to WS8, NOT counted as satisfied).",
+    "mechanical_verification": {
+      "schema_valid": "PASS",
+      "validate_governance_final": "PASS 0 err",
+      "mechanical_tier_verbatim": "PASS",
+      "dec_build_1_comments_survive": "PASS both",
+      "sentinels_remaining": 0,
+      "ac4_single_route": "PASS",
+      "ac6_ac7_no_owner": "PASS"
+    },
+    "ac5_reconciliation": "4/4 predicates match. (c) reconciled against approved_conditional, NOT the PRD AC-1 drafted `accepted` — DA VER-4 / EXEC DoD supersede that wording, and the correction is stated on the record rather than silently applied.",
+    "graph_unchanged": "No graph edit, no graph_delta, no sidecar write. Full regression GREEN after WS7: validate_graph 17/22/8, validate_governance 0/0/9, test_validate_regression GREEN, run_golden 12/12, test_governance_binding 8/8, test_steward_report 7/7."
   }
 }
