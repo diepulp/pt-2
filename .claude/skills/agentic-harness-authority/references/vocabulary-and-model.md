@@ -15,6 +15,11 @@ This is the #1 thing that stalled prior sessions. Several authoritative-looking 
 | "2026-06-26 audit" | FIB §13 | not in this worktree; use on-disk `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5 as the proof oracle |
 | Pydantic toolchain | RESEARCH | JSON Schema (`organism.schema.json`) + `run_golden.py` |
 | ARC "Phase 2" = the ruling | ARC | ledger **Phase 4** = the ruling |
+| ruling contract "frozen at `09cf561f`" | base-arc docs, pre-2026-08-12 records | **re-frozen v0.1.0**, 31 required fields, blob `06bfbfb5`. The old shape is archived at `archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml` |
+| `run_golden` 11/11 · `test_steward_report` 6/6 | every record before 2026-08-12 | **12/12** and **7/7** — superseded by human ruling WS6-R2 |
+| `human_decision_required` = "iff contested" | base-arc docs | **narrowed** to ADR-064 item 3's three triggers, with a `human_decision_trigger` array |
+| posture `not_implemented` | EXEC-094 WS6 prose | **`absent`** — `not_implemented` has no referent in the frozen enum |
+| "canonical author" | casual usage | **ratified `authoritative_site`** + `authority_status` + `authority_scope` (ADR-065 reserves "canonical" for semantic identity) |
 
 `ORG-GRAPH-CARD-TO-GRAPH-MAPPING-001 §1` is the **sole ID authority** for join keys. Shared IDs are pinned to as-built ids (`loyalty-service`, `e3`, `meaning-accrual-basis`).
 
@@ -38,6 +43,28 @@ owns, authors, consumes, emits, preserves, derives, renders, settles, propagates
 - `unknown` — insufficient evidence.
 
 Only `explicit` and reviewed `inferred` may be treated as Steward authority.
+
+## Governance vocabulary (EXEC-094, on the `governance_binding` block of `e3`)
+
+Two axes that look like one and are not:
+
+| Axis | Values | Rule |
+|---|---|---|
+| `lifecycle` (of a decision) | `proposed / approved_conditional / accepted / superseded / rejected` | a **faithful normalization** of the source's own words; never rounded up. `lifecycle_verbatim` carries the exact source string so the normalization is auditable |
+| `implementation_posture` | `implemented / partially_implemented / bypassed / absent` | **independent of lifecycle.** Multiple postures may co-exist, each needing its own distinct **code** evidence path |
+
+And two more that look like one and are not (**ADR-065**):
+
+| Axis | Values | Rule |
+|---|---|---|
+| `observation_status` | `ratified / …` | is the *set* of authority sites a ratified finding? |
+| `authority_status` | `ratified / contested / provisional` | is the *authority* decided? Supersession is recorded separately via `superseded_by` — a superseded authority is not an active status |
+
+For `e3` today: `observation_status: ratified`, `authority_status: contested`, `authoritative_site: null`, two `observed_competing_sites` recorded and **neither ranked**.
+
+`authority_scope` exists so a ratified authority is never mistaken for a timeless universal one — e.g. settlement-only, one-bounded-context, global. The invariant is *at most one active ratified `authoritative_site` per `(meaning, authority_scope)` pair*, which preserves single-authority protection without forcing one global authority across intentionally-partitioned scopes.
+
+**`control_coverage` has no `controlled` or `satisfied` member.** The vocabulary structurally cannot claim an invariant is controlled (SEC threat T2, false-control recursion). If a session wants to record that something *is* controlled, that is a vocabulary extension and it is gated.
 
 ## Temporal fields (R2 — bi-temporal supersession)
 
@@ -66,6 +93,7 @@ Each returns a `result` plus `traversal_evidence` (the path *is* the justificati
 
 - **47 nodes / 34 edges**; **17 organs**; **22 register edges** (`e1..e22`, 10 constitutional with full regulation blocks); **8 fractures**.
 - **RS→Loyalty accrual is edge `e3`** — the deep exemplar *within* the full mirror. `from: loyalty-service` (consumer) → `to: rating-slip-service` (producer). Regulation absent, recovery-owner null, authorship contested (modeled `disputed` / `split_brain_fracture`).
+- **`e3` also carries the sole `governance_binding` block** (EXEC-094 WS1) — one nested block on `$defs/edge`, which is `additionalProperties: false`, so this required a graph-schema amendment (DEC-094-1). No other edge has one, and `validate_governance.assert_exemplar_scope()` refuses any other edge at runtime.
 - Arrow convention: `consumes` points **consumer→producer**; data flows **producer→consumer** (RatingSlip → Loyalty). Do not flip it.
 
 ## Memory layering (R10)
