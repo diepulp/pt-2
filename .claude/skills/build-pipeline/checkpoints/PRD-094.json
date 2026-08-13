@@ -1,46 +1,48 @@
 {
   "prd": "PRD-094",
-  "prd_title": "Org-Graph Governance-Control-Plane Retrofit — theo/accrual exemplar (v0)",
+  "prd_title": "Org-Graph Governance-Control-Plane Retrofit \u2014 theo/accrual exemplar (v0)",
   "prd_path": "docs/10-prd/PRD-094-org-graph-governance-retrofit-exemplar.md",
   "exec_spec": "docs/21-exec-spec/EXEC-094-org-graph-governance-retrofit-exemplar-PATCHED.md",
-  "input_mode": "exec-spec path (generation SKIPPED — DA-patched spec supplied directly)",
-  "current_phase": 6,
-  "status": "ws7_complete_pending_artifact_review",
+  "input_mode": "exec-spec path (generation SKIPPED \u2014 DA-patched spec supplied directly)",
+  "current_phase": 7,
+  "status": "COMPLETE",
+  "completed_at": "2026-08-13",
+  "arc_terminus": "EXEC-094 COMPLETE. All 9 workstreams (WS0-WS8) delivered, all 9 gates passed. WS8 terminal decision-approved GRANTED by Vladimir Ivanov 2026-08-13 — all six asks confirmed without reservation. The org-graph governance-control-plane retrofit exemplar (v0) ENDS. Any further capability is FIB §13-gated and requires a NEW ratified directive; this signature explicitly does not license expansion (containment rule 7 stands).",
   "ws0_precondition_state": {
-    "c8": "deferred_on_record (SEC-NOTE Disposition Amendment 1, 2026-08-12) — NOT satisfied, NOT to be configured",
+    "c8": "deferred_on_record (SEC-NOTE Disposition Amendment 1, 2026-08-12) \u2014 NOT satisfied, NOT to be configured",
     "fib_ratification": "ratified 2026-08-12 (human)",
     "rca_ratification": "ratified 2026-08-12 (human), observation-scoped per ADR-065",
     "note": "All three WS0 items resolved. WS0 may now execute and produce its three verification artifacts; the decision-approved gate remains a human act."
   },
   "gov010_check": "passed",
-  "gov010_srl_check": "not_applicable (SRL §1 requires every term bind to an SRM-owned service/table; this feature owns zero tables and zero services per FEATURE_BOUNDARY, so an SRL §8 record is structurally impossible. FEATURE_BOUNDARY records semantic_extension_pending: not_applicable_to_runtime_srl; the FIB §6 human re-freeze is the vocabulary-admission gate instead)",
+  "gov010_srl_check": "not_applicable (SRL \u00a71 requires every term bind to an SRM-owned service/table; this feature owns zero tables and zero services per FEATURE_BOUNDARY, so an SRL \u00a78 record is structurally impossible. FEATURE_BOUNDARY records semantic_extension_pending: not_applicable_to_runtime_srl; the FIB \u00a76 human re-freeze is the vocabulary-admission gate instead)",
   "srl_preflight": "skipped",
   "fib_h_ref": "docs/00-vision/agentic-loop/agentic-harness/00-authority/FIB-org-graph-governance-retrofit.md",
   "fib_s_ref": null,
   "fib_s_loaded": false,
   "complexity_prescreen": "full",
-  "design_authority": "agentic-harness-authority (routing deviation from lead-architect default, per RFC frontmatter + FIB §15)",
+  "design_authority": "agentic-harness-authority (routing deviation from lead-architect default, per RFC frontmatter + FIB \u00a715)",
   "write_path_classification": "none",
   "gate_b_classification": "none",
   "gate_b_presence": "not_applicable",
   "gate_a_fidelity": null,
-  "validation": "passed_with_warnings (9x deprecated task-agent executor_type — deliberate: Python governance tooling, no VALID_SKILLS member applies; same precedent as EXEC-H-P4 base arc)",
+  "validation": "passed_with_warnings (9x deprecated task-agent executor_type \u2014 deliberate: Python governance tooling, no VALID_SKILLS member applies; same precedent as EXEC-H-P4 base arc)",
   "temporal_integrity": "clean (stale=false, no unresolved ADRs)",
   "completed_workstreams": [
     {
       "id": "WS0",
       "name": "Change-Control + Ratification Preconditions (C8, FIB, RCA)",
       "completed_at": "2026-08-12",
-      "executed_by": "inline (executor_type task-agent — no VALID_SKILLS member owns Python governance tooling; subagent dispatch not requested)",
+      "executed_by": "inline (executor_type task-agent \u2014 no VALID_SKILLS member owns Python governance tooling; subagent dispatch not requested)",
       "outputs": [
         "tools/organism-graph/check_constitutional_change_control.py",
         "docs/00-vision/agentic-loop/agentic-harness/90-status/C8-org-graph-change-control-verification.md",
         "docs/00-vision/agentic-loop/agentic-harness/90-status/PRD-094-ratification-state-verification.md"
       ],
       "prerequisite_output": "docs/20-architecture/specs/org-graph-retrofit/FEATURE_BOUNDARY.md (v0 support-file admission patch per DEC-094-2A, applied BEFORE any WS0 artifact was written)",
-      "check_script_result": "GREEN exit 0 — deferral holds, no revisit trigger fired; collaborator count 1 confirms the single-maintainer premise mechanically",
+      "check_script_result": "GREEN exit 0 \u2014 deferral holds, no revisit trigger fired; collaborator count 1 confirms the single-maintainer premise mechanically",
       "gate": "decision-approved",
-      "gate_status": "PASSED — human approved 2026-08-12 (Vladimir Ivanov). All three WS0 items resolved: C8 deferred on record, FIB ratified, RCA ratified."
+      "gate_status": "PASSED \u2014 human approved 2026-08-12 (Vladimir Ivanov). All three WS0 items resolved: C8 deferred on record, FIB ratified, RCA ratified."
     },
     {
       "id": "WS1",
@@ -51,7 +53,7 @@
         "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/D3LT-ORGANISM-GRAPH-v0.yaml"
       ],
       "gate": "schema-validation",
-      "gate_status": "GREEN — validate_graph.py exit 0 (17 organs/22 edges/8 fractures, unchanged); full graph validates against amended organism.schema.json",
+      "gate_status": "GREEN \u2014 validate_graph.py exit 0 (17 organs/22 edges/8 fractures, unchanged); full graph validates against amended organism.schema.json",
       "notes": "One nested governance_binding on $defs/edge per DEC-094-1 (premise re-verified: a sibling edge key IS rejected by additionalProperties:false). lifecycle=approved_conditional, faithfully normalized from ADR-039:4 'Approved (conditional)' with Approval Condition 3 barring advancement to Accepted (DA VER-4); lifecycle_source carries verbatim_status so the normalization is auditable. implementation_posture has two elements at DISTINCT code paths (20260307114918:114-124 implemented / 20260318131945:270-276 bypassed), both verified on disk, both cited_by the RCA appendix rather than code-discovered (DA VER-5 + FIB 5.3). Three invariants bound with per-invariant gaps sourced from RCA 7 by anchor. authority_site: observation_status ratified, authority_status contested, authoritative_site null. No 'controlled'/'satisfied' token exists anywhere in the vocabulary (SEC T2)."
     },
     {
@@ -63,12 +65,12 @@
         "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml"
       ],
       "gate": "artifact-review",
-      "gate_status": "PASSED — human artifact-review approved 2026-08-12 (Vladimir Ivanov). Confirmed: 6 governance fields + 5 digests + narrowed ADR-064 item-3 trigger present; candidate marked NOT authoritative; canonical path untouched.",
-      "notes": "Candidate is a valid Draft-2020-12 schema; 31 required fields incl. all 6 ADR-064 governance fields + 5 DEC-094-3 digests. Ruling-side lifecycle enum independently admits approved_conditional (WS2 spec warned the two schemas do not sync automatically). human_decision_required narrowed to ADR-064 Decision item 3's three triggers, plus a new mechanical human_decision_trigger array making the narrowing auditable. Archive is BYTE-IDENTICAL to the pre-re-freeze canonical (git blob 9f6646b309971290a6a42082f0cd7e45f60e14dc). CANONICAL PATH UNTOUCHED — steward_report.py still exits 0, confirming the DA VER-9 fix holds."
+      "gate_status": "PASSED \u2014 human artifact-review approved 2026-08-12 (Vladimir Ivanov). Confirmed: 6 governance fields + 5 digests + narrowed ADR-064 item-3 trigger present; candidate marked NOT authoritative; canonical path untouched.",
+      "notes": "Candidate is a valid Draft-2020-12 schema; 31 required fields incl. all 6 ADR-064 governance fields + 5 DEC-094-3 digests. Ruling-side lifecycle enum independently admits approved_conditional (WS2 spec warned the two schemas do not sync automatically). human_decision_required narrowed to ADR-064 Decision item 3's three triggers, plus a new mechanical human_decision_trigger array making the narrowing auditable. Archive is BYTE-IDENTICAL to the pre-re-freeze canonical (git blob 9f6646b309971290a6a42082f0cd7e45f60e14dc). CANONICAL PATH UNTOUCHED \u2014 steward_report.py still exits 0, confirming the DA VER-9 fix holds."
     },
     {
       "id": "WS3",
-      "name": "HUMAN RE-FREEZE GATE (constitutional act — hard stop)",
+      "name": "HUMAN RE-FREEZE GATE (constitutional act \u2014 hard stop)",
       "completed_at": "2026-08-12",
       "executed_by": "human ratification (Vladimir Ivanov) + pipeline mechanical promotion",
       "outputs": [
@@ -76,17 +78,17 @@
         "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/STEWARD-RULING-SCHEMA-v0.yaml (PROMOTED)"
       ],
       "gate": "decision-approved",
-      "gate_status": "PASSED — RATIFIED by Vladimir Ivanov 2026-08-12. Candidate promoted to canonical. ruling_schema_version 0.1.0; required 20 -> 31.",
+      "gate_status": "PASSED \u2014 RATIFIED by Vladimir Ivanov 2026-08-12. Candidate promoted to canonical. ruling_schema_version 0.1.0; required 20 -> 31.",
       "blob_provenance": {
         "candidate_source": "9e58d24e9b753624041380a3232ad56781ed6a87",
         "canonical_before": "9f6646b309971290a6a42082f0cd7e45f60e14dc",
         "canonical_after": "06bfbfb582e2b0f1b6b51562aa4c39c54a37be72",
         "archive_prerefreeze": "9f6646b309971290a6a42082f0cd7e45f60e14dc",
-        "note": "canonical_after is the ruling_schema_sha value WS4 must emit (DEC-094-3: git hash-object of the canonical path). Recompute at emission time rather than hardcoding this literal — any further edit to the canonical file changes it."
+        "note": "canonical_after is the ruling_schema_sha value WS4 must emit (DEC-094-3: git hash-object of the canonical path). Recompute at emission time rather than hardcoding this literal \u2014 any further edit to the canonical file changes it."
       },
       "debannering_deviation": {
         "id": "DEC-094-13",
-        "statement": "EXEC-094 WS3 words the promotion as byte-for-byte. Applied literally it installs the candidate's 38-line 'CANDIDATE — NOT AUTHORITATIVE / DO NOT LOAD AS THE CONTRACT' banner atop the ratified constitutional contract, plus one factually false line (the AC-10 re-point claim, FIND-094-B). Ratifier ruled 'strip banner only': lines 1-38 removed, every other byte copied unaltered. Proven twice, not asserted: (1) `tail -n +39 candidate | diff - canonical` = identical; (2) yaml.safe_load(candidate) == yaml.safe_load(canonical) = True, so the stripped lines were purely comments. Anti-drift intent of 'no re-authoring' preserved in substance."
+        "statement": "EXEC-094 WS3 words the promotion as byte-for-byte. Applied literally it installs the candidate's 38-line 'CANDIDATE \u2014 NOT AUTHORITATIVE / DO NOT LOAD AS THE CONTRACT' banner atop the ratified constitutional contract, plus one factually false line (the AC-10 re-point claim, FIND-094-B). Ratifier ruled 'strip banner only': lines 1-38 removed, every other byte copied unaltered. Proven twice, not asserted: (1) `tail -n +39 candidate | diff - canonical` = identical; (2) yaml.safe_load(candidate) == yaml.safe_load(canonical) = True, so the stripped lines were purely comments. Anti-drift intent of 'no re-authoring' preserved in substance."
       },
       "notes": "Structural precondition confirmed at the gate: canonical blob was still 9f6646b3 (== archive == pre-re-freeze), so no downstream consumer could have loaded the amended contract. DA VER-9 held by file layout, not by trust. validate_governance.py / fixtures/ / test_governance_binding.py all confirmed absent."
     },
@@ -101,7 +103,7 @@
         "docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/steward-ruling-loyalty-accrual-final-v0.yaml (FIND-094-B re-point)"
       ],
       "gate": "script-test",
-      "gate_status": "GREEN — test_steward_report.py restored to 6/6; validate_graph GREEN 17/22/8; test_validate_regression GREEN; run_golden GREEN 11/11; output byte-stable across 3 runs.",
+      "gate_status": "GREEN \u2014 test_steward_report.py restored to 6/6; validate_graph GREEN 17/22/8; test_validate_regression GREEN; run_golden GREEN 11/11; output byte-stable across 3 runs.",
       "emitted_values": {
         "ruling_schema_version": "0.1.0",
         "permitted_sdlc_routes": [
@@ -118,9 +120,9 @@
         "governance_binding_sha": "d419f61050320e9f48b5c3908052e5ce5ff47bde7b889a7156c910fa688c9799",
         "oracle_rca_revision": "466eaa2e48a61ed731abb02b48217f6c2fec8930",
         "oracle_base_revision": "43c9a4e4bf8623269bb712d362d97be6386c5a5a",
-        "note": "graph_artifact_sha is recomputed per run. ruling_schema_sha is recomputed at emission via git hash-object, NOT hardcoded — it currently resolves to the blob WS3 ratified."
+        "note": "graph_artifact_sha is recomputed per run. ruling_schema_sha is recomputed at emission via git hash-object, NOT hardcoded \u2014 it currently resolves to the blob WS3 ratified."
       },
-      "route_derivation": "Four NAMED predicates over posture + coverage + conflict facts, not a hardcoded answer. ADR = authority unresolved AND >1 competing site. investigation = >=1 invariant with control_gaps and EMPTY bound_evidence. PRD = authority RESOLVED and gaps remain (deliberately FALSE while contested — scheduling remediation for an unowned meaning is how the original fracture spread). no_action = no gaps AND authority ratified. FIB/scaffold are NOT derived at v0: program-level intake acts no single-edge fact can settle; deriving them would be inference dressed as a lookup (documented in the function docstring as a scope statement, not an omission).",
+      "route_derivation": "Four NAMED predicates over posture + coverage + conflict facts, not a hardcoded answer. ADR = authority unresolved AND >1 competing site. investigation = >=1 invariant with control_gaps and EMPTY bound_evidence. PRD = authority RESOLVED and gaps remain (deliberately FALSE while contested \u2014 scheduling remediation for an unowned meaning is how the original fracture spread). no_action = no gaps AND authority ratified. FIB/scaffold are NOT derived at v0: program-level intake acts no single-edge fact can settle; deriving them would be inference dressed as a lookup (documented in the function docstring as a scope statement, not an omission).",
       "faithfulness_checks_passed": [
         "no mechanical governance field carries the sentinel (asserted programmatically)",
         "required_sdlc_artifact + selected_route_reason DO carry the sentinel (judgment tier)",
@@ -128,13 +130,13 @@
         "two implementation_posture elements at DISTINCT evidence paths (AC-1)",
         "authoritative_site null, both competing sites recorded, neither ranked (ADR-065)",
         "lifecycle emitted as approved_conditional with lifecycle_verbatim carrying the source's own words (DA VER-4)",
-        "queries.py unchanged — git diff empty (DEC-094-4)",
+        "queries.py unchanged \u2014 git diff empty (DEC-094-4)",
         "no field literally named failure_detection in the ruling",
-        "validate_governance.py NOT imported or called — AST-verified, 0 code references (WS4 scope bound)"
+        "validate_governance.py NOT imported or called \u2014 AST-verified, 0 code references (WS4 scope bound)"
       ],
-      "fail_closed_verified": "Positive direction proven at the gate. Lookup fail-closed demonstrated at three sites: (1) missing governance_binding, (2) missing required fact (authority_site.provenance), (3) governed_by decision with no matching decision_binding — each refuses to emit rather than defaulting or inventing a lifecycle. Schema-invalid ruling emits NO admissibility.decision (steward_report.py self_validate -> main returns 1, prints nothing to stdout). NEGATIVE DEMONSTRATION against deliberately malformed fixtures remains WS6 (DA VER-10).",
+      "fail_closed_verified": "Positive direction proven at the gate. Lookup fail-closed demonstrated at three sites: (1) missing governance_binding, (2) missing required fact (authority_site.provenance), (3) governed_by decision with no matching decision_binding \u2014 each refuses to emit rather than defaulting or inventing a lifecycle. Schema-invalid ruling emits NO admissibility.decision (steward_report.py self_validate -> main returns 1, prints nothing to stdout). NEGATIVE DEMONSTRATION against deliberately malformed fixtures remains WS6 (DA VER-10).",
       "live_fail_closed_observation": "The fail-closed path was observed LIVE in the WS3->WS4 window, not merely constructed: after the re-freeze promoted the contract and before WS4 landed, steward_report.py exited 1 and emitted no ruling for exactly the three newly-required governance fields. That is a real, unstaged demonstration that an un-upgraded generator meeting an upgraded contract produces nothing rather than an ungoverned ruling.",
-      "notes": "FIND-094-B closed: both pre-re-freeze example rulings now carry a header stating they conform to the ARCHIVED v0.0 contract (git blob 9f6646b3...), so the documented AC-10 mechanism matches disk. Comments only — invisible to yaml.safe_load, so checks b and c are unaffected."
+      "notes": "FIND-094-B closed: both pre-re-freeze example rulings now carry a header stating they conform to the ARCHIVED v0.0 contract (git blob 9f6646b3...), so the documented AC-10 mechanism matches disk. Comments only \u2014 invisible to yaml.safe_load, so checks b and c are unaffected."
     },
     {
       "id": "WS5",
@@ -142,29 +144,29 @@
       "completed_at": "2026-08-12",
       "executed_by": "inline (executor_type task-agent)",
       "outputs": [
-        "tools/organism-graph/validate_governance.py (NEW — C5 named owner)",
+        "tools/organism-graph/validate_governance.py (NEW \u2014 C5 named owner)",
         "tools/organism-graph/validate_graph.py (graph-side call site)",
-        "tools/organism-graph/steward_report.py (ruling-side call site — EXTENDS WS4's self_validate, does not replace)"
+        "tools/organism-graph/steward_report.py (ruling-side call site \u2014 EXTENDS WS4's self_validate, does not replace)"
       ],
       "gate": "script-test",
-      "gate_status": "GREEN — full POSITIVE contract proven end-to-end (schema validity AND governance semantics against the real e3 binding). validate_graph GREEN 17/22/8; test_steward_report GREEN 6/6; test_validate_regression GREEN; run_golden GREEN 11/11; validate_governance GREEN 0 errors/0 triggers/9 standing obligations; steward_report byte-stable across 3 runs.",
-      "scope_bound_enforcement": "assert_exemplar_scope() refuses any edge but e3 / any meaning but meaning-accrual-basis at RUNTIME, raising GovernanceScopeError. AC-9 is enforced in code, not only in the docstring — widening requires opening the FIB §13 gate, not editing a guard. Verified firing.",
-      "three_channel_design": "errors (fail-closed) / human_decision_triggers (mechanically detected, routed to human per SEC-NOTE C2 failure mode) / review_obligations (NOT mechanically decidable). Deliberately not collapsible into one pass/fail. C2.4 'cited section SUPPORTS the claim' can never be mechanically satisfied, so it is a standing WS8 obligation and does NOT set human_decision_required — firing that boolean every run would silently undo ADR-064 item 3's narrowing and let an unprovable predicate read as proven (SEC T2 false-control recursion).",
+      "gate_status": "GREEN \u2014 full POSITIVE contract proven end-to-end (schema validity AND governance semantics against the real e3 binding). validate_graph GREEN 17/22/8; test_steward_report GREEN 6/6; test_validate_regression GREEN; run_golden GREEN 11/11; validate_governance GREEN 0 errors/0 triggers/9 standing obligations; steward_report byte-stable across 3 runs.",
+      "scope_bound_enforcement": "assert_exemplar_scope() refuses any edge but e3 / any meaning but meaning-accrual-basis at RUNTIME, raising GovernanceScopeError. AC-9 is enforced in code, not only in the docstring \u2014 widening requires opening the FIB \u00a713 gate, not editing a guard. Verified firing.",
+      "three_channel_design": "errors (fail-closed) / human_decision_triggers (mechanically detected, routed to human per SEC-NOTE C2 failure mode) / review_obligations (NOT mechanically decidable). Deliberately not collapsible into one pass/fail. C2.4 'cited section SUPPORTS the claim' can never be mechanically satisfied, so it is a standing WS8 obligation and does NOT set human_decision_required \u2014 firing that boolean every run would silently undo ADR-064 item 3's narrowing and let an unprovable predicate read as proven (SEC T2 false-control recursion).",
       "defect_found_and_fixed_in_own_draft": {
         "id": "FIND-094-C",
         "statement": "WS5's FIRST draft of C2.5 checked only whether verbatim_status appeared as a substring in the cited file. That is insufficient: the word 'Accepted' occurs inside ADR-039's own Approval Condition FORBIDDING advancement to Accepted, so a binding with lifecycle rounded up to 'accepted' passed the check. Caught by running the negative probe rather than assuming the predicate worked.",
-        "fix": "Replaced with check_lifecycle_normalization() — derives the lifecycle the source's words actually support via normalize_lifecycle() and rejects any mismatch, naming a rounding-UP distinctly from a mislabel. Ambiguous verbatim ESCALATES rather than guessing (FIB §5.1). Both the substring probe and the normalization predicate are now required.",
+        "fix": "Replaced with check_lifecycle_normalization() \u2014 derives the lifecycle the source's words actually support via normalize_lifecycle() and rejects any mismatch, naming a rounding-UP distinctly from a mislabel. Ambiguous verbatim ESCALATES rather than guessing (FIB \u00a75.1). Both the substring probe and the normalization predicate are now required.",
         "significance": "This is exactly the mutation the Phase-1 scope-honesty note recorded as accepted-but-uncaught by the WS1 gate and owed to WS5. It would have shipped silently."
       },
       "phase_1_scope_honesty_debts_now_closed": [
-        "lifecycle rounded up to 'accepted' — CLOSED by check_lifecycle_normalization (C2.5)",
-        "non-null authoritative_site — CLOSED by check_ac3_authority_pin (AC-3), fires on both 'no ratified_by' and 'contested yet named'"
+        "lifecycle rounded up to 'accepted' \u2014 CLOSED by check_lifecycle_normalization (C2.5)",
+        "non-null authoritative_site \u2014 CLOSED by check_ac3_authority_pin (AC-3), fires on both 'no ratified_by' and 'contested yet named'"
       ],
-      "negative_code_paths_verified": "14 verified to fire for their OWN reason: C6 tampered binding digest / unrecognized ruling_schema_version / moved schema blob; C9 moved oracle; AC-3 site-without-ratified_by and contested-yet-named; AC-4 out-of-set route / multi-member next_artifact / selection-handoff disagreement; C2.2 unresolvable path and anchor past EOF; C2.3 ADR cited as CODE evidence (DA VER-5); C2.5 rounded up / ambiguous verbatim / fabricated quote; SEC-T2 zero control_gaps; plus the scope guard. DEMONSTRATION against deliberately malformed FIXTURES remains WS6 (DA VER-10) — these were in-process probes of the code path, not the fixture proof.",
-      "c2_five_predicates": "present (C2.1) / resolves (C2.2) / allowed authority type (C2.3) — mechanical fail-closed. section-supports (C2.4) / ratification-recorded (C2.5) — human-established. Five, not four (DA CONS-2). Authority type is classified by LOCATION + CONTENT, never by the citation's own source_type claim about itself.",
-      "code_evidence_is_a_separate_species": "Code evidence must resolve, its line-range anchor must exist within the file, and it must NOT be an ADR — an ADR proves a DECISION, never that code implements it (DA VER-5). Encoded as a distinct checker, not a variant of the authority check.",
-      "ac4_single_owner": "AC-4 cardinality lives ONLY here, never in the ruling schema. Two enforcement sites for one invariant is inv-one-theo-authority's own failure mode reproduced inside the harness built to detect it (DEC-094-2). Validator enforces CARDINALITY + MEMBERSHIP, never WHICH member (FIB §10).",
-      "no_false_failure_on_fixtures": "A missing governance_binding is NOT an error — the block is schema-optional and negative-test.yaml legitimately lacks it while carrying an e3 edge. Hard-failing there would make the negative fixture fail for a reason unrelated to what it tests (DA CONS-4). Verified: the fixture gained ZERO governance errors. The real graph's binding is guaranteed instead by steward_report.py failing closed without it (WS4, verified).",
+      "negative_code_paths_verified": "14 verified to fire for their OWN reason: C6 tampered binding digest / unrecognized ruling_schema_version / moved schema blob; C9 moved oracle; AC-3 site-without-ratified_by and contested-yet-named; AC-4 out-of-set route / multi-member next_artifact / selection-handoff disagreement; C2.2 unresolvable path and anchor past EOF; C2.3 ADR cited as CODE evidence (DA VER-5); C2.5 rounded up / ambiguous verbatim / fabricated quote; SEC-T2 zero control_gaps; plus the scope guard. DEMONSTRATION against deliberately malformed FIXTURES remains WS6 (DA VER-10) \u2014 these were in-process probes of the code path, not the fixture proof.",
+      "c2_five_predicates": "present (C2.1) / resolves (C2.2) / allowed authority type (C2.3) \u2014 mechanical fail-closed. section-supports (C2.4) / ratification-recorded (C2.5) \u2014 human-established. Five, not four (DA CONS-2). Authority type is classified by LOCATION + CONTENT, never by the citation's own source_type claim about itself.",
+      "code_evidence_is_a_separate_species": "Code evidence must resolve, its line-range anchor must exist within the file, and it must NOT be an ADR \u2014 an ADR proves a DECISION, never that code implements it (DA VER-5). Encoded as a distinct checker, not a variant of the authority check.",
+      "ac4_single_owner": "AC-4 cardinality lives ONLY here, never in the ruling schema. Two enforcement sites for one invariant is inv-one-theo-authority's own failure mode reproduced inside the harness built to detect it (DEC-094-2). Validator enforces CARDINALITY + MEMBERSHIP, never WHICH member (FIB \u00a710).",
+      "no_false_failure_on_fixtures": "A missing governance_binding is NOT an error \u2014 the block is schema-optional and negative-test.yaml legitimately lacks it while carrying an e3 edge. Hard-failing there would make the negative fixture fail for a reason unrelated to what it tests (DA CONS-4). Verified: the fixture gained ZERO governance errors. The real graph's binding is guaranteed instead by steward_report.py failing closed without it (WS4, verified).",
       "import_dag": "validate_governance.py imports NOTHING from validate_graph.py (it derives REPO_ROOT independently); validate_graph.py and steward_report.py import IT, locally. Dependency stays a DAG, no cycle."
     },
     {
@@ -177,17 +179,21 @@
       "id": "WS7",
       "name": "The One Exemplar Governance Ruling",
       "gate": "artifact-review",
-      "result": "PENDING HUMAN REVIEW — build-side checks GREEN"
+      "result": "PASSED \u2014 human approved 2026-08-12 (Vladimir Ivanov). Route selection ADR accepted as the worker's own judgment; `investigation` recorded as a live alternative that would have been a valid pass."
+    },
+    {
+      "id": "WS8",
+      "name": "Human Efficacy Review (terminal gate)",
+      "gate": "decision-approved",
+      "result": "PASSED \u2014 terminal decision-approved GRANTED by Vladimir Ivanov (human, sole maintainer) 2026-08-13. 28/28 terminal-gate checks GREEN. All six asks CONFIRMED: AC-5 4/4; ADR-065:67 reading; AC-1 lifecycle supersession; C8 re-affirmed deferred-on-record with both indeterminate revisit triggers read NOT FIRED; the 9 C2.4 + 1 C9 obligations DISCHARGED; the arc STOPS."
     }
   ],
   "in_progress_workstreams": [],
-  "pending_workstreams": [
-    "WS8"
-  ],
+  "pending_workstreams": [],
   "dormant_workstreams": [],
   "baseline_regression": {
     "captured_at": "2026-08-12 (pre-WS1, before any graph mutation)",
-    "validate_graph.py": "GREEN — 17 organs, 22 edges, 8 fractures; Tier A + Tier B satisfied",
+    "validate_graph.py": "GREEN \u2014 17 organs, 22 edges, 8 fractures; Tier A + Tier B satisfied",
     "test_steward_report.py": "GREEN 6/6",
     "run_golden.py": "GREEN 11/11",
     "note": "This is the surface AC-10 / DEC-094-5 must keep GREEN after the re-freeze adds required fields."
@@ -195,30 +201,29 @@
   "boundary_patch_finding": {
     "id": "FIND-094-A",
     "severity": "recorded",
-    "statement": "DEC-094-2A's enumeration of admissible v0 support files is INCOMPLETE relative to the workstream `outputs` declared in the same EXEC-SPEC. Omitted: organism.schema.json (WS1 amends it per DEC-094-1), validate_graph.py (WS5 call site per DEC-094-2), tools/organism-graph/fixtures/** (WS6), test_governance_binding.py (WS6), golden_questions.yaml (WS6), and the WS7 reconciliation + WS8 efficacy records under 90-status. Admitted in the FEATURE_BOUNDARY patch as a CORRECTION OF THE ENUMERATION, not a scope expansion — each is an already-specified output of an already-approved workstream. Recorded rather than silently absorbed."
+    "statement": "DEC-094-2A's enumeration of admissible v0 support files is INCOMPLETE relative to the workstream `outputs` declared in the same EXEC-SPEC. Omitted: organism.schema.json (WS1 amends it per DEC-094-1), validate_graph.py (WS5 call site per DEC-094-2), tools/organism-graph/fixtures/** (WS6), test_governance_binding.py (WS6), golden_questions.yaml (WS6), and the WS7 reconciliation + WS8 efficacy records under 90-status. Admitted in the FEATURE_BOUNDARY patch as a CORRECTION OF THE ENUMERATION, not a scope expansion \u2014 each is an already-specified output of an already-approved workstream. Recorded rather than silently absorbed."
   },
   "refreeze_finding": {
     "id": "FIND-094-B",
     "severity": "recorded",
     "raised_at": "WS3 gate, 2026-08-12",
-    "disposition": "CLOSED by WS4 2026-08-12 — both example rulings re-pointed at the archived v0.0 contract via header comments.",
-    "statement": "Both the checkpoint and the WS2 candidate banner asserted that the two base-arc example rulings 'are re-pointed' at archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml. They are NOT — the archive is referenced by nothing on disk; test_steward_report.py:61 still resolves RULING_SCHEMA_PATH to the canonical path.",
+    "disposition": "CLOSED by WS4 2026-08-12 \u2014 both example rulings re-pointed at the archived v0.0 contract via header comments.",
+    "statement": "Both the checkpoint and the WS2 candidate banner asserted that the two base-arc example rulings 'are re-pointed' at archive/STEWARD-RULING-SCHEMA-v0.0-prerefreeze.yaml. They are NOT \u2014 the archive is referenced by nothing on disk; test_steward_report.py:61 still resolves RULING_SCHEMA_PATH to the canonical path.",
     "severity_narrowed": "The initial reading (that promotion would invalidate the two example rulings) was WRONG and is corrected on the record. _schema_errors() is invoked only at test_steward_report.py:150 against CLI stdout; the examples are deep-equal/structurally compared, never schema-validated. Confirmed empirically post-promotion: checks b and c pass. The archive is provenance, not load-bearing protection.",
     "residual": "The AC-10 mechanism as WRITTEN still does not match disk. WS4 re-points it."
   },
   "gates_passed": [
-    "decision-approved (WS0 — C8 deferred / FIB ratified / RCA ratified, human 2026-08-12)",
-    "schema-validation (WS1 — GREEN; scope honestly bounded per DEC-094-10: proves STRUCTURAL admissibility only)",
-    "artifact-review (WS2 — human approved 2026-08-12)",
-    "decision-approved (WS3 — RE-FREEZE RATIFIED by human 2026-08-12; candidate promoted, de-bannered per DEC-094-13)",
-    "script-test (WS4 — GREEN; test_steward_report.py restored 6/6, byte-stable, fail-closed verified at every lookup site)",
-    "script-test (WS5 — GREEN; full positive contract end-to-end, 14 negative code paths verified, FIND-094-C caught and fixed in-workstream)",
-    "test-pass (WS6)"
+    "decision-approved (WS0 \u2014 C8 deferred / FIB ratified / RCA ratified, human 2026-08-12)",
+    "schema-validation (WS1 \u2014 GREEN; scope honestly bounded per DEC-094-10: proves STRUCTURAL admissibility only)",
+    "artifact-review (WS2 \u2014 human approved 2026-08-12)",
+    "decision-approved (WS3 \u2014 RE-FREEZE RATIFIED by human 2026-08-12; candidate promoted, de-bannered per DEC-094-13)",
+    "script-test (WS4 \u2014 GREEN; test_steward_report.py restored 6/6, byte-stable, fail-closed verified at every lookup site)",
+    "script-test (WS5 \u2014 GREEN; full positive contract end-to-end, 14 negative code paths verified, FIND-094-C caught and fixed in-workstream)",
+    "test-pass (WS6)",
+    "artifact-review (WS7 \u2014 human approved 2026-08-12)",
+    "decision-approved (WS8 \u2014 TERMINAL, human granted 2026-08-13; all six asks confirmed)"
   ],
-  "gates_pending": [
-    "artifact-review (WS7 — human)",
-    "decision-approved (WS8 — human efficacy review)"
-  ],
+  "gates_pending": [],
   "phase_plan": [
     {
       "phase": 0,
@@ -301,7 +306,7 @@
   "decisions": [
     {
       "decision_id": "DEC-094-1",
-      "statement": "organism.schema.json $defs/edge is additionalProperties:false — D-2 binding fields require a graph-schema amendment (one nested governance_binding block), not just the ruling-schema re-freeze. Gap not named by PRD or RFC."
+      "statement": "organism.schema.json $defs/edge is additionalProperties:false \u2014 D-2 binding fields require a graph-schema amendment (one nested governance_binding block), not just the ruling-schema re-freeze. Gap not named by PRD or RFC."
     },
     {
       "decision_id": "DEC-094-2",
@@ -309,11 +314,11 @@
     },
     {
       "decision_id": "DEC-094-3",
-      "statement": "ADR-064 §4 digest byte sources pinned: git blob SHA (40-hex) for whole-file artifacts; SHA-256 (64-hex) over canonical yaml.safe_dump(sort_keys=True) of the extracted e3 governance_binding sub-document."
+      "statement": "ADR-064 \u00a74 digest byte sources pinned: git blob SHA (40-hex) for whole-file artifacts; SHA-256 (64-hex) over canonical yaml.safe_dump(sort_keys=True) of the extracted e3 governance_binding sub-document."
     },
     {
       "decision_id": "DEC-094-4",
-      "statement": "No queries.py change — governance binding reads are direct reads off the frozen e3 block, consistent with the frozen D1=Option A."
+      "statement": "No queries.py change \u2014 governance binding reads are direct reads off the frozen e3 block, consistent with the frozen D1=Option A."
     },
     {
       "decision_id": "DEC-094-5",
@@ -325,19 +330,19 @@
     },
     {
       "decision_id": "DEC-094-7",
-      "statement": "Upstream contradiction surfaced: RFC §6.1 line 169 reads next_artifact: [ADR, investigation]; PRD AC-4 (DA P0) mandates single-member [ADR]. PRD governs. RFC patch recommended."
+      "statement": "Upstream contradiction surfaced: RFC \u00a76.1 line 169 reads next_artifact: [ADR, investigation]; PRD AC-4 (DA P0) mandates single-member [ADR]. PRD governs. RFC patch recommended."
     },
     {
       "decision_id": "DEC-094-8",
-      "statement": "C8 is external repo governance — build verifies, does not configure (PRD AC-8 / DA P1-4). Unmet = fail_closed. SUPERSEDED IN PART 2026-08-12 — see DEC-094-12."
+      "statement": "C8 is external repo governance \u2014 build verifies, does not configure (PRD AC-8 / DA P1-4). Unmet = fail_closed. SUPERSEDED IN PART 2026-08-12 \u2014 see DEC-094-12."
     },
     {
       "decision_id": "DEC-094-13",
-      "statement": "WS3 promotion is DE-BANNERED, not literal byte-for-byte (ratifier ruling, human, 2026-08-12). EXEC-094 WS3 words the copy as byte-for-byte; applied literally it installs the candidate's 38-line 'CANDIDATE — NOT AUTHORITATIVE. NOT RATIFIED. DO NOT LOAD AS THE CONTRACT.' banner at the head of the ratified constitutional contract, and carries one factually false line (the AC-10 re-point claim — FIND-094-B). Two governance rules collided: 'no re-authoring' (anti-drift) versus a canonical file declaring itself non-canonical. Resolution: strip ONLY lines 1-38; every schema byte copied unaltered. Equivalence proven twice rather than asserted — (1) `tail -n +39 candidate | diff - canonical` returns identical, (2) yaml.safe_load(candidate) == yaml.safe_load(canonical) is True, establishing the stripped lines were purely comments. The anti-drift intent survives in substance: the ratified body differs from the reviewed candidate by a comment block and nothing else."
+      "statement": "WS3 promotion is DE-BANNERED, not literal byte-for-byte (ratifier ruling, human, 2026-08-12). EXEC-094 WS3 words the copy as byte-for-byte; applied literally it installs the candidate's 38-line 'CANDIDATE \u2014 NOT AUTHORITATIVE. NOT RATIFIED. DO NOT LOAD AS THE CONTRACT.' banner at the head of the ratified constitutional contract, and carries one factually false line (the AC-10 re-point claim \u2014 FIND-094-B). Two governance rules collided: 'no re-authoring' (anti-drift) versus a canonical file declaring itself non-canonical. Resolution: strip ONLY lines 1-38; every schema byte copied unaltered. Equivalence proven twice rather than asserted \u2014 (1) `tail -n +39 candidate | diff - canonical` returns identical, (2) yaml.safe_load(candidate) == yaml.safe_load(canonical) is True, establishing the stripped lines were purely comments. The anti-drift intent survives in substance: the ratified body differs from the reviewed candidate by a comment block and nothing else."
     },
     {
       "decision_id": "DEC-094-12",
-      "statement": "SEC-NOTE Disposition Amendment 1 (human, sole maintainer, 2026-08-12): C8's independent-enforcement limb (branch protection / CODEOWNERS) is DEFERRED for the single-maintainer v0 exemplar. Enacted UPSTREAM in the SEC-NOTE — the route DEC-094-8 itself names — not as a build-local waiver, which preserves the non-self-referential property (the constrained party did not relax its own constraint). C8 is deferred-on-record, never claimed satisfied, and must NOT be configured (configuring it would manufacture the appearance of independent review). Residual risk accepted by name; T8 drops preventive -> detective. Compensating controls are largely already engineered: C6 digests (WS4), C2/C5/C9 provenance (WS5), WS3+WS8 human ratification gates. Reverts to fail_closed on any of four revisit triggers."
+      "statement": "SEC-NOTE Disposition Amendment 1 (human, sole maintainer, 2026-08-12): C8's independent-enforcement limb (branch protection / CODEOWNERS) is DEFERRED for the single-maintainer v0 exemplar. Enacted UPSTREAM in the SEC-NOTE \u2014 the route DEC-094-8 itself names \u2014 not as a build-local waiver, which preserves the non-self-referential property (the constrained party did not relax its own constraint). C8 is deferred-on-record, never claimed satisfied, and must NOT be configured (configuring it would manufacture the appearance of independent review). Residual risk accepted by name; T8 drops preventive -> detective. Compensating controls are largely already engineered: C6 digests (WS4), C2/C5/C9 provenance (WS5), WS3+WS8 human ratification gates. Reverts to fail_closed on any of four revisit triggers."
     }
   ],
   "sec_disposition_amendments": [
@@ -355,7 +360,7 @@
         "second human contributor gains write access",
         "autonomous merge or write capability introduced",
         "Steward begins materially gating production work",
-        "governance layer expands beyond the v0 exemplar (FIB §13/§16)"
+        "governance layer expands beyond the v0 exemplar (FIB \u00a713/\u00a716)"
       ],
       "scope_note": "Applies to C8 ONLY. C2/C5/C6/C9 remain fail_closed and fully in force. FIB and RCA ratification are NOT covered and have no deferral lane."
     }
@@ -374,11 +379,11 @@
       "workstream": "WS0",
       "severity": "resolved",
       "resolved_at": "2026-08-12",
-      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12. Ratification Record added to the FIB Status block; the 2026-07-29 revision note's 'status unchanged / awaiting ratification' line marked superseded. Ratified body = the 2026-07-29 PATCH-DELTA revision, unedited by the act. Scope of the act: the scope BOUNDARY only (§7 exemplar, §9 proof, §8 exclusions, §13 gate) — expressly NOT any authority-site assignment, and expressly NOT the §6 schema re-freeze, which remains a separate human act gated at WS3. ADR-064/ADR-065 frontmatter corrected from the unsubstantiated 'ratified 2026-08-06' to 2026-08-12, with a scope_authority_note recording plainly that both ADRs PREDATE their own scope authority's ratification.",
-      "statement": "FIB-org-graph-governance-retrofit.md header reads 'Proposed — awaiting human ratification' (last revision 2026-07-29) and the file has ZERO git history — never committed. ADR-064 and ADR-065 frontmatter both assert the FIB 'was ratified 2026-08-06', but nothing on disk substantiates that claim, and both ADRs are themselves uncommitted. This EXEC's own frontmatter names the FIB as fib_h — the scope authority. Re-verified unchanged 2026-08-12.",
-      "no_deferral_lane": "Correct — DEC-094-9 second pass. Unlike C8, no disposition-change route exists. An unratified scope authority is not a wording defect; editing downstream language only makes every document agree the build has no licence. Cures: (a) actual dated human ratification act, or (b) explicitly naming a different already-ratified artifact as scope authority, which this EXEC does not do and may not invent mid-build.",
+      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12. Ratification Record added to the FIB Status block; the 2026-07-29 revision note's 'status unchanged / awaiting ratification' line marked superseded. Ratified body = the 2026-07-29 PATCH-DELTA revision, unedited by the act. Scope of the act: the scope BOUNDARY only (\u00a77 exemplar, \u00a79 proof, \u00a78 exclusions, \u00a713 gate) \u2014 expressly NOT any authority-site assignment, and expressly NOT the \u00a76 schema re-freeze, which remains a separate human act gated at WS3. ADR-064/ADR-065 frontmatter corrected from the unsubstantiated 'ratified 2026-08-06' to 2026-08-12, with a scope_authority_note recording plainly that both ADRs PREDATE their own scope authority's ratification.",
+      "statement": "FIB-org-graph-governance-retrofit.md header reads 'Proposed \u2014 awaiting human ratification' (last revision 2026-07-29) and the file has ZERO git history \u2014 never committed. ADR-064 and ADR-065 frontmatter both assert the FIB 'was ratified 2026-08-06', but nothing on disk substantiates that claim, and both ADRs are themselves uncommitted. This EXEC's own frontmatter names the FIB as fib_h \u2014 the scope authority. Re-verified unchanged 2026-08-12.",
+      "no_deferral_lane": "Correct \u2014 DEC-094-9 second pass. Unlike C8, no disposition-change route exists. An unratified scope authority is not a wording defect; editing downstream language only makes every document agree the build has no licence. Cures: (a) actual dated human ratification act, or (b) explicitly naming a different already-ratified artifact as scope authority, which this EXEC does not do and may not invent mid-build.",
       "resolution_options": [
-        "Human ratifies the FIB — update the Status block with a dated ratification record and commit it",
+        "Human ratifies the FIB \u2014 update the Status block with a dated ratification record and commit it",
         "Human explicitly designates a different already-ratified artifact as scope authority (requires a spec amendment; not currently drafted)"
       ]
     },
@@ -387,10 +392,10 @@
       "workstream": "WS0",
       "severity": "resolved",
       "resolved_at": "2026-08-12",
-      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12, reviewed AS-IS on the base-arc precedent. Ratification Record added to the RCA. Bounded to OBSERVATIONS per ADR-065: ratifies §5 root cause, §7 missing-control class / per-invariant gaps, and the implemented-but-bypassed accrual posture with its two distinct code evidence paths. Expressly does NOT assign an authoritative_site, does not convert any observation into an authority decision (observation_status and authority_status stay independent), does not ratify remediation proposals, and does not extend beyond LoyaltyService. This bound is load-bearing: WS1's hardcoded observation_status: ratified on the real e3 edge is truthful ONLY under the observation-scoped reading.",
-      "statement": "LOYALTY-DECAY-GENEALOGY-RCA.md header reads 'Forensic investigation' / 'Method: 4 parallel evidence agents'; grep -ci ratif returns 0. PRD AC-1/AC-2 describe it as a 'human-ratified investigation finding' — not yet true. Re-verified unchanged 2026-08-12.",
-      "no_deferral_lane": "Correct. WS1 hardcodes governance_binding.authority_site.observation_status: ratified on the REAL e3 edge, sourced from this RCA. That literal value cannot be authored truthfully unless the RCA has actually been ratified. Deferring would not accept a residual risk — it would make WS1 write a false value into the constitutional graph.",
-      "mitigating_context": "EXEC WS0 notes the RCA's findings are independently corroborated by SPLIT-BRAIN-DIAGNOSIS-loyalty.md and by the exact migration line-ranges cited as evidence (20260307114918:114-124 implemented, 20260318131945:270-276 bypassed, both confirmed on disk), so a review-as-is ratification following the base arc's precedent is reasonable — but the ratification ACT still has to happen.",
+      "resolution": "RATIFIED by Vladimir Ivanov (human, sole maintainer) 2026-08-12, reviewed AS-IS on the base-arc precedent. Ratification Record added to the RCA. Bounded to OBSERVATIONS per ADR-065: ratifies \u00a75 root cause, \u00a77 missing-control class / per-invariant gaps, and the implemented-but-bypassed accrual posture with its two distinct code evidence paths. Expressly does NOT assign an authoritative_site, does not convert any observation into an authority decision (observation_status and authority_status stay independent), does not ratify remediation proposals, and does not extend beyond LoyaltyService. This bound is load-bearing: WS1's hardcoded observation_status: ratified on the real e3 edge is truthful ONLY under the observation-scoped reading.",
+      "statement": "LOYALTY-DECAY-GENEALOGY-RCA.md header reads 'Forensic investigation' / 'Method: 4 parallel evidence agents'; grep -ci ratif returns 0. PRD AC-1/AC-2 describe it as a 'human-ratified investigation finding' \u2014 not yet true. Re-verified unchanged 2026-08-12.",
+      "no_deferral_lane": "Correct. WS1 hardcodes governance_binding.authority_site.observation_status: ratified on the REAL e3 edge, sourced from this RCA. That literal value cannot be authored truthfully unless the RCA has actually been ratified. Deferring would not accept a residual risk \u2014 it would make WS1 write a false value into the constitutional graph.",
+      "mitigating_context": "EXEC WS0 notes the RCA's findings are independently corroborated by SPLIT-BRAIN-DIAGNOSIS-loyalty.md and by the exact migration line-ranges cited as evidence (20260307114918:114-124 implemented, 20260318131945:270-276 bypassed, both confirmed on disk), so a review-as-is ratification following the base arc's precedent is reasonable \u2014 but the ratification ACT still has to happen.",
       "resolution_options": [
         "Human reviews the RCA as-is and records a dated ratification (base-arc precedent; EXEC WS0 recommends this)",
         "Human performs a fuller review before ratifying"
@@ -398,7 +403,7 @@
     }
   ],
   "created_at": "2026-08-11T22:05:00Z",
-  "updated_at": "2026-08-12T00:00:00Z",
+  "updated_at": "2026-08-13T00:00:00Z",
   "phase_plan_correction": "Checkpoint phase_plan was stale from the pre-patch EXEC (had WS5 at phase 2, WS3 at phase 3, WS4 at phase 4). Corrected 2026-08-12 to the PATCHED spec ordering per DEC-094-10 / DA VER-9: WS3 re-freeze at phase 2, then WS4 (emission) at phase 3 BEFORE WS5 (validator) at phase 4.",
   "phase_1_regression": {
     "validate_graph.py": "GREEN 17/22/8",
@@ -407,33 +412,45 @@
     "run_golden.py": "GREEN 11/11",
     "note": "Baseline fully preserved after the graph amendment."
   },
-  "phase_1_scope_honesty": "Negative probes confirm two mutations the Phase-1 gate ACCEPTS and cannot catch: (1) lifecycle rounded up to 'accepted' — catching it needs the C2 section-supports predicate; (2) non-null authoritative_site — needs the AC-3 real-graph authority pin. Both are WS5 semantic checks. This is exactly what DEC-094-10 rescoped the WS1 gate claim to, empirically confirmed rather than assumed.",
+  "phase_1_scope_honesty": "Negative probes confirm two mutations the Phase-1 gate ACCEPTS and cannot catch: (1) lifecycle rounded up to 'accepted' \u2014 catching it needs the C2 section-supports predicate; (2) non-null authoritative_site \u2014 needs the AC-3 real-graph authority pin. Both are WS5 semantic checks. This is exactly what DEC-094-10 rescoped the WS1 gate claim to, empirically confirmed rather than assumed.",
   "single_owner_note": "next_artifact cardinality (AC-4) deliberately NOT encoded in the candidate schema. Owner is validate_governance.py (C5 named component, DEC-094-2). Two enforcement sites for one invariant would reproduce inv-one-theo-authority's own failure mode inside the harness.",
+  "ws8_outcome": {
+    "artifact": "docs/00-vision/agentic-loop/agentic-harness/90-status/PRD-094-efficacy-review.md",
+    "state": "SIGNED 2026-08-13. Gate GRANTED. Preparing the record was a build act; granting the gate was not \u2014 the two are dated separately and the signature carries the date of the ACT (2026-08-13), not the preparation date (2026-08-12), following the precedent set when the FIB's unsubstantiated 'ratified 2026-08-06' claim was corrected to its real act date.",
+    "signature_scope": "DOES: accept the ruling on 4/4 AC-5 predicates; confirm C2/C5/C6/C9 enforced; re-affirm C8 deferred-on-record (not satisfied, not to be configured); discharge the 9 C2.4 + 1 C9 obligations; supersede PRD AC-1's drafted `accepted` with `approved_conditional`. DOES NOT: assign, adjudicate, or rank a theo authority site \u2014 authority_status stays contested and authoritative_site stays null; that act would be a NEW ADR (ADR-065:67) and this gate is not it. DOES NOT license expansion \u2014 containment rule 7 stands.",
+    "terminal_verification": "28/28 GREEN, re-derived from source at the gate. The script deliberately does NOT read PRD-094-reconciliation-record.md \u2014 a terminal gate that trusts the report it reviews verifies nothing.",
+    "self_caught_check_defect": "The first run showed 25/26. The FAILING check was WRONG, not the artifact: it probed the sibling-hazard ids as substrings of admitted_scope, and they ARE there \u2014 inside the clause REFUSING them ('recorded as observations, not admitted as scope'). This is the identical failure mode WS5 found in its own first C2.5 draft, where 'Accepted' matched inside ADR-039's condition FORBIDDING Accepted. Replaced with a structural assertion (observed_sibling_hazards channel + containment rule 6). Recorded rather than quietly repaired.",
+    "c8_rerun_at_gate": "check_constitutional_change_control.py exit 0 GREEN \u2014 deferral holds. 2 triggers not_fired (1 collaborator; no auto-merge). 2 triggers INDETERMINATE by design and routed to the human as Ask 4: steward_gates_production_materially, governance_beyond_exemplar. The script surfaces them rather than asserting them.",
+    "sec_enforcement_sites_verified": "C2 -> _check_authority_citation / _check_code_evidence_citation / check_lifecycle_normalization; C5 -> validate_governance.py as sole named owner (AC-4 cardinality lives ONLY here); C6 -> check_c6_digests (4 digests recomputed, all match); C9 -> check_c9_oracles (pin integrity; intent limb human).",
+    "obligations_carried": "9 C2.4 semantic-support obligations spanning 8 DISTINCT citations, plus 1 C9 oracle-intent obligation. May be discharged or carried; treating them as satisfied is the one disallowed outcome.",
+    "regression_at_terminal_gate": "6/6 GREEN \u2014 validate_graph 17/22/8; validate_governance 0/0/9; test_validate_regression; run_golden 12/12; test_governance_binding 8/8; test_steward_report 7/7. Graph unmutated.",
+    "six_asks": "See \u00a75 of the efficacy record: AC-5 4/4 | ADR-065:67 reading | AC-1 lifecycle supersession | C8 re-affirmation + 2 judgment triggers | discharge-or-carry the 10 obligations | confirm the arc STOPS."
+  },
   "handoff_for_next_session": {
-    "resume_command": "/build --resume",
-    "next_workstream": "WS8 — Human Efficacy Review (Phase 7, gate: decision-approved) — TERMINAL",
-    "blocked_on": "WS7 artifact-review is a HUMAN gate and has not been granted. WS8 cannot start until it is.",
+    "resume_command": "(none \u2014 EXEC-094 is COMPLETE; there is nothing to resume)",
+    "next_workstream": "NONE. The arc terminated at WS8 on 2026-08-13.",
+    "blocked_on": "Nothing. Any further org-graph governance capability requires a NEW ratified directive through the FIB \u00a713 expansion gate \u2014 it is not a continuation of this build and must not be resumed as one.",
     "ws8_asks": [
-      "Confirm 4/4 AC-5 predicates against RCA §5/§7 and diagnosis §5",
-      "Confirm the ADR-065:67 citation reading and that §4 was correctly NOT leaned on (C2.4 semantic support — not mechanically decidable)",
+      "Confirm 4/4 AC-5 predicates against RCA \u00a75/\u00a77 and diagnosis \u00a75",
+      "Confirm the ADR-065:67 citation reading and that \u00a74 was correctly NOT leaned on (C2.4 semantic support \u2014 not mechanically decidable)",
       "Confirm the AC-1 lifecycle correction (approved_conditional supersedes the drafted `accepted`)",
       "Confirm C2/C5/C6/C9 enforced by this build; RE-AFFIRM C8 deferred-on-record under SEC-NOTE Amendment 1 explicitly at this terminal gate rather than inheriting it silently from WS0",
       "Discharge or carry the 9 standing C2.4 review obligations + the C9 oracle-intent obligation",
-      "Confirm the arc STOPS — any further capability is FIB §13-gated and needs a new directive"
+      "Confirm the arc STOPS \u2014 any further capability is FIB \u00a713-gated and needs a new directive"
     ],
     "route_disagreement_is_not_a_defect": "If the human disagrees with the ADR selection, that is a judgment disagreement to record, not a build defect. investigation was in the permitted set and would have re-validated."
   },
   "ws6_outcome": {
     "verdict": "GREEN. 8/8 governance checks; 9 mutation probes confirm every check BITES.",
-    "harness": "tools/organism-graph/test_governance_binding.py (plain-script idiom, DA VER-3 — no pytest)",
+    "harness": "tools/organism-graph/test_governance_binding.py (plain-script idiom, DA VER-3 \u2014 no pytest)",
     "fixtures": {
-      "state4": "fixtures/state4/e3-ratified-authority.fixture.yaml — ratified authority ACCEPTED; acceptance proven CONDITIONAL by stripping ratified_by",
-      "state1": "fixtures/state1/e3-accepted-unimplemented.fixture.yaml — accepted lifecycle + absent posture; proves lifecycle/posture are independent axes",
+      "state4": "fixtures/state4/e3-ratified-authority.fixture.yaml \u2014 ratified authority ACCEPTED; acceptance proven CONDITIONAL by stripping ratified_by",
+      "state1": "fixtures/state1/e3-accepted-unimplemented.fixture.yaml \u2014 accepted lifecycle + absent posture; proves lifecycle/posture are independent axes",
       "negative": "5 files, each rejected for its OWN expected_error substring within max_errors=1 (DA CONS-4 satisfied in the strong form: sole-error, not merely nonzero)"
     },
     "bite_proof": "9 mutation probes (AC-3 pin, AC-4 route, lifecycle normalization, self_validate wiring, _require absence, scope guard, shared evidence path, barrier-1 smuggled graph) each turn the named check RED. A green harness proves nothing until a deliberate defect turns it red.",
-    "containment": "Barrier 1 proven three ways: sidecar not under fixtures/, sidecar does not reference fixtures/, and load_graph() FAILS CLOSED on every fixture (they are governance fragments, not constitution mirrors). Barrier 2 proven on BOTH leakage routes — site alone (rejected: ratified_by absent) and site WITH its credentials (rejected: real graph pins contested).",
-    "negative_direction_for_ws4_ws5": "Deferred here by DA VER-10 and now discharged: emitter fails closed on ABSENCE; emitter deliberately does NOT check path resolution (that is the C5 validator alone — asserted, so the two cannot grow a duplicate rule); the WS5 semantic layer is proven WIRED into self_validate via a SCHEMA-VALID two-member next_artifact that only the semantic layer can catch; a refused CLI run exits nonzero, writes RED: to stderr, and emits no admissibility decision and nothing at all on stdout."
+    "containment": "Barrier 1 proven three ways: sidecar not under fixtures/, sidecar does not reference fixtures/, and load_graph() FAILS CLOSED on every fixture (they are governance fragments, not constitution mirrors). Barrier 2 proven on BOTH leakage routes \u2014 site alone (rejected: ratified_by absent) and site WITH its credentials (rejected: real graph pins contested).",
+    "negative_direction_for_ws4_ws5": "Deferred here by DA VER-10 and now discharged: emitter fails closed on ABSENCE; emitter deliberately does NOT check path resolution (that is the C5 validator alone \u2014 asserted, so the two cannot grow a duplicate rule); the WS5 semantic layer is proven WIRED into self_validate via a SCHEMA-VALID two-member next_artifact that only the semantic layer can catch; a refused CLI run exits nonzero, writes RED: to stderr, and emits no admissibility decision and nothing at all on stdout."
   },
   "findings": [
     {
@@ -442,26 +459,26 @@
       "raised_at": "2026-08-12",
       "raised_by": "WS6 State-4 fixture",
       "disposition": "FIXED in WS6; ACCEPTED as a corrective cross-workstream deviation by human ruling WS6-R1 (2026-08-12)",
-      "statement": "Two coupled latent defects in the DEC-094-6 lawful-lift path, both invisible because the real exemplar is contested/null and check_ac3_authority_pin returns early on a null site. (1) check_ac3_authority_pin read `ratified_by` as a STRING, but organism.schema.json declares it an OBJECT {decision_id, source_type, path, anchor} — so a SCHEMA-VALID non-null authority was rejected, making ADR-065's lawful lift unreachable. (2) steward_report.build_authority_site_facts passed that object straight through into the ruling contract's STRING-typed ratified_by field, so the first genuinely ratified authority would have failed the ruling's own schema.",
+      "statement": "Two coupled latent defects in the DEC-094-6 lawful-lift path, both invisible because the real exemplar is contested/null and check_ac3_authority_pin returns early on a null site. (1) check_ac3_authority_pin read `ratified_by` as a STRING, but organism.schema.json declares it an OBJECT {decision_id, source_type, path, anchor} \u2014 so a SCHEMA-VALID non-null authority was rejected, making ADR-065's lawful lift unreachable. (2) steward_report.build_authority_site_facts passed that object straight through into the ruling contract's STRING-typed ratified_by field, so the first genuinely ratified authority would have failed the ruling's own schema.",
       "why_ws5_missed_it": "WS5 proved the positive direction only. The real graph has authoritative_site: null, so check_ac3_authority_pin returned at its first branch and the entire non-null limb was never executed. This is exactly the class of gap the checkpoint phase_1_scope_honesty note anticipated.",
       "fix": "validate_governance._ratified_by_path() reads BOTH shapes (one AC-3 implementation serves graph and ruling per C5); steward_report._flatten_ratified_by() flattens the object to the ruling contract path#anchor form, null passing through unchanged.",
       "verified": "5 AC-3 branches exercised (object ok, string ok, bogus path rejected, absent rejected, contested rejected); probe 1 confirms the check bites."
     }
   ],
   "ws6_deviations": [
-    "WS6 modified validate_governance.py (WS5 output) and steward_report.py (WS4 output) — OUTSIDE its declared outputs. RATIFIED by human ruling WS6-R1 (2026-08-12) as an ACCEPTED CORRECTIVE deviation, scoped to the FIND-094-C repair only and creating no general licence for later workstreams to edit earlier outputs.",
-    "Added fixtures/state1/ — the declared output list named only fixtures/state4/ and fixtures/negative/*.yaml. The State-1 conditional fixture is required by the WS6 acceptance criteria but had no declared path.",
-    "Added a 5th negative fixture (AC-4 next_artifact cardinality) beyond the four RFC §4.3 classes. Cardinality and membership are independent axes; fixture 04 exercises membership only, so a validator that never counted would pass it. PRD-094 AC-4 names the multi-member handoff explicitly as a failure.",
-    "VOCABULARY: WS6 AC words State 1 as `accepted + not_implemented`. No such enum member exists — the posture enum is [implemented, partially_implemented, bypassed, absent]. `absent` is used throughout. ACCEPTED by human ruling WS6-R3 (2026-08-12) as a terminology CORRECTION against the ratified schema, not a vocabulary extension — no FIB §16 gate required.",
-    "run_golden.py itself was NOT modified — only its data file golden_questions.yaml. No code change was warranted; the EXEC listed the script as an output but the extension is data.",
+    "WS6 modified validate_governance.py (WS5 output) and steward_report.py (WS4 output) \u2014 OUTSIDE its declared outputs. RATIFIED by human ruling WS6-R1 (2026-08-12) as an ACCEPTED CORRECTIVE deviation, scoped to the FIND-094-C repair only and creating no general licence for later workstreams to edit earlier outputs.",
+    "Added fixtures/state1/ \u2014 the declared output list named only fixtures/state4/ and fixtures/negative/*.yaml. The State-1 conditional fixture is required by the WS6 acceptance criteria but had no declared path.",
+    "Added a 5th negative fixture (AC-4 next_artifact cardinality) beyond the four RFC \u00a74.3 classes. Cardinality and membership are independent axes; fixture 04 exercises membership only, so a validator that never counted would pass it. PRD-094 AC-4 names the multi-member handoff explicitly as a failure.",
+    "VOCABULARY: WS6 AC words State 1 as `accepted + not_implemented`. No such enum member exists \u2014 the posture enum is [implemented, partially_implemented, bypassed, absent]. `absent` is used throughout. ACCEPTED by human ruling WS6-R3 (2026-08-12) as a terminology CORRECTION against the ratified schema, not a vocabulary extension \u2014 no FIB \u00a716 gate required.",
+    "run_golden.py itself was NOT modified \u2014 only its data file golden_questions.yaml. No code change was warranted; the EXEC listed the script as an output but the extension is data.",
     "DEC-094-4 HELD: the new golden question reads regulation.authority_owner via the EXISTING get_regulatory_status projection. Reaching governance_binding would have required the queries.py change DEC-094-4 ruled out."
   ],
   "regression_targets_UPDATED_by_ws6": {
     "validate_graph.py": "GREEN 17 organs / 22 edges / 8 fractures (unchanged)",
     "validate_governance.py": "GREEN 0 errors / 0 human triggers / 9 review obligations (unchanged)",
     "test_validate_regression.py": "GREEN (unchanged)",
-    "run_golden.py": "GREEN 12/12 — CHANGED from 11/11; WS6 promoted the AC-3 real-graph authority pin into the standing eval",
-    "test_steward_report.py": "GREEN 7/7 — CHANGED from 6/6; new check (f) invokes test_governance_binding.py",
+    "run_golden.py": "GREEN 12/12 \u2014 CHANGED from 11/11; WS6 promoted the AC-3 real-graph authority pin into the standing eval",
+    "test_steward_report.py": "GREEN 7/7 \u2014 CHANGED from 6/6; new check (f) invokes test_governance_binding.py",
     "test_governance_binding.py": "GREEN 8/8 (new)",
     "steward_report.py": "exit 0, byte-stable across runs, output unchanged (ratified_by is null, so the flatten is a no-op today)",
     "CANONICAL_AS_OF": "2026-08-12 per human ruling WS6-R2. Prior 11/11 and 6/6 references are SUPERSEDED."
@@ -486,10 +503,10 @@
       {
         "id": "WS6-R3",
         "subject": "not_implemented -> absent terminology",
-        "ruling": "ACCEPTED. The EXEC-094 WS6 prose token `not_implemented` is a drafting artifact with no referent in the frozen contract. `absent` is the ratified vocabulary for that state (organism.schema.json implementation_posture enum). Fixtures, tests and downstream prose use `absent`. This is a terminology CORRECTION against the ratified schema, not a vocabulary extension, so it needs no §16 gate."
+        "ruling": "ACCEPTED. The EXEC-094 WS6 prose token `not_implemented` is a drafting artifact with no referent in the frozen contract. `absent` is the ratified vocabulary for that state (organism.schema.json implementation_posture enum). Fixtures, tests and downstream prose use `absent`. This is a terminology CORRECTION against the ratified schema, not a vocabulary extension, so it needs no \u00a716 gate."
       }
     ],
-    "ws7_constraint": "WS7 route selection is UNCONSTRAINED beyond the mechanically-derived permitted set [ADR, investigation]. Explicitly re-affirmed by the human at this gate. Neither this pipeline nor the EXEC may preordain a member (FIB §10, DA VER-13). A worker selection of `investigation` is a valid PASS."
+    "ws7_constraint": "WS7 route selection is UNCONSTRAINED beyond the mechanically-derived permitted set [ADR, investigation]. Explicitly re-affirmed by the human at this gate. Neither this pipeline nor the EXEC may preordain a member (FIB \u00a710, DA VER-13). A worker selection of `investigation` is a valid PASS."
   },
   "ws7_outcome": {
     "artifacts": [
@@ -499,8 +516,8 @@
     "blind_input": "WS4 mechanical stdout ONLY (161 lines, 8 sentinels). The recorded base-arc ruling was NOT an input (EXEC-H-P4:278 independence property preserved).",
     "route_selected": "ADR",
     "route_was_not_preordained": "permitted_sdlc_routes [ADR, investigation] is mechanically derived; the selection is the worker judgment. `investigation` was genuinely live (two invariants carry control_gaps with zero bound_evidence) and is recorded in the reconciliation record as a valid alternative pass. It was not selected because an investigation yields an OBSERVATION (ADR-065:51) and the observation limb is already ratified, so it cannot move authority_status off contested.",
-    "citation_discipline_DA_CONS_2": "selected_route_reason rests on ADR-065:67 (Consequences, \"Boundary preserved\" — \"Any future ratification of the authoritative site is a separate human act (a new ADR), not a graph inference\"). The ruling states EXPLICITLY that §4 does NOT support the proposition: ADR-065:57 names the permitted set only, and ADR-065:73 (Non-Goals) disclaims resolving what constitutes ratification. Verified by reading the ADR, not assumed.",
-    "da_ver_11_closed": "validate_governance.validate_ruling_governance re-run against the FINAL ruling body AFTER the sentinels were overwritten — the first time the AC-4 validator has seen real values. 0 errors / 0 human triggers / 1 review obligation (C9 human limb, routed to WS8, NOT counted as satisfied).",
+    "citation_discipline_DA_CONS_2": "selected_route_reason rests on ADR-065:67 (Consequences, \"Boundary preserved\" \u2014 \"Any future ratification of the authoritative site is a separate human act (a new ADR), not a graph inference\"). The ruling states EXPLICITLY that \u00a74 does NOT support the proposition: ADR-065:57 names the permitted set only, and ADR-065:73 (Non-Goals) disclaims resolving what constitutes ratification. Verified by reading the ADR, not assumed.",
+    "da_ver_11_closed": "validate_governance.validate_ruling_governance re-run against the FINAL ruling body AFTER the sentinels were overwritten \u2014 the first time the AC-4 validator has seen real values. 0 errors / 0 human triggers / 1 review obligation (C9 human limb, routed to WS8, NOT counted as satisfied).",
     "mechanical_verification": {
       "schema_valid": "PASS",
       "validate_governance_final": "PASS 0 err",
@@ -510,7 +527,27 @@
       "ac4_single_route": "PASS",
       "ac6_ac7_no_owner": "PASS"
     },
-    "ac5_reconciliation": "4/4 predicates match. (c) reconciled against approved_conditional, NOT the PRD AC-1 drafted `accepted` — DA VER-4 / EXEC DoD supersede that wording, and the correction is stated on the record rather than silently applied.",
+    "ac5_reconciliation": "4/4 predicates match. (c) reconciled against approved_conditional, NOT the PRD AC-1 drafted `accepted` \u2014 DA VER-4 / EXEC DoD supersede that wording, and the correction is stated on the record rather than silently applied.",
     "graph_unchanged": "No graph edit, no graph_delta, no sidecar write. Full regression GREEN after WS7: validate_graph 17/22/8, validate_governance 0/0/9, test_validate_regression GREEN, run_golden 12/12, test_governance_binding 8/8, test_steward_report 7/7."
+  },
+  "commit_provenance": {
+    "note": "Repaired 2026-08-12 \u2014 the prior session ended without recording commit SHAs, so the checkpoint under-reported delivered state. WS6 and WS7 are COMMITTED, not merely written.",
+    "WS6": "9972848b3e814172cbbf470ab49bb873fe055c91 \u2014 feat(org-graph): WS6 five-state fixtures + fail-closed proof; fix FIND-094-C (13 files, +1249/-49)",
+    "WS7": "f4cfcb1983c166675395caf4fcaa8d45bbf3a116 \u2014 feat(org-graph): WS7 exemplar governance ruling + AC-5 reconciliation (3 files, +459/-19)",
+    "uncommitted": [
+      "docs/00-vision/agentic-loop/agentic-harness/90-status/post-phase-insights.md (untracked)"
+    ]
+  },
+  "phase_numbering_note": "phase_plan is 0-indexed (phase 0 = WS0), so WS8 is plan-phase 7 and the 8th phase ordinally. current_phase stays 6 because phase 6 IS WS7 and its artifact-review gate is still OPEN \u2014 the number tracks the gate, not the last commit.",
+  "independent_verification_2026_08_12": {
+    "performed_by": "resume session \u2014 re-derived from source, not read from this checkpoint",
+    "why": "A checkpoint that reports its own gates as GREEN is the failure mode this arc exists to detect; every row was recomputed.",
+    "regression_live": "6/6 GREEN \u2014 validate_graph 17/22/8; validate_governance 0 err/0 trig/9 review; test_validate_regression; test_governance_binding 8/8; test_steward_report 7/7; run_golden 12/12",
+    "ws7_structural_checks": "14/14 PASS (schema Draft-2020-12 vs 31 required fields; 0 sentinels; 27 mechanical keys deep-equal to LIVE generator output; DEC-BUILD-1 comments survive; AC-4 member+cardinality+agreement; AC-6/AC-7 null site/owner; 2 competing sites unranked; 0 controlled|satisfied tokens; AC-5(b) 3 invariants all gapped+sourced; AC-5(c) approved_conditional + distinct posture paths)",
+    "digests_recomputed": "All 4 git blob digests match independently: ruling_schema_sha 06bfbfb5 (== the exact blob WS3 ratified), oracle_rca 466eaa2e, oracle_base 43c9a4e4, graph_artifact 3276334b",
+    "da_ver_11_confirmed": "validate_ruling_governance on the FINAL body returns errors=0, human_decision_triggers=0, review_obligations=1 \u2014 the single obligation is the C9 human limb (pinned-oracle intent), correctly NOT counted as satisfied",
+    "negative_fixtures_own_reason": "All 5 fire via their declared entry_point for their declared expected_error, 1 error each within max_errors=1. Notably neg-rounded-up-lifecycle fires [C2.5] lifecycle 'accepted' ROUNDED UP \u2014 the AC-1 correction is enforced in CODE, not merely asserted on the record.",
+    "citations_read_at_source": "ADR-065:67 'Boundary preserved' verbatim confirmed; ADR-065 Decision item 4 confirmed to name the permitted set only and decline selection; ADR-065 Non-Goals confirmed 'ratifies observed sites only'; ADR-039 Approval Condition 3 verbatim confirms 'must not advance to Accepted until SRM registration is complete'",
+    "gate_status": "WS7 artifact-review remains OPEN \u2014 verification does not grant a human gate"
   }
 }
