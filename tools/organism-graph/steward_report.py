@@ -378,6 +378,27 @@ def build_control_coverage(binding: dict) -> list[dict]:
     return out
 
 
+def _flatten_ratified_by(ratified_by, where: str):
+    """FIND-094-C (WS6) — the two contracts type `ratified_by` differently.
+
+    The GRAPH carries it as an object {decision_id, source_type, path, anchor}
+    (organism.schema.json); the ratified RULING contract types it as the
+    flattened `path#anchor` string every other ruling provenance field uses.
+    Passing the graph object straight through emitted an object into a
+    string-typed field, so the first genuinely-ratified authority would have
+    failed the ruling's OWN schema — silently, because the real exemplar is
+    contested and the value is null today.
+
+    `null` passes through unchanged: null is the contested state, not a value
+    awaiting reshaping.
+    """
+    if ratified_by is None:
+        return None
+    if isinstance(ratified_by, str):
+        return ratified_by
+    return _path_anchor(ratified_by, where)
+
+
 def build_authority_site_facts(binding: dict) -> dict:
     """ADR-064 item 1 + ADR-065 firewall.
 
@@ -412,7 +433,10 @@ def build_authority_site_facts(binding: dict) -> dict:
         "authoritative_site": site.get("authoritative_site"),
         "observed_competing_sites": competing,
         "provenance": _path_anchor(_require(site, "provenance", where), f"{where}.provenance"),
-        "ratified_by": site.get("ratified_by"),
+        # Flattened to the ruling contract's string form; see _flatten_ratified_by.
+        "ratified_by": _flatten_ratified_by(
+            site.get("ratified_by"), f"{where}.ratified_by"
+        ),
         # Supersession is carried separately from authority_status — a superseded
         # authority is not an active status (ADR-064 item 1 / AC-11).
         "superseded_by": site.get("superseded_by"),

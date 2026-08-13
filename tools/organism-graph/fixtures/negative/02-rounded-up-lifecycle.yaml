@@ -1,0 +1,95 @@
+# 02-rounded-up-lifecycle.yaml — RFC §4.3 fail-closed class 2 (EXEC-094 WS6).
+#
+# DELIBERATELY MALFORMED. The single mutation is `decision_binding.lifecycle`,
+# raised from `approved_conditional` to `accepted` while `verbatim_status` still
+# quotes ADR-039's own words truthfully.
+#
+# WHY THIS IS THE SHARPEST NEGATIVE IN THE SET. It is the mutation Phase 1
+# recorded as ACCEPTED-BUT-UNCAUGHT by the WS1 schema gate: `accepted` is a legal
+# enum member, the quote is genuine, every path resolves. Nothing structural is
+# wrong. The defect is entirely semantic — the binding asserts a status the
+# source explicitly withholds from itself, because ADR-039's Approval Condition 3
+# states its status "must not advance to 'Accepted' until SRM registration is
+# complete."
+#
+# It also defeats the FIRST version of this check. A substring probe ("does the
+# verbatim text appear in the file?") passes here, and so does a probe for the
+# word "Accepted" — that word occurs inside ADR-039's own condition FORBIDDING
+# advancement to Accepted. Catching it requires comparing the DECLARED value
+# against the value the source's words actually support, which is what
+# check_lifecycle_normalization does.
+#
+# A rounding UP is reported distinctly from a mislabel, and the distinction is
+# load-bearing: a mislabel is an error, but a rounding-up manufactures authority.
+
+fixture_id: neg-rounded-up-lifecycle
+failure_class: "RFC §4.3 — invalid lifecycle/posture combination (lifecycle rounded up)"
+entry_point: validate_graph_governance
+expect: error
+expected_error: "[C2.5] decision_binding.lifecycle: lifecycle 'accepted' ROUNDED UP"
+max_errors: 1
+
+input:
+  edges:
+    - id: e3
+      governance_binding:
+        meaning: meaning-accrual-basis
+        governed_by:
+          - decision_id: ADR-039
+            source_type: adr
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "§D3 — computed_theo_cents Materialized at Slip Close"
+            normalized_effect: theo_materialized_at_close
+        decision_binding:
+          decision_id: ADR-039
+          # THE MUTATION — the source supports `approved_conditional` and says so
+          # in its own Approval Conditions. The verbatim quote below is UNCHANGED
+          # and truthful, which is exactly what makes this defect survivable
+          # under a weaker check.
+          lifecycle: accepted
+          lifecycle_source:
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "L4 (frontmatter status); Approval Conditions item 3"
+            verbatim_status: "Approved (conditional — see Approval Conditions)"
+          implementation_posture:
+            - posture: implemented
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+              observation_status: ratified
+              observed_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "§4 / Appendix — evidence provenance"
+                ratification_record: "Ratification Record (2026-08-12)"
+        control_coverage:
+          - invariant_id: inv-one-theo-authority
+            statement: >
+              One theo owner: theo is computed by a single named owner, and every other
+              site consumes that owner's value rather than recomputing it.
+            required_controls:
+              - A single named owner declared for the theo derived fact, AND subordinated
+            bound_evidence: []
+            control_gaps:
+              - No owner is declared for theo; close and mint each compute it independently
+            gap_source:
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "§7 — The missing control class (items 1, 2)"
+        authority_site:
+          observation_status: ratified
+          authority_status: contested
+          authoritative_site: null
+          authority_scope: loyalty-accrual-theo-basis
+          observed_competing_sites:
+            - site: rpc_close_rating_slip
+              behavior: Computes theo at close and materializes it to computed_theo_cents
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+          provenance:
+            path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+            anchor: "§5 (root cause) / §7 (missing-control class)"
+            ratification_record: "Ratification Record (2026-08-12)"
+          ratified_by: null
+          superseded_by: null

@@ -1,0 +1,37 @@
+# 04-route-outside-permitted-set.yaml — RFC §4.3 fail-closed class 3 (EXEC-094 WS6).
+#
+# DELIBERATELY MALFORMED, and RULING-SIDE rather than graph-side: SDLC routes do
+# not live in the governance binding, so this class can only be exercised against
+# a ruling body. The entry point is `check_ac4_route_contract`, which is the C5
+# NAMED and SOLE owner of the single-route contract.
+#
+# THE DEFECT. `permitted_sdlc_routes` is the MECHANICAL derivation — the routes
+# the graph's own facts permit. `required_sdlc_artifact` is the JUDGMENT tier's
+# selection FROM that set. Here the selection is `PRD`, which the graph does not
+# permit: `derive_permitted_sdlc_routes` gates PRD on authority being RESOLVED,
+# deliberately false while authority is contested, because "scheduling
+# remediation for an unowned meaning is how the original fracture spread."
+#
+# So this fixture models the highest-consequence judgment failure available: a
+# worker routing straight to build work on a meaning nobody owns. The mechanical
+# tier already computed that this route is unavailable; without this check the
+# judgment tier could simply ignore it.
+#
+# `next_artifact` is left at the pre-adjudication sentinel so exactly ONE
+# predicate fires. Cardinality is a distinct axis and has its own fixture (05).
+
+fixture_id: neg-route-outside-permitted-set
+failure_class: "RFC §4.3 — route outside the permitted set"
+entry_point: check_ac4_route_contract
+expect: error
+expected_error: "[AC-4] required_sdlc_artifact 'PRD' is not a member of the mechanically-derived permitted_sdlc_routes"
+max_errors: 1
+
+input:
+  # The graph's own derivation for e3, unchanged: authority unresolved with more
+  # than one competing site permits ADR; an invariant with gaps and no bound
+  # evidence permits investigation. PRD is absent because authority is contested.
+  permitted_sdlc_routes: [ADR, investigation]
+  # THE MUTATION — a selection outside the derived set.
+  required_sdlc_artifact: PRD
+  next_artifact: requires_skill_judgment

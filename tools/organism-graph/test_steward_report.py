@@ -21,8 +21,15 @@ Checks:
   (d)  Read-only proof scoped to CLI EXECUTION: graph counts, sidecar blob SHA,
        and a file snapshot of tools/organism-graph + 40-deliverables are
        identical before/after a fresh CLI subprocess run.
-  (e)  Regressions: run_golden.py stays 11/11 GREEN and
-       test_validate_regression.py stays GREEN (NFR-3).
+  (e)  Regressions: run_golden.py stays 12/12 GREEN and
+       test_validate_regression.py stays GREEN (NFR-3). The golden count moved
+       from 11 to 12 at EXEC-094 WS6, which promoted the AC-3 real-graph
+       authority pin into the standing eval.
+  (f)  EXEC-094 WS6: test_governance_binding.py — the governance five-state proof
+       and the fail-closed NEGATIVE direction. WS4 and WS5 demonstrated the
+       positive direction only; this is where deliberately malformed fixtures
+       meet the fail-closed code. The dependency runs ONE way (this file invokes
+       that one, never the reverse) so the two harnesses cannot recurse.
 
 Usage:
   python tools/organism-graph/test_steward_report.py
@@ -275,8 +282,8 @@ def check_e_regressions() -> list[str]:
         [sys.executable, str(TOOLS_DIR / "run_golden.py")],
         capture_output=True, text=True, cwd=REPO_ROOT, env=env,
     )
-    if golden.returncode != 0 or "11/11" not in golden.stdout:
-        fails.append(f"run_golden.py not 11/11 GREEN (rc={golden.returncode})")
+    if golden.returncode != 0 or "12/12" not in golden.stdout:
+        fails.append(f"run_golden.py not 12/12 GREEN (rc={golden.returncode})")
     regression = subprocess.run(
         [sys.executable, str(TOOLS_DIR / "test_validate_regression.py")],
         capture_output=True, text=True, cwd=REPO_ROOT, env=env,
@@ -284,6 +291,25 @@ def check_e_regressions() -> list[str]:
     if regression.returncode != 0 or "REGRESSION GREEN" not in regression.stdout:
         fails.append(f"test_validate_regression.py not GREEN (rc={regression.returncode})")
     return fails
+
+
+def check_f_governance_binding() -> list[str]:
+    """EXEC-094 WS6 — the governance five-state proof and the fail-closed negative
+    direction. Delegated to test_governance_binding.py, which owns the fixture
+    iteration and the specific-reason assertions (DA CONS-4).
+
+    ONE-WAY dependency, deliberately: this file invokes that one and never the
+    reverse. Making it mutual would deadlock the two harnesses on each other.
+    """
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    proc = subprocess.run(
+        [sys.executable, str(TOOLS_DIR / "test_governance_binding.py")],
+        capture_output=True, text=True, cwd=REPO_ROOT, env=env,
+    )
+    if proc.returncode != 0 or "8/8 governance checks passed" not in proc.stdout:
+        detail = [ln for ln in proc.stdout.splitlines() if "FAIL" in ln or "- " in ln]
+        return [f"test_governance_binding.py not GREEN (rc={proc.returncode})", *detail[:8]]
+    return []
 
 
 def main() -> int:
@@ -301,6 +327,7 @@ def main() -> int:
         ("c  terminal-proof predicates (structural)", check_c_terminal_predicates()),
         ("d  read-only proof (CLI execution)", check_d_read_only()),
         ("e  run_golden + validator regression", check_e_regressions()),
+        ("f  WS6 governance binding five-state + fail-closed proof", check_f_governance_binding()),
     ]
     for name, fails in results:
         if fails:

@@ -507,6 +507,33 @@ def validate_graph_governance(doc: dict) -> GovernanceReport:
     return rep
 
 
+def _ratified_by_path(ratified_by: object) -> str | None:
+    """Extract the repo-relative authority path from EITHER shape of `ratified_by`.
+
+    The graph and the ruling carry this field in deliberately different shapes,
+    and ONE implementation of AC-3 serves both (C5, `_facts_to_site`):
+
+      graph   organism.schema.json authority_site_facts.ratified_by — an OBJECT
+              {decision_id, source_type, path, anchor}
+      ruling  STEWARD-RULING-SCHEMA-v0.yaml (ratified at WS3) — the flattened
+              `path#anchor` STRING every other ruling provenance field uses
+
+    Reading only the string shape was FIND-094-C: the object form fell through to
+    `str(dict)`, never resolved as a path, and so DEC-094-6's lawful-lift path —
+    the entire reason `ratified_by` exists — was unreachable from a SCHEMA-VALID
+    binding. The branch stayed invisible because the real exemplar is
+    contested/null and `check_ac3_authority_pin` returns early on a null site, so
+    WS5's positive-direction gate never reached it. Found by the WS6 State-4
+    fixture, which is the first artifact to supply a non-null authority.
+    """
+    if isinstance(ratified_by, dict):
+        path = ratified_by.get("path")
+        return str(path) if path else None
+    if isinstance(ratified_by, str):
+        return ratified_by.split("#", 1)[0] or None
+    return None
+
+
 def check_ac3_authority_pin(site: dict) -> GovernanceReport:
     """AC-3 / DEC-094-6 barrier 2 — the real-graph authority pin.
 
@@ -532,7 +559,8 @@ def check_ac3_authority_pin(site: dict) -> GovernanceReport:
             f"an authority site may not be asserted without a ratified authority artifact",
         )
         return rep
-    kind = classify_authority_artifact(str(ratified_by).split("#", 1)[0])
+    rb_path = _ratified_by_path(ratified_by)
+    kind = classify_authority_artifact(rb_path) if rb_path else None
     if kind is None:
         rep.err(
             "AC-3",

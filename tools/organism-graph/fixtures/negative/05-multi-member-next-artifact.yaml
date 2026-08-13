@@ -1,0 +1,42 @@
+# 05-multi-member-next-artifact.yaml — AC-4 cardinality (EXEC-094 WS6, PRD-094 DA P0).
+#
+# ADDITIVE to the four RFC §4.3 classes. Cardinality and membership are
+# INDEPENDENT axes of the single-route contract, and fixture 04 only exercises
+# membership: its `next_artifact` sits at the sentinel, so a validator that
+# checked membership but never counted would pass it. This fixture is the
+# converse — every member here is legitimately permitted; only the COUNT is
+# wrong.
+#
+# THE DEFECT. `next_artifact: [ADR, investigation]` hands the human two routes
+# instead of one. PRD-094 AC-4 names this explicitly as a failure: "A multi-member
+# next_artifact (e.g. [ADR, investigation]) fails this criterion — it reintroduces
+# the multi-route handoff the single-selection contract was shaped to forbid.
+# Enumerating both routes belongs in permitted_sdlc_routes (mechanical), never in
+# next_artifact (judgment-selected)."
+#
+# WHY IT IS WORTH A FIXTURE. This is the most PLAUSIBLE malformation in the set —
+# emitting both permitted routes looks helpful, even conservative, and it is the
+# shape the upstream RFC §6.1 line 169 actually carried before DEC-094-7 recorded
+# that the PRD governs. A defect that reads as thoroughness is the kind a
+# validator has to catch, because review will not.
+#
+# NOTE ON THE OWNER. This cardinality rule lives in validate_governance.py and
+# deliberately NOT in the ruling schema. Two enforcement sites for one invariant
+# is inv-one-theo-authority's own failure mode, and reproducing it inside the
+# harness built to detect it would be self-refuting (DEC-094-2). This fixture is
+# therefore the ONLY thing standing between a two-member handoff and emission.
+
+fixture_id: neg-multi-member-next-artifact
+failure_class: "AC-4 cardinality — next_artifact carries more than one route"
+entry_point: check_ac4_route_contract
+expect: error
+expected_error: "[AC-4] next_artifact must have EXACTLY ONE member (AC-4); got 2"
+max_errors: 1
+
+input:
+  permitted_sdlc_routes: [ADR, investigation]
+  # Sentinel, so the membership predicate stays quiet and cardinality fires alone.
+  required_sdlc_artifact: requires_skill_judgment
+  # THE MUTATION — both permitted routes emitted as the handoff. Each member is
+  # individually permitted; the contract violation is the count.
+  next_artifact: [ADR, investigation]

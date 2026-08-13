@@ -1,0 +1,125 @@
+# e3-ratified-authority.fixture.yaml — State-4 CONDITIONAL fixture (EXEC-094 WS6, PRD-094 AC-3).
+#
+# ╔══════════════════════════════════════════════════════════════════════════════╗
+# ║ COUNTERFACTUAL. This file describes a state the real organism graph is NOT   ║
+# ║ in and must never be read as a claim about the real Loyalty authority.       ║
+# ╚══════════════════════════════════════════════════════════════════════════════╝
+#
+# WHAT IT PROVES. AC-3's competing-authority rule is CONDITIONAL, not a blanket
+# "authoritative_site must always be null". A non-null site backed by a resolvable
+# RATIFIED authority artifact is lawfully ACCEPTED — this is DEC-094-6's escape
+# hatch, and ADR-065 / DA P2-3 require it to exist so the rule stays exemplar-
+# scoped tamper-evidence rather than a hard-coded business rule that goes stale
+# the day a real authority decision lands.
+#
+# A rule that rejected every non-null site would pass the same negative tests
+# while being wrong. That is why this fixture is a POSITIVE one.
+#
+# CONTAINMENT — DEC-094-6 barrier 1. This file is unreachable from the real graph
+# load, and that is PROVEN rather than asserted (test_governance_binding.py):
+#   1. load_graph() reads SIDECAR_PATH; it never globs, and nothing under
+#      fixtures/ is referenced by the sidecar or by load_graph.py;
+#   2. this is a governance FRAGMENT, not a constitution mirror — it has no
+#      `nodes`, no `graph_version`, no `generated_from`, so load_graph() FAILS
+#      CLOSED on it. The harness asserts that failure.
+# Barrier 2 is check_ac3_authority_pin itself: leaking this site into the real e3
+# is rejected on BOTH routes (with and without its ratified_by), which the
+# leakage test in the harness demonstrates.
+#
+# ON THE `ratified_by` CITATION. No ADR resolving the theo/accrual authority
+# exists — inventing one is precisely what AC-6 forbids. The fixture therefore
+# cites a real, already-Accepted ADR on an unmistakably UNRELATED subject
+# (test file organization) as a STRUCTURAL STAND-IN. The predicate under test is
+# "does a resolvable ratified authority artifact back this site", and that shape
+# is what the citation exercises. Choosing an obviously-unrelated ADR is
+# deliberate: no reader can mistake this fixture for a genuine authority claim.
+
+fixture_id: state4-ratified-authority
+state: "State 4 — competing authority detected, conditionally resolvable"
+entry_point: validate_graph_governance
+expect: green
+max_errors: 0
+
+# Asserted separately by the harness: removing `ratified_by` must turn this
+# GREEN fixture RED with an [AC-3] error, proving the acceptance is CONDITIONAL
+# on ratification and not merely a permissive branch.
+conditional_on: authority_site.ratified_by
+
+input:
+  edges:
+    - id: e3
+      governance_binding:
+        meaning: meaning-accrual-basis
+        governed_by:
+          - decision_id: ADR-039
+            source_type: adr
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "§D3 — computed_theo_cents Materialized at Slip Close"
+            normalized_effect: theo_materialized_at_close
+        decision_binding:
+          decision_id: ADR-039
+          lifecycle: approved_conditional
+          lifecycle_source:
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "L4 (frontmatter status); Approval Conditions item 3"
+            verbatim_status: "Approved (conditional — see Approval Conditions)"
+          implementation_posture:
+            - posture: implemented
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: >
+                  rpc_close_rating_slip materializes computed_theo_cents at slip close.
+              observation_status: ratified
+              observed_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "§4 / Appendix — evidence provenance"
+                ratification_record: "Ratification Record (2026-08-12)"
+        control_coverage:
+          - invariant_id: inv-one-theo-authority
+            statement: >
+              One theo owner: theo is computed by a single named owner, and every other
+              site consumes that owner's value rather than recomputing it.
+            required_controls:
+              - A single named owner declared for the theo derived fact, AND subordinated
+            bound_evidence: []
+            control_gaps:
+              - No owner is declared for theo; close and mint each compute it independently
+            gap_source:
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "§7 — The missing control class (items 1, 2)"
+        authority_site:
+          observation_status: ratified
+          # COUNTERFACTUAL: the real graph pins `contested`.
+          authority_status: ratified
+          # COUNTERFACTUAL: the real graph pins null. Deliberately one of the two
+          # REAL competing sites — the realistic leak is a fixture picking a
+          # winner among the sites actually in contention, which is the exact
+          # harm barrier 2 exists to stop.
+          authoritative_site: rpc_close_rating_slip
+          authority_scope: loyalty-accrual-theo-basis
+          observed_competing_sites:
+            - site: rpc_close_rating_slip
+              behavior: Computes theo at close and materializes it to computed_theo_cents
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+            - site: mint_points_rpc
+              behavior: Recomputes theo from the snapshot instead of consuming the materialized value
+              evidence:
+                path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+                anchor: "270-276"
+                claim: Independently calls calculate_theo_from_snapshot at mint time
+          provenance:
+            path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+            anchor: "§5 (root cause) / §7 (missing-control class)"
+            ratification_record: "Ratification Record (2026-08-12)"
+          # Object form, per organism.schema.json. Reading only the ruling's
+          # flattened string form was FIND-094-C, found by this fixture.
+          ratified_by:
+            decision_id: ADR-002
+            source_type: adr
+            path: docs/80-adrs/ADR-002-test-file-organization.md
+            anchor: "structural stand-in — see the header note"
+          superseded_by: null

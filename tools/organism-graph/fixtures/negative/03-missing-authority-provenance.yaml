@@ -1,0 +1,81 @@
+# 03-missing-authority-provenance.yaml — RFC §4.3 fail-closed class 4 (EXEC-094 WS6).
+#
+# DELIBERATELY MALFORMED. The single mutation removes `authority_site.provenance`
+# — the citation naming the ratified investigation the authority facts came from.
+#
+# WHAT IT DEFENDS. Without provenance, `observed_competing_sites` becomes a list
+# of sites with no stated origin, and the only remaining explanation for how the
+# graph knows them is that it discovered them from code. FIB §5.3 / PATCH-2
+# forbid exactly that: sites enter ONLY from a human-ratified investigation or an
+# accepted review, never by code discovery. The binding would still look complete
+# — competing sites present, each with code evidence — while having quietly
+# become an authority instead of binding one (map-federation, FIB §12).
+#
+# This is why absence is an ERROR and not a gap: a missing provenance is not a
+# known-unknown the ruling can carry forward, it is an unsourced claim.
+
+fixture_id: neg-missing-authority-provenance
+failure_class: "RFC §4.3 — missing authority-site provenance"
+entry_point: validate_graph_governance
+expect: error
+expected_error: "[C2.1] authority_site.provenance: provenance path is absent"
+max_errors: 1
+
+input:
+  edges:
+    - id: e3
+      governance_binding:
+        meaning: meaning-accrual-basis
+        governed_by:
+          - decision_id: ADR-039
+            source_type: adr
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "§D3 — computed_theo_cents Materialized at Slip Close"
+            normalized_effect: theo_materialized_at_close
+        decision_binding:
+          decision_id: ADR-039
+          lifecycle: approved_conditional
+          lifecycle_source:
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "L4 (frontmatter status); Approval Conditions item 3"
+            verbatim_status: "Approved (conditional — see Approval Conditions)"
+          implementation_posture:
+            - posture: implemented
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+              observation_status: ratified
+              observed_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "§4 / Appendix — evidence provenance"
+                ratification_record: "Ratification Record (2026-08-12)"
+        control_coverage:
+          - invariant_id: inv-one-theo-authority
+            statement: >
+              One theo owner: theo is computed by a single named owner, and every other
+              site consumes that owner's value rather than recomputing it.
+            required_controls:
+              - A single named owner declared for the theo derived fact, AND subordinated
+            bound_evidence: []
+            control_gaps:
+              - No owner is declared for theo; close and mint each compute it independently
+            gap_source:
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "§7 — The missing control class (items 1, 2)"
+        authority_site:
+          observation_status: ratified
+          authority_status: contested
+          authoritative_site: null
+          authority_scope: loyalty-accrual-theo-basis
+          observed_competing_sites:
+            - site: rpc_close_rating_slip
+              behavior: Computes theo at close and materializes it to computed_theo_cents
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+          # THE MUTATION — `provenance` is absent. The sites above now have no
+          # stated ratified source.
+          ratified_by: null
+          superseded_by: null

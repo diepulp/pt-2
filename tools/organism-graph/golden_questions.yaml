@@ -54,6 +54,24 @@ questions:
     must_include: [loyalty-service, player-financial-service, table-context-service]
     must_exclude: [visit-service, casino-service]
 
+  # The AC-3 real-graph authority pin, promoted into the STANDING eval (EXEC-094
+  # WS6). PRD-094 AC-3 makes "the real graph pins e3 authority as contested" a
+  # validated invariant, and an invariant asserted only in a one-off test decays
+  # the moment nobody runs that test. Asserting it here means a future edit that
+  # quietly settles the authority breaks the golden gate.
+  #
+  # This reads `regulation.authority_owner` — the anatomy-layer twin of the
+  # governance binding's authority_status. It deliberately does NOT reach into
+  # governance_binding: DEC-094-4 froze the direct-read posture and adding a
+  # governance projection to queries.py would be the queries change that decision
+  # ruled out.
+  - id: gq-e3-authority-contested
+    query: get_regulatory_status
+    arg: e3
+    kind: scalar
+    field: authority_owner
+    expect: contested
+
   - id: gq-e3-authored-meaning
     query: get_authored_meaning
     arg: meaning-accrual-basis

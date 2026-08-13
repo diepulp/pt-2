@@ -1,0 +1,113 @@
+# e3-accepted-unimplemented.fixture.yaml — State-1 CONDITIONAL fixture (EXEC-094 WS6, PRD-094 AC-1).
+#
+# ╔══════════════════════════════════════════════════════════════════════════════╗
+# ║ COUNTERFACTUAL. A state the real organism graph is NOT in. Never a claim     ║
+# ║ about ADR-039, ADR-038, or the real Loyalty accrual posture.                 ║
+# ╚══════════════════════════════════════════════════════════════════════════════╝
+#
+# WHAT IT PROVES. `lifecycle` and `implementation_posture` are INDEPENDENT
+# dimensions, which is the whole reason decision_binding splits them
+# (organism.schema.json: "collapsing the two into one status is the modeling
+# error this split exists to prevent"). The real e3 exhibits only ONE of the four
+# quadrants — approved_conditional + [implemented, bypassed] — so on the real
+# graph alone a validator that silently coupled the two axes would still pass.
+#
+# This fixture occupies the OPPOSITE corner: a decision whose lifecycle is fully
+# `accepted` while its implementation posture is `absent`. Accepting it with zero
+# errors proves no hidden coupling exists — a decision can be ratified and
+# unbuilt, and the graph can say so.
+#
+# VOCABULARY NOTE (WS6 finding). The EXEC-094 WS6 acceptance criterion words this
+# state as `accepted + not_implemented`. There is no `not_implemented` member in
+# the schema; the posture enum is [implemented, partially_implemented, bypassed,
+# absent], and `absent` is the vocabulary's word for the same state. The fixture
+# uses `absent`. Emitting `not_implemented` would have invented a token outside
+# the frozen contract — the exact anti-invention failure this build exists to
+# prevent — so the prose is read against the ratified vocabulary, not the other
+# way round.
+#
+# CONTAINMENT. Same two barriers as the State-4 fixture: a governance FRAGMENT,
+# not a constitution mirror, so load_graph() fails closed on it; and nothing
+# under fixtures/ is reachable from the real load path.
+#
+# ON THE `accepted` CITATION. ADR-039 is `approved_conditional` and must never be
+# recorded as `accepted` (DA VER-4). To exhibit a genuinely `accepted` lifecycle
+# without falsifying ADR-039, this fixture binds a DIFFERENT, real, actually-
+# Accepted ADR (ADR-038) whose own status line reads exactly `"Accepted"`. The
+# lifecycle is therefore a faithful normalization of a real source, and the
+# counterfactual is confined to the POSTURE.
+
+fixture_id: state1-accepted-unimplemented
+state: "State 1 — governing decision present, lifecycle accepted, implementation absent"
+entry_point: validate_graph_governance
+expect: green
+max_errors: 0
+
+input:
+  edges:
+    - id: e3
+      governance_binding:
+        meaning: meaning-accrual-basis
+        governed_by:
+          - decision_id: ADR-038
+            source_type: adr
+            path: docs/80-adrs/ADR-038-rundown-persistence-finalization-contract.md
+            anchor: "L4 (frontmatter status)"
+            normalized_effect: finalization_contract_declared
+        decision_binding:
+          decision_id: ADR-038
+          # `accepted` here is a FAITHFUL normalization of ADR-038's own status
+          # line, not a rounding-up. The rounded-up case is a negative fixture.
+          lifecycle: accepted
+          lifecycle_source:
+            path: docs/80-adrs/ADR-038-rundown-persistence-finalization-contract.md
+            anchor: "L4"
+            verbatim_status: "Accepted"
+          implementation_posture:
+            # EXACTLY ONE element, deliberately. AC-1 requires State 1 to be
+            # assertable ALONE — if the check only worked over the real graph's
+            # two-element [implemented, bypassed] array, a single-posture binding
+            # would be an untested shape.
+            - posture: absent
+              evidence:
+                path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+                anchor: "270-276"
+                claim: >
+                  Counterfactual: the site where the decided contract would be enforced
+                  carries no enforcement of it. Cited as CODE evidence, never an ADR — an
+                  ADR proves a decision, never that code implements it (DA VER-5).
+              observation_status: unratified
+              observed_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "§7 — The missing control class"
+        control_coverage:
+          - invariant_id: inv-durable-close-to-accrual-obligation
+            statement: >
+              Close-and-accrue is one durable obligation: a closed slip either produces its
+              accrual or produces a visible failure — never a silent nothing.
+            required_controls:
+              - close-and-accrue declared as ONE obligation rather than two independently-failing steps
+            bound_evidence: []
+            control_gaps:
+              - No reconciliation test binds materialized theo to minted points
+            gap_source:
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "§7 — The missing control class (items 1, 2, 3)"
+        authority_site:
+          observation_status: ratified
+          authority_status: contested
+          authoritative_site: null
+          authority_scope: loyalty-accrual-theo-basis
+          observed_competing_sites:
+            - site: rpc_close_rating_slip
+              behavior: Computes theo at close and materializes it to computed_theo_cents
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+          provenance:
+            path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+            anchor: "§5 (root cause) / §7 (missing-control class)"
+            ratification_record: "Ratification Record (2026-08-12)"
+          ratified_by: null
+          superseded_by: null

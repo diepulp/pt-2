@@ -1,0 +1,85 @@
+# 01-unresolvable-evidence-path.yaml — RFC §4.3 fail-closed class 1 (EXEC-094 WS6).
+#
+# DELIBERATELY MALFORMED. Every other field is the real, valid e3 binding; the
+# single mutation is `implementation_posture[0].evidence.path`, which points at a
+# migration that does not exist.
+#
+# WHY ONE MUTATION. `expected_error` is asserted as a SUBSTRING and `max_errors`
+# pins the blast radius to 1. Together they enforce DA CONS-4: the fixture must
+# be rejected FOR ITS OWN REASON, not merely rejected. A bare "exited non-zero
+# with something on stderr" is satisfiable by an unrelated SyntaxError or
+# KeyError and proves nothing about the predicate under test.
+#
+# WHAT IT DEFENDS. A posture is only as good as the code it points at. Without
+# this check a binding could cite a deleted migration and still read as a
+# well-evidenced `implemented` posture — a citation that resolves as prose but
+# not as evidence.
+
+fixture_id: neg-unresolvable-evidence-path
+failure_class: "RFC §4.3 — unresolvable evidence path"
+entry_point: validate_graph_governance
+expect: error
+expected_error: "[C2.2] implementation_posture[0].evidence: evidence path does not resolve"
+max_errors: 1
+
+input:
+  edges:
+    - id: e3
+      governance_binding:
+        meaning: meaning-accrual-basis
+        governed_by:
+          - decision_id: ADR-039
+            source_type: adr
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "§D3 — computed_theo_cents Materialized at Slip Close"
+            normalized_effect: theo_materialized_at_close
+        decision_binding:
+          decision_id: ADR-039
+          lifecycle: approved_conditional
+          lifecycle_source:
+            path: docs/80-adrs/ADR-039-measurement-layer.md
+            anchor: "L4 (frontmatter status); Approval Conditions item 3"
+            verbatim_status: "Approved (conditional — see Approval Conditions)"
+          implementation_posture:
+            - posture: implemented
+              evidence:
+                # THE MUTATION — this migration does not exist on disk.
+                path: supabase/migrations/00000000000000_this_migration_does_not_exist.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+              observation_status: ratified
+              observed_by:
+                path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+                anchor: "§4 / Appendix — evidence provenance"
+                ratification_record: "Ratification Record (2026-08-12)"
+        control_coverage:
+          - invariant_id: inv-one-theo-authority
+            statement: >
+              One theo owner: theo is computed by a single named owner, and every other
+              site consumes that owner's value rather than recomputing it.
+            required_controls:
+              - A single named owner declared for the theo derived fact, AND subordinated
+            bound_evidence: []
+            control_gaps:
+              - No owner is declared for theo; close and mint each compute it independently
+            gap_source:
+              path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+              anchor: "§7 — The missing control class (items 1, 2)"
+        authority_site:
+          observation_status: ratified
+          authority_status: contested
+          authoritative_site: null
+          authority_scope: loyalty-accrual-theo-basis
+          observed_competing_sites:
+            - site: rpc_close_rating_slip
+              behavior: Computes theo at close and materializes it to computed_theo_cents
+              evidence:
+                path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+                anchor: "114-124"
+                claim: Materializes computed_theo_cents at slip close
+          provenance:
+            path: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md
+            anchor: "§5 (root cause) / §7 (missing-control class)"
+            ratification_record: "Ratification Record (2026-08-12)"
+          ratified_by: null
+          superseded_by: null
