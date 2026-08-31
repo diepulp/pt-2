@@ -1,0 +1,39 @@
+{
+  "feature_id": "sgsl-e3-exemplar",
+  "current_phase": "exec-spec",
+  "status": "in_progress",
+  "gates_passed": ["srm-ownership", "adr-frozen", "prd-approved"],
+  "gates_skipped": [
+    {
+      "gate": "brief-approved",
+      "reason": "FIB §16 build path names PRD as the next artifact after FIB ratification; no generic Feature Brief in this arc's authority chain. Precedent: org-graph-retrofit skipped it identically.",
+      "decided_at": "2026-08-31T22:09:04Z",
+      "decided_by": "user"
+    },
+    {
+      "gate": "sec-approved",
+      "reason": "Threat-model content (Authority Firewall, zero-write invariant, no-authority-invention) is already carried by the FIB itself and ADR-065; standalone SEC Note not required for this meta/governance-infrastructure feature. Revisit if PRD surfaces a genuinely new threat surface.",
+      "decided_at": "2026-08-31T22:09:04Z",
+      "decided_by": "user"
+    }
+  ],
+  "gates_pending": ["dod-executable", "implementation-complete"],
+  "pipeline_reset": {
+    "reset_at": "2026-08-31T22:45:00Z",
+    "reset_by": "user",
+    "reason": "PRD-095 (v0.1 draft) crossed genuine architectural-decision boundaries inline in PRD prose — an audit found P0-level contradictions (existing-module read-only invariant vs. \"extract logic\" wording; positional dot-paths used as stable claim identity for get_evidence) that should have been settled by an ADR before the PRD, not patched into PRD prose after the fact. The PRD was discarded rather than patched-in-place. Pipeline order for this feature is amended: FEATURE_BOUNDARY (done, unaffected) → ADR → PRD → EXEC-SPEC, inserting an ADR phase this feature had originally skipped.",
+    "discarded_artifacts": ["docs/10-prd/PRD-095-sgsl-e3-exemplar.md (deleted, was untracked)"],
+    "preserved_artifacts": ["docs/20-architecture/specs/sgsl-e3-exemplar/FEATURE_BOUNDARY.md (Phase 0 ownership facts unaffected by this pivot)"]
+  },
+  "artifacts": {
+    "feature_boundary": "docs/20-architecture/specs/sgsl-e3-exemplar/FEATURE_BOUNDARY.md",
+    "feature_brief": null,
+    "adr": "docs/80-adrs/ADR-066-sgsl-programmatic-interface-responsibility-and-judgment-boundary.md",
+    "prd": "docs/10-prd/PRD-095-sgsl-e3-exemplar.md (v0.3, approved with minor corrections; v0.1 discarded)",
+    "sec_note": null,
+    "exec_spec": null,
+    "dod_gates": null
+  },
+  "scope_authority": "docs/00-vision/agentic-loop/SGSL/00-authority/FIB-software-governance-semantic-layer-AUTHORITATIVE.md (ratified 2026-08-17, corrected 2026-08-29)",
+  "timestamp": "2026-08-31T22:45:00Z"
+}

@@ -1,0 +1,63 @@
+{
+  "prd": "PRD-095",
+  "prd_title": "Software Governance Semantic Layer — Lane 1 v0 Exemplar (e3)",
+  "exec_spec": "docs/21-exec-spec/EXEC-095-sgsl-e3-exemplar.md",
+  "current_phase": 0,
+  "status": "initialized",
+  "completed_workstreams": [],
+  "in_progress_workstreams": [],
+  "pending_workstreams": ["WS0", "WS1", "WS2", "WS3", "WS4", "WS5", "WS6", "WS7", "WS8", "GATE_H9", "WS_EFFICACY"],
+  "dormant_workstreams": [],
+  "artifacts": {},
+  "gates_passed": [],
+  "gates_pending": [
+    "script-test (WS0)",
+    "script-test (WS1)",
+    "script-test (WS2)",
+    "script-test (WS3)",
+    "script-test (WS4)",
+    "script-test (WS5)",
+    "script-test (WS6)",
+    "artifact-review (WS7)",
+    "test-pass (WS8)",
+    "decision-approved (GATE_H9)",
+    "decision-approved (WS_EFFICACY)"
+  ],
+  "gov010_check": "waived:ADR-066 + PRD Appendix A absorbed scaffold/RFC role; narrow single-seam wrapper, no new mechanism decision left open",
+  "gov010_srl_check": "not_applicable",
+  "complexity_prescreen": "full",
+  "fib_s_loaded": false,
+  "write_path_classification": "none",
+  "gate_b_classification": "none",
+  "gate_b_presence": "not_applicable",
+  "gate_a_fidelity": "pass",
+  "srl_preflight": "skipped",
+  "design_authority_routing_deviation": "agentic-harness-authority (not lead-architect), per PRD-095 frontmatter + FIB §16 routing table, identical to EXEC-094 precedent",
+  "executor_deviation_warning": "validate-execution-spec.py emits DEPRECATED-executor_type warnings for executor_type: task-agent (all 11 workstreams incl. WS0). No VALID_SKILLS entry fits pure-Python governance tooling with zero SRM-owned tables/routes/RLS/React surfaces (same gap EXEC-094 hit). Recorded as DEC-095-4 in EXEC-095; flagged to human at approval gate, not silently overridden.",
+  "audit_pass": {
+    "source": "docs/21-exec-spec/exec-095-audit.md",
+    "pass_1_applied_at": "2026-08-31T23:46:00Z",
+    "p0_fixes": [
+      "P0-1: script-test gate command fixed to PYTHONPATH=tools/organism-graph (dotted tools.organism_graph import confirmed to fail — hyphenated dir, no __init__.py)",
+      "P0-2: WS7 split into contract.py (runtime model) + genuine JSON-Schema candidate file + separate examples/ instances; WS8 now validates instances against the schema via jsonschema.Draft202012Validator before GATE_H9 ratifies it",
+      "P0-3: added WS0 (baseline capture) + wired existing-module-containment/no-new-dependencies into Phase 0 and Phase 8 execution_phases (were previously orphaned gate definitions)"
+    ],
+    "c_fixes": [
+      "C1: trace_authority (WS-Opt-A) omitted from v0 entirely; if ever added must be inserted before WS7 and WS8 fully rerun",
+      "C2: get_evidence gained a separate typed claim_type field (DEC-095-5) instead of one namespaced claim_id string",
+      "C3: execution_phases made fully sequential (one workstream per phase), matching DEC-095-1's own text; removed the WS3+WS4/WS5+WS6 parallel pairing that contradicted it",
+      "C5: GATE_H9 and WS_EFFICACY gained human_gate: true"
+    ],
+    "refuted": [
+      "C4: audit claimed AC-1a does not exist in PRD-095 — verified false against the ratified PRD (line 47 AC table row + Appendix D v0.3 changelog entry); AC-1a citations in WS2/WS7 left unchanged, recorded as DEC-095-7"
+    ],
+    "pass_2_applied_at": "2026-08-31T23:52:39Z",
+    "pass_2_p0_fix": "Phase 0's baseline was declared in prose but its gate command only printed hashes to stdout, and Phase 8's gate compared against git HEAD, not against anything Phase 0 recorded. Replaced existing-module-containment/no-new-dependencies with containment-baseline (WS0: redirects git hash-object over 5 core modules + requirements.txt to a .sha sidecar) and containment-comparison (WS8: recomputes and pipes into `diff -` against that sidecar; non-zero exit fails the gate). DEC-095-8.",
+    "pass_2_nits_applied": [
+      "DEC-095-3's 'no schema re-freeze' line disambiguated to specify it means the EXISTING STEWARD-RULING-SCHEMA-v0.yaml, not Gate H9's new semantic_mediation schema",
+      "AC-12 human-review-only enforcement confirmed acceptable by the audit (no parser needed) — no change made"
+    ]
+  },
+  "created_at": "2026-08-31T23:32:47Z",
+  "updated_at": "2026-08-31T23:52:39Z"
+}
