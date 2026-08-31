@@ -392,6 +392,8 @@ Any two red flags from §7 require split or amendment — do not approve.
 
 Explicitly **derived only** (not facts): `visit_financial_summary`, `mtl_gaming_day_summary`, `FACT-VISIT-FINANCIAL-SUMMARY`, `FACT-MTL-PATRON-DAILY-TOTAL`, `FACT-ESTIMATED-DROP`.
 
+`FACT-LOYALTY-BASE-ACCRUAL`'s *valuation authority* question (which site owns the theo/accrual basis — `rpc_close_rating_slip` vs `mint_points_rpc`) is not ADR-052–056 scope; it is `split-brain-authority`'s L-01/L-02 finding, and as of 2026-08-13 carries an org-graph governance ruling with `authority_status: contested`. Route valuation-authority questions there or to `agentic-harness-authority`, not here.
+
 Read `references/fact-registry.md` for authority rules, forbidden uses, and interaction rules per fact type.
 
 ---

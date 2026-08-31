@@ -173,7 +173,7 @@ No AP-5 (map-free parallel canonization) — this audit closes that risk by mapp
 | # | Artifact | Status |
 |---|---|---|
 | 1 | Split-brain diagnosis | ✅ `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` |
-| 2 | Canonicalization Directive | ✅ `LOYALTY-CANONIZATION-REMEDIATION-STRATEGY.md` |
+| 2 | Canonicalization Directive | ⚠️ drafted, not ratified — see note below |
 | 3 | Bounded producer/consumer map | ✅ this register + LANE-SPLITBRAIN |
 | 4 | Cross-domain seam contract | ⚠️ drafted (§9 directive); RS seam not frozen |
 | 5 | Exemplar PRD | ⛔ pending (liability slice) |
@@ -182,6 +182,12 @@ No AP-5 (map-free parallel canonization) — this audit closes that risk by mapp
 | 8 | Expansion plan | ⚠️ phased slices named; not authorized |
 | 9 | Propagation register update | ✅ this file |
 | 10 | Final convergence signoff | ⛔ pending |
+
+**Correction to item 2 (2026-08-16):** previously marked ✅ on the strength of `LOYALTY-CANONIZATION-REMEDIATION-STRATEGY.md` existing. That document is itself `Status: Proposed` — its §6 Required Decisions (ledger/balance/liability/reversal ownership, the fate of `rpc_issue_mid_session_reward` and `current_balance`) were never ratified via ADR. A drafted directive naming what needs freezing is not the same as authority actually frozen, and a program checklist should not conflate the two.
+
+The org-graph governance ruling on edge `e3` (EXEC-094, 2026-08-13, `steward-ruling-loyalty-accrual-governance-v0.yaml`) independently re-derived the same theo/accrual authority question from source — not from this register — and found `authority_status: contested`, `authoritative_site: null`, routing to a new human ADR. That is external, convergent confirmation that item 2 is not actually satisfied.
+
+**Status: open, and not merely pending — blocked.** The ratifying ADR should incorporate the org-graph's governance-binding facts (ADR-039's real lifecycle, the implemented/bypassed posture split, the per-invariant control gaps) rather than be authored blind to them. But the org-graph / Constitutional Graph Steward is not yet a standing part of the agentic harness's normal SDLC flow — EXEC-094 delivered one bounded governance ruling on this exact exemplar and then stopped behind its own FIB §13 gate; further org-graph capability requires a new ratified directive. Finalizing the Loyalty Canonicalization Directive ahead of that integration risks freezing authority against a governance surface whose operating shape in the harness may still change. Route status questions to `agentic-harness-authority`; do not re-mark item 2 ✅ until either the ADR is ratified or the org-graph/harness integration question is itself resolved and the ADR is authored with that surface in view.
 
 ---
 

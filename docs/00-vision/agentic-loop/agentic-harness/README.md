@@ -1,5 +1,7 @@
 # Constitutional Graph Steward — Artifact Index
 
+> **Looking for the bigger picture?** This README indexes the org-graph *build itself*. For how the org-graph fits alongside `split-brain-authority`, `system-canon-propagation-authority`, `tia-canon-authority`, `financial-model-authority`, and the rest of PT-2's remediation skills — the full system, not just this piece — see [`AGENTIC-HARNESS-TOPOLOGY.md`](./AGENTIC-HARNESS-TOPOLOGY.md).
+
 **What this is:** the agentic-harness build that gives the development harness a
 persistent, queryable *organism-level model* of the app, with a **Steward** that
 issues admission rulings before feature work proceeds. Built **outside** the

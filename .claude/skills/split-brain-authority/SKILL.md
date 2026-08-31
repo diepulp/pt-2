@@ -85,6 +85,7 @@ When handed a domain, artifact, bug report, or "these two numbers disagree" ques
 | Term ownership / meaning admission | SRL → `docs/20-architecture/SEMANTIC_RESPONSIBILITY_LAYER.md` |
 | Table/service write ownership | SRM → `docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md` |
 | Program-level propagation — is an exemplar *propagated*, which domain remediates next, expansion-gate / register / cross-domain seam certification | `system-canon-propagation-authority` (root oversight) |
+| Whether a diagnosed fracture already carries an org-graph governance ruling; whether a proposed capability is v0-scope or behind the graph arc's own expansion gate (FIB §16 base-arc / §13 governance) | `agentic-harness-authority` |
 
 **6. Disposition.** Produce one SIGP output: **Semantic Clearance** (coherent, proceed), **Risk Register entry** (deferred with containment), **Canonicalization Directive** (load-bearing, resolve first), or **Block** (halt rollout). Templates live in the SIGP protocol §10–§12. Containment rules — what must *not* happen while a fracture is open — are mandatory for any deferral.
 
@@ -117,13 +118,23 @@ The flow: **SIGP detects → rates → (S3+) Canonicalization Directive → prod
 
 ---
 
+## The Org-Graph Governance Layer (One Exemplar Seam Only)
+
+A fifth, narrower mechanism sits alongside the four-layer stack above. PT-2's **Constitutional Graph Steward** models the system as a graph (organs = bounded contexts, edges = cross-context dependencies, meanings = authored facts) and, since the EXEC-094 retrofit (2026-08-13), can bind a **governance ruling** to one already-diagnosed seam — checking whether a governing ADR's *real* lifecycle status matches its claim, whether the code implements or bypasses it, and whether authority is actually ratified or merely observed-and-agreed (the ADR-065 firewall: `observation_status` and `authority_status` are independent — a ratified diagnosis does not mean authority was assigned to a site).
+
+It is **not a substitute for SIGP** and does not discover fractures. It re-checks, mechanically and on demand, a diagnosis SIGP already produced — so a finding can't quietly be treated as "fixed" without evidence. Route to `agentic-harness-authority` (teacher/router) or `constitutional-graph-steward` (the worker that emits rulings) when you need to know whether an existing SIGP finding still holds against the current code, or whether a proposed capability sits inside v0 or behind that arc's own expansion gates.
+
+**Current coverage: one seam only** — the RS→Loyalty theo/accrual edge (`e3` / `meaning-accrual-basis`), i.e. this skill's own L-01/L-02/L-05/L-07 findings. See the Loyalty entry in `references/remediation-surface.md` §2.2 for the ruling's status.
+
+---
+
 ## The Live Remediation Surface
 
 Two domains remediated (Financial Outbox, TIA). SIGP has already produced **SIGP-001** (post-Wave-2 surface-truth, 8 findings, 2× S4 → directives) and **SIGP-002** (TIA win/loss). Four candidate domains remain, in priority order — evidence, confirmed-vs-suspected status, and the prioritization rationale are in `references/remediation-surface.md`:
 
 1. **MTL / Compliance** — regulatory blast radius; bridge atomicity gap; UI merges compliance + financial writes. *Most urgent.*
 2. **Operational Intelligence (hold%)** — ISSUE-005 hold% computed in two decoupled pipelines; cheapest, clearest win; natural continuation of the TIA exemplar.
-3. **Loyalty** — accrual writes ledger but emits no outbox; promo emits outbox but no ledger; balance-cache vs ledger drift; undefined reversal model.
+3. **Loyalty** — accrual writes ledger but emits no outbox; promo emits outbox but no ledger; balance-cache vs ledger drift; undefined reversal model. A ratified genealogy/RCA and an org-graph governance ruling now exist on this seam's authority question — see `references/remediation-surface.md` §2.2 before treating this as a cold diagnosis.
 4. **Visit vs Rating Slip** — two definitions of "active", no cascading closure; deepest fracture but currently masked by gaming-day rollover.
 
 ---
@@ -147,7 +158,7 @@ Two domains remediated (Financial Outbox, TIA). SIGP has already produced **SIGP
 | `references/remediation-surface.md` | Prioritizing or scoping remediation; need per-candidate evidence (Visit/Rating Slip, Loyalty, MTL, OpsIntel), the legacy-artifact grep map, SIGP-001/002 registers, and ISSUE-005 |
 
 ### External authorities (route here; do not duplicate)
-- Skills: `financial-model-authority`, `tia-canon-authority`, `system-canon-propagation-authority` (program-level oversight — owns the propagation register/map and the expansion gate)
+- Skills: `financial-model-authority`, `tia-canon-authority`, `system-canon-propagation-authority` (program-level oversight — owns the propagation register/map and the expansion gate), `agentic-harness-authority` (org-graph / Constitutional Graph Steward — governance binding over one exemplar seam; teacher/router, does not diagnose), `constitutional-graph-steward` (the worker skill that emits the ruling)
 - `docs/70-governance/SIGP/SEMANTIC_INTEGRITY_GOVERNANCE_PROTOCOL.md` — the diagnostic protocol (passes, severity, templates)
 - `docs/70-governance/feature-intake/FEATURE-CLASSIFICATION-AND-TRANSPORT-SELECTION-STANDARD.md` — the front-door standard (ADR-058)
 - `docs/20-architecture/SEMANTIC_RESPONSIBILITY_LAYER.md` — the meaning ledger
