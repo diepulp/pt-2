@@ -1,0 +1,326 @@
+status: contested
+governance_axis: authority
+subject: stabilize loyalty accrual
+seam_id: e3
+affected_organs:
+- rating-slip-service
+- loyalty-service
+affected_edges:
+- id: e3
+  from: loyalty-service
+  to: rating-slip-service
+  type: consumes
+  constitutional: true
+  arrow_convention: consumes = consumer->producer; data flows producer->consumer (RatingSlip->Loyalty)
+affected_meanings:
+- id: meaning-accrual-basis
+  authors:
+  - loyalty-service
+  - rating-slip-service
+  contested: true
+  classification: split_brain_fracture
+implicated_invariants:
+- inv-01
+- inv-09
+governance_state:
+  obligation_status: absent
+  temporal_posture: live estimate -> settled movement
+  failure_visibility: incomplete
+  recovery_owner: null
+  governing_decisions:
+  - decision_id: ADR-039
+    path: docs/80-adrs/ADR-039-measurement-layer.md
+    anchor: §D3 — computed_theo_cents Materialized at Slip Close
+    normalized_effect: theo_materialized_at_close
+    lifecycle: approved_conditional
+    lifecycle_verbatim: Approved (conditional — see Approval Conditions)
+    implementation_posture:
+    - posture: implemented
+      evidence_path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+      evidence_anchor: 114-124
+      observation_status: ratified
+    - posture: bypassed
+      evidence_path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+      evidence_anchor: 270-276
+      observation_status: ratified
+authority_state:
+  observation_status: ratified
+  authority_status: contested
+  authoritative_site: null
+  authority_site_facts:
+    meaning: meaning-accrual-basis
+    authority_scope: loyalty-accrual-theo-basis
+    observation_status: ratified
+    authority_status: contested
+    authoritative_site: null
+    observed_competing_sites:
+    - site: rpc_close_rating_slip
+      behavior: Computes theo at close and materializes it to computed_theo_cents
+      evidence_path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+      evidence_anchor: 114-124
+    - site: mint_points_rpc
+      behavior: Recomputes theo from the snapshot instead of consuming the materialized
+        value
+      evidence_path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+      evidence_anchor: 270-276
+    provenance: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§5
+      (root cause) / §7 (missing-control class)
+    ratified_by: null
+    superseded_by: null
+control_coverage:
+- invariant_id: inv-one-theo-authority
+  required_controls:
+  - A single named owner declared for the theo derived fact, AND subordinated — new
+    sites consume the owner, never recompute (RCA §7.1)
+  - Shared golden theo vectors across the TS and SQL implementations, so the two computation
+    surfaces cannot silently diverge (RCA §7.2)
+  bound_evidence: []
+  control_gaps:
+  - No owner is declared for theo; the close RPC and the mint RPC each compute it
+    independently
+  - No shared golden vectors bind lib/theo.ts to calculate_theo_from_snapshot
+  gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§7 —
+    The missing control class (items 1, 2)
+  statement: 'One theo owner: theo is computed by a single named owner, and every
+    other site consumes that owner''s value rather than recomputing it.'
+- invariant_id: inv-durable-close-to-accrual-obligation
+  required_controls:
+  - close-and-accrue declared as ONE obligation rather than two independently-failing
+    steps (RCA §7.1)
+  - A reconciliation test asserting computed_theo_cents <=> minted points (RCA §7.2)
+  - A recurring sweep for closed-but-unaccrued slips (RCA §7.2)
+  - A settlement_state representation making a failed settlement distinguishable on
+    disk from a successful one (RCA §7.3)
+  bound_evidence: []
+  control_gaps:
+  - No reconciliation test binds materialized theo to minted points
+  - No sweep detects closed-unaccrued slips
+  - No settlement_state column exists; a failed settlement is on-disk-identical to
+    success
+  - ADR-039 wrote the discrepancy query as a COMMENT at 20260307114918:124 and never
+    built it as a gate — the control was articulated and not implemented
+  gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§7 —
+    The missing control class (items 1, 2, 3)
+  statement: 'Close-and-accrue is one durable obligation: a closed slip either produces
+    its accrual or produces a visible failure — never a silent nothing.'
+- invariant_id: inv-ledger-balance-conservation
+  required_controls:
+  - The ledger declared the sole balance authority (RCA §7.1)
+  - A generated column or trigger enforcing balance = SUM(ledger) (RCA §7.2)
+  bound_evidence:
+  - docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix — Baseline
+    (append-only ledger RLS, 20251213003000:224-236)
+  control_gaps:
+  - The append-only RLS protects ledger IMMUTABILITY, not balance CONSERVATION — a
+    cached balance may still diverge without violating it
+  - No generated column, trigger, or fitness function enforces balance = SUM(ledger);
+    the invariant exists only as prose
+  gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§5 (missing-control
+    substrate) / §7 (items 1, 2)
+  statement: 'balance = SUM(ledger): the ledger is the sole balance authority, and
+    any cached or derived balance must be conserved against it.'
+findings:
+- focus_ref: inv-one-theo-authority
+  status: insufficient_evidence
+  source: control_coverage
+  bound_evidence: []
+  gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§7 —
+    The missing control class (items 1, 2)
+  detail:
+    invariant_id: inv-one-theo-authority
+    required_controls:
+    - A single named owner declared for the theo derived fact, AND subordinated —
+      new sites consume the owner, never recompute (RCA §7.1)
+    - Shared golden theo vectors across the TS and SQL implementations, so the two
+      computation surfaces cannot silently diverge (RCA §7.2)
+    bound_evidence: []
+    control_gaps:
+    - No owner is declared for theo; the close RPC and the mint RPC each compute it
+      independently
+    - No shared golden vectors bind lib/theo.ts to calculate_theo_from_snapshot
+    gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§7
+      — The missing control class (items 1, 2)
+    statement: 'One theo owner: theo is computed by a single named owner, and every
+      other site consumes that owner''s value rather than recomputing it.'
+- focus_ref: inv-durable-close-to-accrual-obligation
+  status: insufficient_evidence
+  source: control_coverage
+  bound_evidence: []
+  gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§7 —
+    The missing control class (items 1, 2, 3)
+  detail:
+    invariant_id: inv-durable-close-to-accrual-obligation
+    required_controls:
+    - close-and-accrue declared as ONE obligation rather than two independently-failing
+      steps (RCA §7.1)
+    - A reconciliation test asserting computed_theo_cents <=> minted points (RCA §7.2)
+    - A recurring sweep for closed-but-unaccrued slips (RCA §7.2)
+    - A settlement_state representation making a failed settlement distinguishable
+      on disk from a successful one (RCA §7.3)
+    bound_evidence: []
+    control_gaps:
+    - No reconciliation test binds materialized theo to minted points
+    - No sweep detects closed-unaccrued slips
+    - No settlement_state column exists; a failed settlement is on-disk-identical
+      to success
+    - ADR-039 wrote the discrepancy query as a COMMENT at 20260307114918:124 and never
+      built it as a gate — the control was articulated and not implemented
+    gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§7
+      — The missing control class (items 1, 2, 3)
+    statement: 'Close-and-accrue is one durable obligation: a closed slip either produces
+      its accrual or produces a visible failure — never a silent nothing.'
+- focus_ref: inv-ledger-balance-conservation
+  status: non_conformant
+  source: control_coverage
+  bound_evidence:
+  - docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix — Baseline
+    (append-only ledger RLS, 20251213003000:224-236)
+  gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§5 (missing-control
+    substrate) / §7 (items 1, 2)
+  detail:
+    invariant_id: inv-ledger-balance-conservation
+    required_controls:
+    - The ledger declared the sole balance authority (RCA §7.1)
+    - A generated column or trigger enforcing balance = SUM(ledger) (RCA §7.2)
+    bound_evidence:
+    - docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix — Baseline
+      (append-only ledger RLS, 20251213003000:224-236)
+    control_gaps:
+    - The append-only RLS protects ledger IMMUTABILITY, not balance CONSERVATION —
+      a cached balance may still diverge without violating it
+    - No generated column, trigger, or fitness function enforces balance = SUM(ledger);
+      the invariant exists only as prose
+    gap_source: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#§5
+      (missing-control substrate) / §7 (items 1, 2)
+    statement: 'balance = SUM(ledger): the ledger is the sole balance authority, and
+      any cached or derived balance must be conserved against it.'
+- focus_ref: implemented
+  status: conformant
+  source: implementation_posture
+  bound_evidence:
+  - path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+    anchor: 114-124
+  gap_source: null
+  detail:
+    posture: implemented
+    evidence_path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+    evidence_anchor: 114-124
+    observation_status: ratified
+- focus_ref: bypassed
+  status: non_conformant
+  source: implementation_posture
+  bound_evidence:
+  - path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+    anchor: 270-276
+  gap_source: null
+  detail:
+    posture: bypassed
+    evidence_path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+    evidence_anchor: 270-276
+    observation_status: ratified
+- focus_ref: rpc_close_rating_slip
+  status: conformant
+  source: observed_competing_sites
+  bound_evidence:
+  - path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+    anchor: 114-124
+  gap_source: null
+  detail:
+    site: rpc_close_rating_slip
+    behavior: Computes theo at close and materializes it to computed_theo_cents
+    evidence_path: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql
+    evidence_anchor: 114-124
+- focus_ref: mint_points_rpc
+  status: conformant
+  source: observed_competing_sites
+  bound_evidence:
+  - path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+    anchor: 270-276
+  gap_source: null
+  detail:
+    site: mint_points_rpc
+    behavior: Recomputes theo from the snapshot instead of consuming the materialized
+      value
+    evidence_path: supabase/migrations/20260318131945_snapshot_rounding_policy.sql
+    evidence_anchor: 270-276
+constraint_findings:
+- source: ac3_authority_pin
+  channel: note
+  message: authoritative_site is null — authority unresolved, as ADR-065 expects
+evidence:
+- loyalty-service -[consumes]-> rating-slip-service (e3)
+- loyalty-service -[authors]-> meaning-accrual-basis (loyalty-service--authors-->meaning-accrual-basis)
+- rating-slip-service -[authors]-> meaning-accrual-basis (rating-slip-service--authors-->meaning-accrual-basis)
+- edge:e3 -[fractures]-> f-1
+- f-1 -[violates]-> inv-01 (f-1--violates-->inv-01)
+- f-1 -[violates]-> inv-09 (f-1--violates-->inv-09)
+- node:loyalty-service -[fractures]-> f-1
+- node:loyalty-service -[fractures]-> f-2
+- loyalty-service -[deferred_to]-> deferred-balance-projection (loyalty-service--deferred_to-->deferred-balance-projection)
+- loyalty-service -[deferred_to]-> deferred-issuance (loyalty-service--deferred_to-->deferred-issuance)
+- loyalty-service -[deferred_to]-> deferred-liability (loyalty-service--deferred_to-->deferred-liability)
+derivation_provenance:
+  capability: query_governance
+  request_mapping: curated_v0
+  graph_version: 0.1.0
+  ruling_schema_version: 0.1.0
+derivation_record:
+  capability_invoked: semantic_mediation
+  derivation_rule_id: DEC-094-4
+  rule_version: 0.1.0
+  graph_version: 0.1.0
+boundary_limitations:
+  known_fractures:
+  - f-1
+  - f-2
+  observed_sibling_hazards:
+  - e7
+  - e10
+  - e13
+  - e17
+  - e18
+human_decision_requirement:
+  required: true
+  triggers:
+  - contested_or_unratified_authority
+  - frozen_decision_conflict
+  - ownership_or_semantics_unestablished
+  reason: requires_skill_judgment
+permitted_sdlc_routes:
+- ADR
+- investigation
+required_sdlc_artifact: ADR
+selected_route_reason: 'ADR, selected from the mechanically-derived permitted set
+  [ADR, investigation]. The set is derived by the graph; this selection is the ruling''s
+  own judgment, made on what each artifact class can DISCHARGE rather than on severity.
+
+  `investigation` is genuinely permitted and was genuinely considered: inv-one-theo-authority
+  and inv-durable-close-to-accrual-obligation each carry control_gaps with empty bound_evidence,
+  and an investigation is precisely the artifact that binds evidence to an unevidenced
+  control surface. It is NOT selected because it cannot exit the state this ruling
+  routes. ADR-065:51 makes `observation_status` and `authority_status` independent
+  dimensions, and an investigation yields an OBSERVATION. The observation limb is
+  already discharged here — `observation_status: ratified` on the authority site and
+  on both implementation postures, with every gap_source citing a ratified RCA finding.
+  A further investigation would re-establish what is already ratified while leaving
+  `authority_status: contested` exactly where it stands.
+
+  The affirmative ground is ADR-065:67 (Consequences, "Boundary preserved"), which
+  states that "Any future ratification of the authoritative site is a separate human
+  act (a new ADR), not a graph inference." That sentence is what supports routing
+  to ADR — and §4 is NOT. ADR-065:57 (§4) names the PERMITTED SET, routing "to [ADR,
+  investigation] with no site named", and deliberately does not select between them;
+  ADR-065:73 (Non-Goals) disclaims resolving whether the audit finding constitutes
+  ratification of an authority, stating it "ratifies observed sites only". Citing
+  §4 as authority for "only an ADR discharges this gap" would claim more than §4 says,
+  so it is not cited for that.
+
+  The frozen_decision_conflict trigger points the same way: a conflict between a decision
+  frozen short of `accepted` and a ratified `bypassed` posture contradicting it cannot
+  be closed by further implementation or further observation, only by amending or
+  superseding the decision — which is decision-class work.
+
+  Naming ADR names the VENUE for the authority question. It is not a prediction of
+  that question''s answer, and no site is named or implied by this selection.'
+admissibility_decision: null
+next_capability: null

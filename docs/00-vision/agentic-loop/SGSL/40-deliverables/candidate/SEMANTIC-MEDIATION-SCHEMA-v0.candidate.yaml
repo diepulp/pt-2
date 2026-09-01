@@ -1,0 +1,517 @@
+# SEMANTIC-MEDIATION-SCHEMA-v0.candidate — the CANDIDATE contract shape for a
+# `SemanticMediationResult` instance (`tools/organism-graph/sgsl/contract.py`).
+#
+# RE-RATIFICATION CYCLE (post-H9, pre-WS_EFFICACY): Gate H9 originally
+# ratified this contract WITHOUT `affected_organs`/`affected_edges`/
+# `affected_meanings`/`implicated_invariants`. A human efficacy-review pass
+# found these four facts — literally required by PRD-095's own AC-1/AC-2
+# rows against the pre-Lane-1 steward_ruling oracles — had no typed home
+# anywhere in the shipped contract. This candidate now diverges from the
+# CURRENTLY-ratified canonical file (`../SEMANTIC-MEDIATION-SCHEMA-v0.yaml`)
+# by exactly those four additive properties. Same protocol as the original
+# Gate H9: an EXEC agent may prepare and validate this amended candidate;
+# only a human may re-ratify it (see the ratification record's addendum for
+# the vote).
+#
+# *** CANDIDATE, NOT AUTHORITATIVE (AC-11). ***
+# This file lives under `40-deliverables/candidate/`, NOT the canonical
+# `40-deliverables/` path. Nothing in this build treats it as ratified. Only a
+# human, at Gate H9 (EXEC-095, PRD-095 §2 item 4 / Appendix A item 5), may
+# ratify it — an EXEC agent may prepare and validate this candidate (as WS7/
+# WS8 do) but may never self-authorize copying it to the canonical
+# `40-deliverables/SEMANTIC-MEDIATION-SCHEMA-v0.yaml` path. Until that human
+# act occurs, every reference to `semantic_mediation` anywhere in code or docs
+# remains labeled "candidate."
+#
+# EXEC-095 WS7 (audit P0-2 fix): a schema and a serialized instance are
+# different artifacts. This file is the ACTUAL machine-validation JSON Schema
+# describing what a `SemanticMediationResult` is allowed to contain — the
+# thing Gate H9 ratifies — never a dump of one example instance. The two
+# canonical example instances this same workstream produces
+# (`examples/semantic-mediation-e3-contested.yaml`,
+# `examples/semantic-mediation-e3-settled.yaml`) are SEPARATE artifacts,
+# validated AGAINST this schema (WS8), never confused with it.
+#
+# Mirrors this repository's own established pattern for exactly this
+# distinction — `../../../agentic-harness/40-deliverables/
+# STEWARD-RULING-SCHEMA-v0.yaml` (a genuine Draft 2020-12 JSON Schema
+# document, `$schema`/`type`/`properties`/`required`), validated by
+# `steward_report.py:753` (`Draft202012Validator(schema)`) against a
+# serialized `steward_ruling` INSTANCE — never the reverse. Same header-
+# comment + structural convention, applied to the new `semantic_mediation`
+# contract.
+#
+# Expressed as JSON Schema (Draft 2020-12) in YAML, exactly like the sibling
+# ruling schema, so `SemanticMediationResult` instances are machine-
+# validatable via `jsonschema.Draft202012Validator` (already a pinned
+# dependency, `requirements.txt`: `jsonschema>=4.0` — no new dependency added
+# by this workstream).
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "SEMANTIC-MEDIATION-SCHEMA-v0.candidate"
+title: semantic_mediation
+description: >
+  CANDIDATE (not authoritative — AC-11) contract for a `SemanticMediationResult`
+  — the fuller "semantic mediation" envelope (FIB §6.9's illustrative shape,
+  corrected) that unifies what `query_governance` and `evaluate_seam` (EXEC-095
+  WS1/WS2) separately expose over the one curated `e3` seam. Bounded by FIB
+  §6.2's nine required-separation concerns (subject/focus, governance state,
+  authority state, findings, evidence, derivation provenance, boundary/
+  limitations, human-decision requirement, advisory next capability) and by
+  FIB §6.9's own correction: `control_coverage` and `authority_site_facts`
+  are NEVER merged into one combined `result` object, and the existing
+  `permitted_sdlc_routes` / `required_sdlc_artifact` / `selected_route_reason`
+  three-way split is preserved rather than collapsed into a single
+  `next_capability` field.
+type: object
+additionalProperties: false
+
+$defs:
+  # The seven-state governed-uncertainty taxonomy (PRD-095 Appendix C / WS6's
+  # `sgsl.contract.GovernedState`). Reused for both the envelope-level `status`
+  # and each finding's own `status`.
+  governed_state:
+    type: string
+    enum:
+      - unsupported_scope
+      - internal_failure
+      - contested
+      - insufficient_evidence
+      - conformant
+      - non_conformant
+      - invalid_request
+
+  # FIB §9.1 exemplar-pair vocabulary — which of the two independently
+  # decidable governance questions this envelope answers about the same `e3`
+  # seam ("query the same seam along different governance axes").
+  governance_axis:
+    type: string
+    enum: [authority, admission]
+
+  # Mirrors `STEWARD-RULING-SCHEMA-v0.yaml`'s own `admissibility.decision`
+  # enum. HISTORICAL/SOURCE ONLY on this contract — see
+  # `admissibility_decision`'s own property description below.
+  admissibility_decision:
+    type: string
+    enum: [admit, admit_with_containment, requires_decision, defer]
+
+  # Post-ratification remediation (efficacy-review gap, closed pre-
+  # WS_EFFICACY) — mirrors `steward_report.build_ruling`'s own
+  # `affected_edges[]` shape exactly (id/from/to/type/constitutional,
+  # `arrow_convention` present only when `type == "consumes"`).
+  affected_edge:
+    type: object
+    additionalProperties: false
+    required: [id, from, to, type, constitutional]
+    properties:
+      id: { type: string }
+      from: { type: string }
+      to: { type: string }
+      type: { type: string }
+      constitutional: { type: boolean }
+      arrow_convention: { type: string }
+
+  # Mirrors `build_ruling`'s own `affected_meanings[]` shape exactly.
+  affected_meaning:
+    type: object
+    additionalProperties: false
+    required: [id, authors, contested, classification]
+    properties:
+      id: { type: string }
+      authors:
+        type: array
+        items: { type: string }
+      contested: { type: boolean }
+      classification: { type: string }
+
+  evidence_binding:
+    type: object
+    additionalProperties: true
+    description: >
+      One `{path, anchor}`-shaped citation, verbatim from an existing
+      `steward_report.py` evidence block (`bound_evidence` / `gap_source` /
+      `evidence` entries). `additionalProperties: true` because this block is
+      echoed as-is from several non-uniform existing sources (ADR-066:
+      exposes, normalizes) rather than re-shaped into one closed vocabulary.
+    properties:
+      path: { type: [string, "null"] }
+      anchor: { type: [string, "null"] }
+
+  governance_state:
+    type: object
+    additionalProperties: false
+    required:
+      - obligation_status
+      - temporal_posture
+      - failure_visibility
+      - recovery_owner
+      - governing_decisions
+    properties:
+      obligation_status: { type: [string, "null"] }
+      temporal_posture: { type: [string, "null"] }
+      failure_visibility: { type: [string, "null"] }
+      recovery_owner: { type: [string, "null"] }
+      governing_decisions:
+        type: array
+        items: { type: object }
+        description: >
+          Mirrored verbatim from `STEWARD-RULING-SCHEMA-v0.yaml`'s own
+          `governing_decisions[]` (decision_id/path/anchor/normalized_effect/
+          lifecycle/implementation_posture) — not re-declared item-by-item
+          here to avoid a second, independently-maintained copy of that
+          schema fragment (C5: one rule, one owner).
+
+  authority_state:
+    type: object
+    additionalProperties: false
+    required:
+      - observation_status
+      - authority_status
+      - authoritative_site
+      - authority_site_facts
+    properties:
+      observation_status:
+        type: [string, "null"]
+        enum: [ratified, unratified, null]
+      authority_status:
+        type: [string, "null"]
+        enum: [ratified, contested, provisional, null]
+      authoritative_site:
+        type: [string, "null"]
+        description: >
+          MUST be null while authority_status is contested (ADR-065; mirrors
+          `STEWARD-RULING-SCHEMA-v0.yaml`'s own `authoritative_site` rule).
+      authority_site_facts:
+        type: object
+        additionalProperties: true
+        description: >
+          The ADR-065 firewall block, echoed verbatim from the wrapped
+          ruling's own `authority_site_facts` (see
+          `STEWARD-RULING-SCHEMA-v0.yaml#/properties/authority_site_facts`
+          for its full shape) — kept as its OWN nested block, never merged
+          with the top-level `control_coverage` property below (FIB §6.9's
+          own correction).
+
+  finding:
+    type: object
+    additionalProperties: false
+    required: [focus_ref, status, source, bound_evidence, gap_source, detail]
+    properties:
+      focus_ref:
+        type: [string, "null"]
+        description: >
+          Uniform per-finding subject binding (FIB §6.3 — W3C SHACL
+          `sh:focusNode` / Neo4j GraphRAG `RetrieverResultItem` precedent).
+      status: { $ref: "#/$defs/governed_state" }
+      source:
+        type: string
+        enum: [control_coverage, implementation_posture, observed_competing_sites]
+      bound_evidence:
+        type: array
+        items:
+          anyOf:
+            - { type: string }
+            - { $ref: "#/$defs/evidence_binding" }
+        description: >
+          MAY be empty — an empty array is itself a finding
+          (`status: insufficient_evidence`), never an omission (AC-4/AC-9).
+          Items are plain path#anchor STRINGS when `source ==
+          "control_coverage"` (that source's own `bound_evidence[]` shape,
+          `STEWARD-RULING-SCHEMA-v0.yaml`) or `{path, anchor}` OBJECTS for
+          the other two sources (`implementation_posture` /
+          `observed_competing_sites`) — never re-shaped into one convention,
+          per `Finding`'s own docstring (`sgsl/contract.py`).
+      gap_source:
+        type: [string, "null"]
+        description: >
+          `control_coverage`'s own path#anchor citation string for why a gap
+          is asserted; `null` for the other two sources, which carry no such
+          concept.
+      detail:
+        type: object
+        additionalProperties: true
+        description: "The underlying source entry's full content, verbatim."
+
+  constraint_finding:
+    type: object
+    additionalProperties: false
+    required: [source, channel, message]
+    properties:
+      source:
+        type: string
+        enum: [ac4_route_contract, ac3_authority_pin]
+      channel:
+        type: string
+        enum: [error, human_decision_trigger, review_obligation, note]
+      message: { type: string }
+
+  derivation_provenance:
+    type: object
+    additionalProperties: false
+    required: [capability, request_mapping, graph_version, ruling_schema_version]
+    properties:
+      capability: { type: [string, "null"] }
+      request_mapping: { type: [string, "null"] }
+      graph_version: { type: [string, "null"] }
+      ruling_schema_version: { type: [string, "null"] }
+
+  derivation_record:
+    type: object
+    additionalProperties: false
+    required: [capability_invoked, derivation_rule_id, rule_version, graph_version]
+    description: >
+      FIB §6.4's required derivation-record shape (capability invoked,
+      deterministic rule/constraint identifier, rule/graph version) —
+      `sgsl.contract.DerivationRecord`, constructed by
+      `sgsl/derivation.py:build_derivation_record`.
+    properties:
+      capability_invoked: { type: string }
+      derivation_rule_id: { type: string }
+      rule_version: { type: [string, "null"] }
+      graph_version: { type: [string, "null"] }
+
+  boundary_limitations:
+    type: object
+    additionalProperties: false
+    required: [known_fractures, observed_sibling_hazards]
+    properties:
+      known_fractures:
+        type: array
+        items: { type: string }
+      observed_sibling_hazards:
+        type: array
+        items: { type: string }
+
+  human_decision_requirement:
+    type: object
+    additionalProperties: false
+    required: [required, triggers, reason]
+    properties:
+      required: { type: boolean }
+      triggers:
+        type: array
+        items:
+          type: string
+          enum:
+            - contested_or_unratified_authority
+            - frozen_decision_conflict
+            - ownership_or_semantics_unestablished
+      reason:
+        type: [string, "null"]
+        description: >
+          MAY be the literal string `"requires_skill_judgment"` — this
+          contract's own judgment-tier sentinel, mirroring
+          `STEWARD-RULING-SCHEMA-v0.yaml`'s `$defs/skill_sentinel` — when the
+          wrapped ruling has not yet been adjudicated by a human/skill.
+
+required:
+  - status
+  - governance_axis
+  - subject
+  - seam_id
+  - affected_organs
+  - affected_edges
+  - affected_meanings
+  - implicated_invariants
+  - governance_state
+  - authority_state
+  - control_coverage
+  - findings
+  - constraint_findings
+  - evidence
+  - derivation_provenance
+  - derivation_record
+  - boundary_limitations
+  - human_decision_requirement
+  - permitted_sdlc_routes
+  - required_sdlc_artifact
+  - selected_route_reason
+  - admissibility_decision
+  - next_capability
+
+properties:
+
+  status:
+    $ref: "#/$defs/governed_state"
+    description: >
+      Envelope-level status (WS6's seven-state taxonomy). Defaults to
+      `internal_failure` (fail-closed) at every real `sgsl` construction
+      site; every real result passes this explicitly.
+
+  governance_axis:
+    anyOf:
+      - { $ref: "#/$defs/governance_axis" }
+      - { type: "null" }
+    description: >
+      FIB §9.1 — which of the two independently-decidable governance
+      questions this envelope answers about the SAME `e3` seam: `authority`
+      (who owns `meaning-accrual-basis`; currently contested) or `admission`
+      (was this diagnostic slice admitted, and under what containment;
+      already settled by the base arc as `admit_with_containment`). Both
+      values query the identical seam along different axes — this is never a
+      second seam, edge, or meaning (FIB §7).
+
+  subject:
+    type: [string, "null"]
+    description: "query_governance's own focus identifier (the curated request label)."
+
+  seam_id:
+    type: [string, "null"]
+    description: "evaluate_seam's own focus identifier (the curated edge id, e.g. \"e3\")."
+
+  affected_organs:
+    type: array
+    items: { type: string }
+    description: >
+      Post-ratification remediation (efficacy-review gap, closed pre-
+      WS_EFFICACY) — verbatim from `query_governance`'s own `ruling`
+      dict (`steward_report.build_ruling`'s `affected_organs`), producer
+      before consumer per affected edge. `evaluate_seam` is seam-scoped and
+      never computes this; it is always `[]` when this envelope wraps
+      `evaluate_seam`'s facts only.
+
+  affected_edges:
+    type: array
+    items: { $ref: "#/$defs/affected_edge" }
+    description: >
+      Verbatim from `query_governance`'s own `ruling.affected_edges`. Empty
+      when this envelope wraps `evaluate_seam`'s facts only (see
+      `affected_organs` above).
+
+  affected_meanings:
+    type: array
+    items: { $ref: "#/$defs/affected_meaning" }
+    description: >
+      Verbatim from `query_governance`'s own `ruling.affected_meanings`.
+      Empty when this envelope wraps `evaluate_seam`'s facts only.
+
+  implicated_invariants:
+    type: array
+    items: { type: string }
+    description: >
+      Verbatim from `query_governance`'s own `ruling.implicated_invariants`
+      — the constitutional-graph fracture-violates invariant set (e.g.
+      `inv-01`, `inv-09`). NOT the same namespace as `control_coverage[]`'s
+      own named invariants (`inv-one-theo-authority`, etc.) — never conflate
+      the two. Empty when this envelope wraps `evaluate_seam`'s facts only.
+
+  governance_state: { $ref: "#/$defs/governance_state" }
+
+  authority_state: { $ref: "#/$defs/authority_state" }
+
+  control_coverage:
+    type: array
+    items:
+      type: object
+      additionalProperties: true
+      required: [invariant_id, required_controls, bound_evidence, control_gaps, gap_source]
+      properties:
+        invariant_id: { type: string }
+        statement: { type: string }
+        required_controls:
+          type: array
+          items: { type: string }
+        bound_evidence:
+          type: array
+          items: { type: string }
+          description: "MAY be empty — an empty array is a finding, not an omission."
+        control_gaps:
+          type: array
+          items: { type: string }
+        gap_source: { type: [string, "null"] }
+    description: >
+      A SEPARATE top-level block, verbatim from the wrapped ruling's own
+      `control_coverage[]` — NEVER merged with `authority_state`'s nested
+      `authority_site_facts` into one combined `result` object (FIB §6.9's
+      own correction; `SGSL-CAPABILITY-GAP-MAP.md` §2.1). There is
+      deliberately no `controlled`/`satisfied` value anywhere in this
+      contract: binding-present != binding-correct.
+
+  findings:
+    type: array
+    items: { $ref: "#/$defs/finding" }
+
+  constraint_findings:
+    type: array
+    items: { $ref: "#/$defs/constraint_finding" }
+    description: >
+      `evaluate_seam`'s wrapped `validate_governance.py` constraint findings
+      (AC-3 authority pin, AC-4 route contract), channel-tagged, verbatim.
+
+  evidence:
+    type: array
+    items: {}
+    description: >
+      `query_governance`'s `traversal_evidence`, verbatim — a list of
+      evidence-path strings (the path IS the justification; directive §6).
+      Untyped items (`{}`) because the existing source (`sgsl.contract.
+      QueryGovernanceResult.evidence`) already carries this as a plain list
+      without a further-typed item schema; this candidate does not invent
+      one that does not already exist upstream.
+
+  derivation_provenance: { $ref: "#/$defs/derivation_provenance" }
+
+  derivation_record:
+    anyOf:
+      - { $ref: "#/$defs/derivation_record" }
+      - { type: "null" }
+
+  boundary_limitations: { $ref: "#/$defs/boundary_limitations" }
+
+  human_decision_requirement: { $ref: "#/$defs/human_decision_requirement" }
+
+  permitted_sdlc_routes:
+    type: array
+    items:
+      type: string
+      enum: [FIB, scaffold, ADR, PRD, investigation, no_action]
+    description: >
+      MECHANICAL and DERIVED (`derive_permitted_sdlc_routes`) — the routes
+      the graph PERMITS. The SET, never the selection.
+
+  required_sdlc_artifact:
+    anyOf:
+      - type: string
+        enum: [FIB, scaffold, ADR, PRD, investigation, no_action]
+      - const: requires_skill_judgment
+      - type: "null"
+    description: >
+      HISTORICAL/SOURCE ONLY (AC-1a). Present only when this envelope wraps
+      `query_governance`'s own already-ratified historical ruling (echoing
+      that ruling's judgment-tier selection, or its unadjudicated
+      `requires_skill_judgment` sentinel); `null` when this envelope is built
+      from `evaluate_seam`'s mechanical-only facts, which never select a
+      route at all (AC-8) — `EvaluateSeamResult` itself has no field capable
+      of holding one.
+
+  selected_route_reason:
+    anyOf:
+      - type: string
+      - const: requires_skill_judgment
+      - type: "null"
+    description: >
+      HISTORICAL/SOURCE ONLY (AC-1a) — the same posture as
+      `required_sdlc_artifact` above. Never authored by any `sgsl` capability;
+      `evaluate_seam`'s own result never carries this field in any form, at
+      any workstream, present or future.
+
+  admissibility_decision:
+    anyOf:
+      - { $ref: "#/$defs/admissibility_decision" }
+      - { type: "null" }
+    description: >
+      HISTORICAL/SOURCE ONLY, the same posture as `selected_route_reason`.
+      No capability in `tools/organism-graph/sgsl/` computes an admissibility
+      decision mechanically — `steward_report.build_ruling` always stubs this
+      judgment-tier field with the `requires_skill_judgment` sentinel. The
+      only concrete value ever ratified on the record for `e3` is the base
+      arc's own `admit_with_containment` (FIB §9.1's settled-admission
+      exemplar), echoed here, never invented.
+
+  next_capability:
+    type: [string, "null"]
+    description: >
+      Advisory only (FIB §5.2/§6.8) — identifies the KIND of capability
+      needed next for a future Lane 2 consumer. Never schedules, invokes, or
+      selects a concrete downstream agent on its own, and never replaces the
+      `permitted_sdlc_routes` / `required_sdlc_artifact` / `selected_route_
+      reason` three-way split above.

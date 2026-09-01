@@ -100,16 +100,16 @@ Re-derived here, not cited from PRD-094, per PRD-094's own recorded non-preceden
 
 ## 8. Definition of Done
 
-- [ ] AC-1…AC-12 all verifiable and green.
-- [ ] Every Appendix B workstream carries its ADR-066 verb tag and existing-symbol mapping; DA/review confirms none crosses into "chooses/ratifies/introduces a new governance decision."
-- [ ] Zero edits to any existing `tools/organism-graph/` module (AC-10).
-- [ ] `evaluate_seam`'s shipped type has no field capable of expressing a selected route (AC-8).
-- [ ] `get_evidence`'s `claim_id` is a semantic identifier, never a bare positional path (Appendix A item 2).
-- [ ] Per-finding `insufficient_evidence` is never auto-collapsed to envelope-level status (AC-4/AC-9).
-- [ ] `check_conformance` explicitly deferred with reason on the record.
-- [ ] Gate H9 (schema ratification) passed as a human act, sequenced after WS8, before efficacy review — not completed by an implementation agent.
-- [ ] Human efficacy review accepts both exemplars against P1–P6.
-- [ ] DA review passed (no unresolved P0).
+- [x] AC-1…AC-12 all verifiable and green.
+- [x] Every Appendix B workstream carries its ADR-066 verb tag and existing-symbol mapping; DA/review confirms none crosses into "chooses/ratifies/introduces a new governance decision."
+- [x] Zero edits to any existing `tools/organism-graph/` module (AC-10).
+- [x] `evaluate_seam`'s shipped type has no field capable of expressing a selected route (AC-8).
+- [x] `get_evidence`'s `claim_id` is a semantic identifier, never a bare positional path (Appendix A item 2).
+- [x] Per-finding `insufficient_evidence` is never auto-collapsed to envelope-level status (AC-4/AC-9).
+- [x] `check_conformance` explicitly deferred with reason on the record.
+- [x] Gate H9 (schema ratification) passed as a human act, sequenced after WS8, before efficacy review — not completed by an implementation agent. Re-ratified 2026-09-01 (efficacy-review oracle-congruence gap: 4 fields added).
+- [x] Human efficacy review accepts both exemplars against P1–P6. Accepted 2026-09-01, after independent oracle-congruence verification surfaced and closed a real gap (see ratification record Addendum 2).
+- [x] DA review passed (no unresolved P0). All 3 findings (A/B/C) resolved 2026-09-01.
 
 ## 9. Handoff
 
