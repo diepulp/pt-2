@@ -58,6 +58,26 @@
       "AC-12 human-review-only enforcement confirmed acceptable by the audit (no parser needed) — no change made"
     ]
   },
+  "approval": {
+    "approved": true,
+    "approved_at": "2026-08-31T23:58:00Z",
+    "basis": "Two devils-advocate audit passes applied and re-validated GREEN (structural + governance, 11 pre-existing task-agent-deprecation warnings only, no temporal drift). User then directed the design-chain work to be committed and implementation continued on a fresh branch — treated as the Phase-2 execution-plan approval; a fresh session resuming this checkpoint should proceed directly to dispatching WS0, not re-prompt for approval."
+  },
+  "branch_continuity": {
+    "worktree": "/home/diepulp/projects/pt-2/trees/feat/org-graph",
+    "branch": "feat/sgsl-e3-exemplar",
+    "branched_from": "feat/org-graph",
+    "base_commit": "16499d49ae1547bd4307ce53c9a733d56d3d23e9",
+    "base_commit_subject": "feat(sgsl): PRD-095 intake through EXEC-095 generation — Lane 1 v0 exemplar (e3)",
+    "note": "feat/org-graph carries the completed PRD-094/EXEC-094 arc plus this design-chain commit (FIB, ADR-066, PRD-095, EXEC-095). All PRD-095 implementation work (WS0 onward) happens on feat/sgsl-e3-exemplar, not feat/org-graph."
+  },
+  "next_action": {
+    "phase": "Phase 0 - Baseline capture (AC-10 pre-image)",
+    "workstream": "WS0",
+    "dispatch": "Skill(skill=\"agentic-harness-authority\", args=\"...\") is NOT the executor for implementation — WS0 is executed via Agent(subagent_type: \"general-purpose\", ...) per DEC-095-4 (no PT-2 domain-expert skill fits pure-Python governance tooling). Brief the agent with WS0's full description + outputs + the `containment-baseline` gate command from EXEC-095's `gates:` block (docs/21-exec-spec/EXEC-095-sgsl-e3-exemplar.md).",
+    "gate": "script-test (runs the containment-baseline command: mkdir -p + git hash-object over 5 core modules + requirements.txt, redirected to docs/00-vision/agentic-loop/SGSL/90-status/PRD-095-baseline-hashes.sha)",
+    "note": "current_phase: 0 in this checkpoint means 'initialized, nothing dispatched yet' per checkpoint-format.md — it does NOT correspond to EXEC-095's own 'Phase 0' display label; both happen to be 0 here only coincidentally. After WS0's gate passes, set current_phase: 1 and move WS0 from pending_workstreams to completed_workstreams before dispatching WS1."
+  },
   "created_at": "2026-08-31T23:32:47Z",
-  "updated_at": "2026-08-31T23:52:39Z"
+  "updated_at": "2026-08-31T23:58:00Z"
 }
