@@ -447,3 +447,33 @@ generalized execution only if justified
 > **Lane 1 proves the semantic substrate.  
 > The assembler makes that substrate consumable as one contract.  
 > Lane 2 coordinates against that contract.**
+
+---
+
+## Addendum (2026-08-31) — Semantic Parity Scope Clarification
+
+**Decided by:** Human (Vladimir Ivanov), during EXEC-096 pre-dispatch review.
+
+**Trigger:** EXEC-096's implementation planning surfaced an architectural fact this directive did not yet state precisely: of the fields on the ratified `SemanticMediationResult` envelope, four (`governance_axis`, `admissibility_decision`, `required_sdlc_artifact`, `selected_route_reason`) are HISTORICAL/SOURCE-ONLY and are never computed by any live SGSL primitive (`query_governance`, `evaluate_seam`, `get_evidence`) — confirmed by direct field-by-field diff of the two checked-in `e3` example instances, where these four fields are the ONLY fields that differ between them; every other field is byte-identical. §10's exemplar proof and §14's success criteria both use the phrase "semantic parity with Lane 1 oracle/exemplar," without stating whether that parity obligation extends to these four judgment-tier fields. Read literally, it could be misunderstood to require reproducing them — which would force EXEC-096 to choose between an assembler-internal read of an old Steward ruling file (making the new contract secretly depend on the artifact it exists to supersede) or an unvetted caller-supplied judgment-injection channel (letting any caller stamp unverified judgment into a result Lane 2 is directed, per §9, to trust as-is). Both were considered during EXEC-096 review and rejected. Rather than let the EXEC-SPEC silently narrow this directive's own stated success criterion to resolve the tension, the directive itself is clarified here, per §13's own principle that a genuine gap between what is required and what can lawfully be produced is an architectural finding to be settled at the governance layer, not inside the artifact meant to implement it.
+
+**Clarification (supersedes the literal reading of §10/§14 on this point only; no other text in §1–§17 is altered):**
+
+> **Semantic parity, for the purposes of §10 and §14, means parity over every fact lawfully derivable from the live SGSL interface (`query_governance`, `evaluate_seam`, `get_evidence`).** Historical/judgment-tier fields that SGSL's live primitives are not authorized to produce — currently `governance_axis`, `admissibility_decision`, `required_sdlc_artifact`, and `selected_route_reason` on the `SemanticMediationResult` envelope — are excluded from the live parity obligation and remain lawfully `null` under the ratified schema's own `anyOf [..., null]` typing. Their population is out of scope for the assembler and would require a separately authorized, provenance-bearing judgment interface — a future direction, not a retroactive reinterpretation of this one.
+
+§10's proof diagram is accordingly read as:
+
+```text
+e3 request
+   ↓
+live assembler
+   ↓
+SemanticMediationResult
+   ↓
+schema validation = GREEN
+   ↓
+live-derivable semantic parity = GREEN
+   ↓
+judgment-only fields = lawfully null
+```
+
+This clarification changes no other requirement in this directive: containment (§12), failure conditions (§13), and the completion claim (§15) are unchanged and still govern. It resolves an ambiguity in what "parity" already meant given the live primitives' own proven boundaries (Lane 1's own adversarially-reviewed judgment firewall) — it does not relax, expand, or reinterpret governance meaning itself.
