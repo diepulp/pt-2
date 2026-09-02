@@ -119,9 +119,17 @@ Regulation-scalar wiring reads `temporal_posture` / `failure_detection` **direct
 
 **DEC-BUILD-1 (build-time refinement):** the frozen ruling schema is `additionalProperties: false` and admits no `direct_graph_evidence` key, so that provenance is carried as **inline YAML comments** on the `temporal_posture` / `failure_visibility` lines — the parsed document stays schema-shaped. A schema amendment to add the key was inadmissible (EXEC Out-of-Scope).
 
-## The TWO expansion gates — what is DEFERRED, not v0
+## The THREE expansion gates — what is DEFERRED, not v0
 
-References to either are allowed **only as explicit exclusions**. Nothing may be opened, scaffolded, or authorized here. "Open" means *eligible for a new ratified directive*, never authorized: each item enters only through its own PRD/EXEC.
+References to any are allowed **only as explicit exclusions**. Nothing may be opened, scaffolded, or authorized here. "Open" means *eligible for a new ratified directive*, never authorized: each item enters only through its own PRD/EXEC.
+
+**Disambiguation — two of the three share the section number "§13" in unrelated documents. Always name the FIB.**
+
+| | Base-arc FIB §16 | `FIB-org-graph-governance-retrofit` §13 | `FIB-software-governance-semantic-layer-AUTHORITATIVE` §13 |
+|---|---|---|---|
+| Gates | base-arc CI/tooling/inference items | governance-validator/ledger/multi-fracture items | Lane 2 (coordination) / Lane 3 (execution) |
+| Opened | 2026-07-09 | 2026-08-12 | 2026-08-17, corrected 2026-08-29 |
+| Consumed | once, by EXEC-094 | not yet | not yet — two inert follow-on docs exist (assembler directive, Lane 2 direction doc), neither authorizes entry |
 
 ### Base-arc FIB §16 — opened 2026-07-09, consumed once (by EXEC-094)
 
@@ -132,7 +140,7 @@ References to either are allowed **only as explicit exclusions**. Nothing may be
 - Worker-graph generation and any agent-implying §4.4 fields
 - NL/RAG request→node inference (deleted from v0, not merely deferred — R7)
 
-### Governance-retrofit FIB §13 — the LIVE gate
+### Governance-retrofit FIB §13
 
 - Widening past the single `e3` exemplar to a second fracture, edge, or meaning. `validate_governance.assert_exemplar_scope()` refuses any other edge **at runtime** (AC-9) — widening means opening the gate, not editing a guard
 - A general (multi-fracture) governance validator
@@ -141,6 +149,42 @@ References to either are allowed **only as explicit exclusions**. Nothing may be
 - Ratifying an `authoritative_site` — always a separate human act (ADR-065), never graph inference
 
 EXEC-094's own ruling carries a containment rule forbidding its use as licence to open any of these.
+
+### SGSL FIB's own §13 — the LIVE gate, unlocked-eligible but not opened
+
+- Lane 2: the coordination plane / case blackboard / capability selection across multiple SGSL calls
+- Lane 3: the execution graph
+- Any capability that would let a caller (agent or otherwise) select among `permitted_sdlc_routes` rather than merely read the set — this is ADR-066's boundary, not a separate rule, but it recurs here because Lane 2 is exactly where the temptation to cross it lives
+- Widening `evaluate_seam`/`query_governance`/`get_evidence` beyond the single `e3` seam
+
+WS_EFFICACY accepting the Lane-1 exemplar pair against P1–P6 satisfies the SGSL FIB's own named unlocking condition for this gate's *eligibility* — it does not authorize a directive to enter it. The semantic-mediation assembler is a **prerequisite** for Lane 2, named by its own directive, and that directive is explicit that it authorizes nothing beyond itself.
+
+**That prerequisite is now DELIVERED (EXEC-096, closed 2026-09-02, build `62bfaf22`) — and the gate is still shut.** This is the sharpest scope trap in the current arc state, because the reasoning that walks through the gate sounds correct: *the assembler exists, so Lane 2's blocker is gone, so Lane 2 may start.* It may not. Satisfying a prerequisite makes the gate **eligible on both counts** (WS_EFFICACY's acceptance, plus a live contract to consume); entry still requires its own ratified directive. EXEC-096's own signed closure repeats directive §15's exclusion list verbatim, including "Lane 2 is implemented" as a claim it explicitly does **not** make. Treat "the assembler is done" as evidence for a *future* Lane 2 directive, never as one.
+
+## The SGSL / ADR-066 judgment boundary and Gate H9
+
+**ADR-066** (`docs/80-adrs/ADR-066-sgsl-programmatic-interface-responsibility-and-judgment-boundary.md`, Accepted 2026-08-31) freezes three contained responsibilities and checks every SGSL PRD/EXEC decision against them:
+
+```text
+EXISTING ORG GRAPH / STEWARD MECHANICS  →  facts, evidence, authority, permitted routes, escalation
+        ▼
+SGSL / LANE 1 QUERYABLE INTERFACE       →  expose · compose · normalize · type · bound · make queryable
+        ▼
+JUDGMENT BOUNDARY                       →  Steward / human / future agent selects among permitted alternatives
+```
+
+1. `query_governance` and `get_evidence` are **exposure** operations — they surface, compose, and normalize facts the existing mechanics already derive. They do not derive a new fact class.
+2. `evaluate_seam` is ratified as a **CHECKING** operation, not a **SELECTING** one — it returns what current governance permits and why (`derive_permitted_sdlc_routes`, `derive_human_decision_triggers`, `validate_governance.py`, wrapped rather than reimplemented). It does not decide which permitted course to take; that stays the `constitutional-graph-steward` worker skill's (or, downstream, a human's) exclusive act.
+3. Existing mechanics are **consumed, never duplicated** — SGSL imports/invokes/composes `queries.py` / `steward_report.py` / `validate_governance.py`, it does not reimplement their logic. A PRD/EXEC finding this impossible for some capability is itself a finding requiring escalation back to the ADR or FIB, never a silent workaround.
+4. The judgment boundary is a **hard stop**, not a design preference — nothing in the interface's contract shape, field naming, or optional capabilities may be read as authorizing route selection, admissibility determination, or authority ratification inside SGSL.
+
+**Explicitly NOT authorized by ADR-066:** a new reasoning engine; new governance decision semantics/authority rules beyond those already derived; deterministic route selection; ontology expansion; graph redesign; an MCP or other transport implementation; Lane 2 orchestration or coordination; Loyalty remediation itself; generalized agent coordination. Any of these needs its own ratified directive — never an inference from this ADR or from the SGSL FIB's existence.
+
+**Explicitly left open by ADR-066 for the PRD to decide** (settled in PRD-095 Appendix A, not re-litigable as an ADR-066 violation): the `focus_ref` naming convention; the `get_evidence`/`claim_id` identity scheme (a semantic identifier — `finding_id`/`rule_id`/`control_id`/`invariant_id`/`edge_id` — never a positional dot-path); the governed-uncertainty taxonomy's 7 enum members (finding-level vs envelope-level); the determinism/equality definition for parity tests (structural/value-identity over the typed result, canonical serialization applied after); Python packaging; the evidence-lookup shape; parity-fixture design.
+
+**Gate H9** — human ratification of the candidate `semantic_mediation` envelope, sequenced after WS8's parity proof and before WS_EFFICACY (later than ADR-064's mid-build precedent, deliberately, because here the contract being ratified is the thing the parity proof validates). An EXEC agent may prepare the candidate; only a human passes the gate. **Re-ratified once**, 2026-09-01: an independent oracle-congruence check (reading both pre-Lane-1 oracle rulings directly, not trusting the mechanical tests) found `affected_organs`/`affected_edges`/`affected_meanings`/`implicated_invariants` had no typed field anywhere despite PRD-095's own AC-1/AC-2 requiring them — closed by adding the four properties, reusing `steward_report.build_ruling`'s existing output verbatim, zero new mechanism.
+
+**Source files:** `docs/10-prd/PRD-095-sgsl-e3-exemplar.md` (§2 governing decisions, §4 AC-1..AC-12, §5 out of scope, Appendix B workstream table), `docs/21-exec-spec/EXEC-095-sgsl-e3-exemplar.md` (WS0–WS8, Gate H9, WS_EFFICACY), `docs/00-vision/agentic-loop/SGSL/40-deliverables/SEMANTIC-MEDIATION-SCHEMA-v0.yaml` (the ratified candidate contract), `docs/00-vision/agentic-loop/SGSL/90-status/PRD-095-PRECIS.md` (milestone precis — start here), `tools/organism-graph/sgsl/` (`contract.py`, `service.py`, `evidence.py`, `derivation.py`).
 
 ## The human-authority boundary (FIB §15 — never resolved here)
 

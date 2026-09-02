@@ -20,6 +20,8 @@ This is the #1 thing that stalled prior sessions. Several authoritative-looking 
 | `human_decision_required` = "iff contested" | base-arc docs | **narrowed** to ADR-064 item 3's three triggers, with a `human_decision_trigger` array |
 | posture `not_implemented` | EXEC-094 WS6 prose | **`absent`** — `not_implemented` has no referent in the frozen enum |
 | "canonical author" | casual usage | **ratified `authoritative_site`** + `authority_status` + `authority_scope` (ADR-065 reserves "canonical" for semantic identity) |
+| assuming all 5 `get_evidence` `claim_type` namespaces are pre-existing field names | shipped Lane-1 docstrings (original wording, corrected post-ratification) | only **2 of 5** are: `invariant_id`, `edge_id`. `rule_id`/`control_id`/`finding_id` are **new labels** over differently-named existing fields (`decision_id`/`posture`/`site`) |
+| "§13" without naming the FIB | casual usage after EXEC-095 | `FIB-org-graph-governance-retrofit` §13 and `FIB-software-governance-semantic-layer-AUTHORITATIVE` §13 are unrelated gates in unrelated documents — always name the FIB |
 
 `ORG-GRAPH-CARD-TO-GRAPH-MAPPING-001 §1` is the **sole ID authority** for join keys. Shared IDs are pinned to as-built ids (`loyalty-service`, `e3`, `meaning-accrual-basis`).
 

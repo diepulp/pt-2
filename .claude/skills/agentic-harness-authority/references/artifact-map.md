@@ -33,6 +33,22 @@ Exact paths (verified on disk 2026-08-13):
 
 Oracles for the governance proof: `docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md` §5/§7 (ratified 2026-08-12, **observation-scoped** — it ratifies findings, never an authority site) + `SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5.
 
+**SGSL Lane 1 (PRD-095/EXEC-095) — its own chain, its own FIB (not entered through §16 or the retrofit's §13):**
+```
+0. FIB-software-governance-semantic-layer-AUTHORITATIVE   ROOT SCOPE (ratified 2026-08-17, corrected 2026-08-29; §13 own expansion gate)
+1. ADR-066  SGSL programmatic-interface responsibility     the containment/judgment boundary (Accepted 2026-08-31)
+2. PRD-095 -> EXEC-095-sgsl-e3-exemplar                     requirements -> execution (COMPLETE 2026-09-01)
+3. Gate H9 (+ one re-ratification)                          human act ratifying the candidate semantic_mediation contract
+4. PRD-095-PRECIS.md                                        milestone precis — start here for the arc's story
+```
+Exact paths:
+- `docs/00-vision/agentic-loop/SGSL/00-authority/FIB-software-governance-semantic-layer-AUTHORITATIVE.md`
+- `docs/80-adrs/ADR-066-sgsl-programmatic-interface-responsibility-and-judgment-boundary.md`
+- `docs/10-prd/PRD-095-sgsl-e3-exemplar.md`, `docs/21-exec-spec/EXEC-095-sgsl-e3-exemplar.md`
+- `docs/00-vision/agentic-loop/SGSL/90-status/PRD-095-PRECIS.md`
+- `docs/00-vision/agentic-loop/SGSL/40-deliverables/SEMANTIC-MEDIATION-SCHEMA-v0.yaml` (Gate H9's ratified candidate contract)
+- Not-authorizing follow-ons (do not treat as scope): `docs/00-vision/agentic-loop/SGSL/00-authority/POST-LANE-1-SGSL-SEMANTIC-MEDIATION-ASSEMBLER-DIRECTIVE.md`, `docs/00-vision/agentic-loop/SGSL/00-authority/LANE-2/AGENTIC-HARNESS-LANE-2-COORDINATION-PLANE-REVISED.md`
+
 ## Folder map — root `docs/00-vision/agentic-loop/agentic-harness/`
 
 | Folder / file | Role |
@@ -59,12 +75,14 @@ Oracles for the governance proof: `docs/issues/loyalty-split-brain/LOYALTY-DECAY
 - **Tooling:** `tools/organism-graph/` —
   - base arc: `load_graph.py`, `queries.py` (**unchanged by EXEC-094** — DEC-094-4), `validate_graph.py`, `run_golden.py`, `golden_questions.yaml` (now 12 questions), `negative-test.yaml`, `steward_report.py` (mechanical-tier CLI, now emits the governance tier), `test_steward_report.py` (**7/7**)
   - EXEC-094: **`validate_governance.py`** (the C5 *named owner* of all governance validation — one rule, one owner), **`test_governance_binding.py`** (**8/8**), **`fixtures/`** (`state1/`, `state4/`, `negative/` — 5 negative fixtures each rejected for its *own* reason within `max_errors: 1`), **`check_constitutional_change_control.py`** (C8 state-as-found, re-runnable)
+  - EXEC-095 (Lane 1): **`sgsl/`** — `contract.py` (typed request/response dataclasses), `service.py` (`query_governance`, `evaluate_seam`), `evidence.py` (`get_evidence`), `derivation.py` (`build_derivation_record`); **`test_sgsl_parity.py`** (**11/11** — AC-1,2,3,5,6,7,8,9 + 2 DA-closure assertions + schema-instance validation). All five, plain functions — no worker skill mediates them.
 - **Governance status records:** `90-status/` — `C8-org-graph-change-control-verification.md`, `PRD-094-ratification-state-verification.md`, `PRD-094-reconciliation-record.md` (WS7 AC-5), `PRD-094-efficacy-review.md` (**WS8 terminal, signed**)
+- **SGSL status records:** `docs/00-vision/agentic-loop/SGSL/90-status/` — `PRD-095-PRECIS.md` (milestone precis), `PRD-095-baseline-hashes.md`/`.sha` (WS0 containment baseline), `SEMANTIC-MEDIATION-SCHEMA-RATIFICATION-RECORD.md` (Gate H9)
 - **Proof oracle:** `docs/issues/loyalty-split-brain/SPLIT-BRAIN-DIAGNOSIS-loyalty.md` §5
 - **Skill format:** `.claude/skills/agent-skill-spec.md`
 - **Structural exemplars:** `.claude/skills/split-brain-authority/`, `.claude/skills/system-canon-propagation-authority/`
 
-## Current arc state (2026-08-13 — verify against the ledger and the PRD-094 checkpoint)
+## Current arc state (2026-09-01 — verify against the ledger, the PRD-094 checkpoint, and PRD-095's own checkpoint)
 
 **Base arc.** Phases 0–3 gate-passed 2026-07-07; engine live and read-only proven. **Phase 4 gate-passed 2026-07-09** on human terminal-proof acceptance (4/4 predicates vs `SPLIT-BRAIN-DIAGNOSIS-loyalty.md §5`). Ruling shape frozen `09cf561f`; PRD-H-P4 at v0.3 (D1 = Option-A; DEC-BUILD-1 = `direct_graph_evidence` in comment form). Arc **ENDED**; FIB §16 opened. Committed `2104e834`.
 
@@ -72,4 +90,14 @@ Oracles for the governance proof: `docs/issues/loyalty-split-brain/LOYALTY-DECAY
 
 Delivered: the `e3` `governance_binding`; contract re-frozen **v0.1.0** (20 → 31 required fields); `validate_governance.py` as the C5 named owner; five-state fixtures with 9 mutation probes proving every check bites; the governance ruling; ADR-064 + ADR-065 ratified.
 
-Terminal outcome, deliberately: the fracture is left **undecided and honestly labeled** — `authority_status: contested`, `authoritative_site: null`, routed to a human, two competing sites recorded and neither ranked. **Both arcs have ENDED.** The live gate is now the governance FIB **§13**; C8 stays deferred-on-record and configuring it is an anti-requirement.
+Terminal outcome, deliberately: the fracture is left **undecided and honestly labeled** — `authority_status: contested`, `authoritative_site: null`, routed to a human, two competing sites recorded and neither ranked. Arc **ENDED**. Its own gate (`FIB-org-graph-governance-retrofit` §13) is not yet consumed; C8 stays deferred-on-record and configuring it is an anti-requirement.
+
+**SGSL Lane 1 (PRD-095 / EXEC-095).** The first — and so far only — program under the SGSL FIB (its own root scope, not entered through §16 or the retrofit's §13). **COMPLETE 2026-09-01**: WS0–WS8 + Gate H9 (ratified, then re-ratified once) + WS_EFFICACY — 11 gates total, four human acts (WS0 baseline, Gate H9 ratification, Gate H9 re-ratification, WS_EFFICACY acceptance). Committed `4447ea1d` on `feat/sgsl-e3-exemplar` (17 files, +4,884/−27), preceded by the design/planning-only intake commit `16499d49`. Checkpoint: `.claude/skills/build-pipeline/checkpoints/PRD-095.json`.
+
+Delivered: `tools/organism-graph/sgsl/` (`query_governance`, `evaluate_seam`, `get_evidence`); the ADR-066 judgment boundary; the `semantic_mediation`/`SemanticMediationResult` contract, ratified at Gate H9 and — at the close of Lane 1 — deliberately left without a live constructor. Terminal outcome: the same `e3` facts the base arc and EXEC-094 already proved are now reachable as typed, callable operations, and `evaluate_seam` structurally cannot select a route even by accident. Arc **ENDED**.
+
+**EXEC-096 — post-Lane-1 semantic mediation assembler (directive-authored; no PRD, no FIB, no new ADR).** Closed **2026-09-02**; build `62bfaf22`, closure `55fbcdc8`. Sole authority: `00-authority/POST-LANE-1-SGSL-SEMANTIC-MEDIATION-ASSEMBLER-DIRECTIVE.md` (plus its Addendum of 2026-08-31 defining semantic parity as parity over live-derivable facts). Delivered three files — `sgsl/assembler.py` (`semantic_mediation`, the envelope's sole live constructor), `load_semantic_mediation_schema.py` (schema acquisition adapter, DEC-096-13), `test_sgsl_assembler.py` (10/10) — with zero edits to any of the thirteen containment-hashed files. Governing artifacts: `SGSL/90-status/EXEC-096-completion-review.md` (signed PASS) and `EXEC-096-PRECIS.md`; spec at `docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md` (14 decisions, DEC-096-1..14).
+
+Its own gate (`FIB-software-governance-semantic-layer-AUTHORITATIVE` §13, gating Lane 2/Lane 3) is unlocked-*eligible*, **not opened** — EXEC-096 closed Lane 2's named prerequisite, which is not the same as authorizing entry; the design-only Lane 2 docs authorize nothing. Four items are carried forward on the record, unresolved by closure: the ratified schema's `$id` still reads `...candidate` (DEC-096-14); the directive's Addendum retains a false evidentiary sentence ("the ONLY fields that differ" — six actually differ; the ruling is unaffected and the correction lives in DEC-096-6's third revision); efficacy evidence is confirmation-only and self-authored, with no human acceptance gate of the kind WS_EFFICACY provided; and the envelope carries no content digests, which becomes material once Lane 2 persists one.
+
+**All three arcs have ENDED.** Two live, unconsumed gates remain, both requiring a new ratified directive to enter, and both distinct from base-arc §16: `FIB-org-graph-governance-retrofit` §13 and `FIB-software-governance-semantic-layer-AUTHORITATIVE` §13 — name the FIB whenever citing "§13."
