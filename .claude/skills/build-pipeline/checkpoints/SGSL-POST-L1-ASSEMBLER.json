@@ -1,0 +1,106 @@
+{
+  "prd": "SGSL-POST-L1-ASSEMBLER",
+  "prd_title": "SGSL Post-Lane-1 Semantic Mediation Assembler (directive-authored, no PRD)",
+  "exec_spec": "docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md",
+  "current_phase": 4,
+  "status": "complete",
+  "completed_workstreams": [
+    "WS0",
+    "WS1",
+    "WS2",
+    "WS3",
+    "GATE_COMPLETION"
+  ],
+  "in_progress_workstreams": [],
+  "pending_workstreams": [],
+  "dormant_workstreams": [],
+  "artifacts": {
+    "WS0": [
+      "docs/00-vision/agentic-loop/SGSL/90-status/EXEC-096-baseline-hashes.sha"
+    ],
+    "WS1": [
+      "tools/organism-graph/sgsl/assembler.py"
+    ],
+    "WS2": [
+      "tools/organism-graph/sgsl/assembler.py",
+      "tools/organism-graph/load_semantic_mediation_schema.py"
+    ],
+    "WS3": [
+      "tools/organism-graph/test_sgsl_assembler.py"
+    ],
+    "GATE_COMPLETION": [
+      "docs/00-vision/agentic-loop/SGSL/90-status/EXEC-096-completion-review.md",
+      "docs/00-vision/agentic-loop/SGSL/90-status/EXEC-096-PRECIS.md"
+    ]
+  },
+  "gates_passed": [
+    "containment-baseline (WS0)",
+    "script-test (WS1)",
+    "script-test (WS2)",
+    "test-pass (WS3) \u2014 all six scripts exit 0",
+    "containment-comparison (WS3) \u2014 13/13 hashes byte-identical, diff exit 0",
+    "decision-approved (GATE_COMPLETION) \u2014 human PASS 2026-09-02"
+  ],
+  "gates_pending": [],
+  "resolved_finding": {
+    "gate": "test-pass",
+    "detected_at": "2026-09-01 (WS3 first execution)",
+    "summary": "test_sgsl_parity.py AC-5 failed (10/11): 'assembler.py contains a write/mutation call site: open('",
+    "cause": "sgsl/assembler.py:181 opened the ratified schema directly for WS2's directive-\u00a75-item-9 validation, making it the FIRST sgsl/*.py module to perform filesystem I/O. AC-5 had historically encoded two invariants at once \u2014 its stated 'SGSL performs no writes' and an accidental but real 'sgsl/* performs no direct filesystem I/O' \u2014 indistinguishable while every Lane 1 module acquired artifacts via load_graph().",
+    "disposition": "P0 boundary correction ruled by the human authority for this arc, recorded as DEC-096-13. Schema acquisition moved behind a new top-level infrastructure adapter (load_semantic_mediation_schema.py), mirroring the load_graph.py posture. AC-5 NOT weakened; the open( call NOT disguised.",
+    "rejected_alternatives": [
+      "swap .open('r') for read_text( \u2014 clears AC-5's scan (read_text is absent from its forbidden list) while leaving the layering crossing intact",
+      "amend AC-5's pattern list \u2014 test_sgsl_parity.py is containment-hashed file #11; editing it fails containment-comparison and is a governance act"
+    ],
+    "reuse_check": "validate_graph.load_yaml reused (shared by load_graph.py, steward_report.py, run_golden.py, test_governance_binding.py); verified behaviourally identical to the prior yaml.safe_load on this schema. Only the SGSL-tree path constant and validator construction are new \u2014 neither had an existing home (validate_graph.DELIVERABLES_DIR points at the agentic-harness tree; validate_graph.py and steward_report.py are containment-frozen).",
+    "footprint_amendment": "authorized new files 2 -> 3, recorded in EXEC-096 (reuse-disposition block + WS2 outputs), not patched silently",
+    "new_guard": "WS3 proof group (f): sgsl/* performs no direct filesystem I/O, asserted package-wide and STRICTER than AC-5 (also forbids read_text(/read_bytes(). Verified non-vacuous by probe \u2014 a planted read_text() call inside sgsl/ trips (f)(i) while AC-5 still reports 11/11 GREEN.",
+    "containment_impact": "none \u2014 containment-comparison exits 0 throughout; no frozen file changed"
+  },
+  "ws3_proof_results": {
+    "a_success_path_schema": "pass",
+    "a_negative_fixture_schema_DEC-096-12": "pass",
+    "b1_axis_invariant_fields_vs_contested": "pass (16 fields byte-identical)",
+    "b2_status_and_human_decision_requirement_vs_contested": "pass",
+    "c_judgment_boundary_four_fields_none": "pass (7 recorded calls, success + fail-closed)",
+    "d_consumer_efficacy_directive_11": "pass",
+    "e_i_zero_get_evidence_call_sites": "pass",
+    "e_ii_capability_invoked_semantic_mediation": "pass",
+    "f_i_sgsl_no_direct_filesystem_io_DEC-096-13": "pass (probe-verified non-vacuous)",
+    "f_ii_adapter_resolves_ratified_and_fails_closed": "pass",
+    "directive_13_stop_conditions_fired": "none",
+    "observation_not_fixed": "DEC-096-14 \u2014 the ratified schema's own $id still reads 'SEMANTIC-MEDIATION-SCHEMA-v0.candidate'; recorded as a governance observation, not edited (never-edit external dependency)"
+  },
+  "test_script_exit_codes": {
+    "test_sgsl_assembler.py": 0,
+    "test_sgsl_parity.py": 0,
+    "run_golden.py": 0,
+    "test_steward_report.py": 0,
+    "test_validate_regression.py": 0,
+    "test_governance_binding.py": 0
+  },
+  "gov010_check": "waived: directive already froze scope/decision/containment/success-criteria (its own \u00a71,\u00a73,\u00a712,\u00a714); no open mechanism decision remains for a PRD/ADR to resolve",
+  "gov010_srl_check": "not_applicable",
+  "complexity_prescreen": "full",
+  "fib_s_loaded": false,
+  "write_path_classification": "none",
+  "gate_b_classification": "none",
+  "gate_b_presence": "not_applicable",
+  "gate_a_fidelity": "pass",
+  "srl_preflight": "skipped",
+  "created_at": "2026-09-01T07:58:57Z",
+  "updated_at": "2026-09-02T00:00:00Z",
+  "closure": {
+    "decision": "PASS",
+    "decided_by": "human authority (in-session, 2026-09-02)",
+    "recorded_by": "assembling agent \u2014 human_gate: true, agent records but never decides",
+    "build_commit": "62bfaf22",
+    "completion_claim": "directive \u00a715 verbatim; no claim on its exclusion list",
+    "carried_forward_not_resolved": [
+      "DEC-096-14 \u2014 ratified schema $id still reads '...candidate'; governance act, not fixed here",
+      "Directive Addendum (2026-08-31) retains a false evidentiary sentence ('the ONLY fields that differ'); 6 fields actually differ \u2014 status and human_decision_requirement are live-computed and also differ. Ruling unaffected; correction already downstream in DEC-096-6 third revision. Human-authored governance, not amended by this build.",
+      "Efficacy evidence is confirmation-only (WS3(d)), self-authored; no human efficacy acceptance gate, unlike EXEC-095's WS_EFFICACY",
+      "Envelope carries no content digests (graph_artifact_sha etc.); becomes material if Lane 2 persists envelopes"
+    ]
+  }
+}
