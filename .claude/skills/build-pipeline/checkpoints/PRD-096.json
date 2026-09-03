@@ -4,9 +4,9 @@
   "exec_spec": "docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md",
   "exec_spec_numbering_note": "EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md already exists and belongs to the directive-authored assembler arc closed 2026-09-02 (62bfaf22 / 55fbcdc8). PRD-096 and EXEC-096 are NOT a matched pair — independent counters that collided.",
   "created_at": "2026-09-03T07:49:00Z",
-  "updated_at": "2026-09-03T22:30:00Z",
-  "current_phase": 6,
-  "status": "paused_after_phase_5_awaiting_phase_6",
+  "updated_at": "2026-09-03T23:59:00Z",
+  "current_phase": 7,
+  "status": "paused_after_phase_6_awaiting_phase_7",
   "gov010_check": "waived:human confirmed 2026-09-03 — 'No scaffold exists or is required. The ratified FIB, ADR-067-A/B/C/D, and PRD-096 Appendices A/B/C jointly discharge the scaffold's scope-shaping role. Creating one now would duplicate already-frozen authority rather than reduce implementation ambiguity.'",
   "gov010_srl_check": "not_applicable",
   "complexity_prescreen": "full",
@@ -39,11 +39,11 @@
     "WS2",
     "WS3",
     "WS4",
-    "WS5"
+    "WS5",
+    "WS6"
   ],
   "in_progress_workstreams": [],
   "pending_workstreams": [
-    "WS6",
     "WS7",
     "WS8",
     "WS9",
@@ -179,7 +179,12 @@
     "DEC-097-11_interrupt_restart": "CONFIRMED EMPIRICALLY — pre-interrupt side effects 1 -> 2 across resume. The node RESTARTS from its beginning; pre-interrupt code re-executes. The audit's P1 is now WARRANT, not direction. WS6 ordering (interrupt -> resume -> validate currency -> atomic append) is load-bearing against duplicate human-authority records and a second route to defeating SEC C2."
   },
   "self_found_defects": {
-    "gate_interpreter": "FOUND WHILE RE-RUNNING GATES (my own invocation error surfaced it). The script-test gate ran bare `python3`, which resolves to the SYSTEM interpreter with no langgraph. Every Lane 2 test imports the coordination package -> the pinned runtime, so the gate would have died with ModuleNotFoundError at Phase 3's FIRST run, reporting a dependency mistake as a test failure. Gate now resolves ./.venv/bin/python and fails loudly+specifically if the venv is absent. sgsl-regression deliberately KEEPS the system interpreter so a Lane 2 dependency leaking into Lane 1 cannot hide."
+    "gate_interpreter": "FOUND WHILE RE-RUNNING GATES (my own invocation error surfaced it). The script-test gate ran bare `python3`, which resolves to the SYSTEM interpreter with no langgraph. Every Lane 2 test imports the coordination package -> the pinned runtime, so the gate would have died with ModuleNotFoundError at Phase 3's FIRST run, reporting a dependency mistake as a test failure. Gate now resolves ./.venv/bin/python and fails loudly+specifically if the venv is absent. sgsl-regression deliberately KEEPS the system interpreter so a Lane 2 dependency leaking into Lane 1 cannot hide.",
+    "phase_6": [
+      "sealed WS1 contract not checkpointable on the pin (fixed: ImmutableProjection.__reduce__, deep-copy reconstructor).",
+      "rejected resume value replayed by the runtime — refusals must precede delivery (design changed; documented for WS7).",
+      "vacuous currency comparison found by mutation harness (M18 survived) — deleted, slot marked for WS7."
+    ]
   },
   "gate_status_all_green": {
     "runtime-pin": "exit 0 (venv) — 7/7",
@@ -188,12 +193,13 @@
     "sgsl-regression": "exit 0 all five modules (system python, by design)"
   },
   "resume_brief": {
-    "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-5 COMPLETE (Phase 5 = WS4 eligibility + WS5 fan-out/join; all gates green, 17/17 mutations caught; Phase 5 COMMITTED). Next: Phase 6 = WS6 human gate + CLI, awaiting human gate approval via /build --resume.",
+    "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-6 COMPLETE (Phase 6 = WS6 human gate + CLI; all gates green, 17/17 mutations caught; Phase 6 COMMITTED). Next: Phase 7 = WS7 resume precondition, awaiting human gate approval via /build --resume. READ phase_6_result.integration_finding_2 BEFORE WS7.",
     "numbering_trap": "The EXEC is EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md is a DIFFERENT, already-closed arc. PRD and EXEC numbers collided; they are independent counters.",
     "read_first_in_this_order": [
       "1. .claude/skills/build-pipeline/checkpoints/PRD-096.json  (this file — start here)",
       "1b. phase_4_result + NEXT_Phase_5 + exec_amendments_2026_09_03 in this file — CaseState is SEALED; every write goes through lane2/write_authority.py (read its module docstring before WS4/WS5)",
       "1c. phase_5_result + NEXT_Phase_6 in this file — the e3 predicate set, the fan-out set, the per-branch producer identity `site_observer@<site>`, and the contradiction rule are DESIGN DECISIONS recorded there; WS6/WS8/WS12 consume them.",
+      "1d. phase_6_result + NEXT_Phase_7 in this file — TWO pin-verified runtime findings bind WS7 (rejected resume replayed; sealed contract needs __reduce__) and the currency SLOT in record_gate_decision() is WS7's.",
       "2. docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md  (THE spec: header COMPANION SKILL OVERRIDES block + 13 DECs + per-workstream routing)",
       "3. docs/00-vision/agentic-loop/SGSL/LANE-2/00-authority/LANE-2-E3-PROOF-ORACLE.md  (FROZEN, 12 predicates / 14 checks — the success test; read DIRECTLY, never narrowed)",
       "4. docs/10-prd/PRD-096-lane-2-control-plane-e3-exemplar.md  Appendix C (22 authority assignments), §C.5 (one SGSL boundary), §C.6 (sgsl_basis)",
@@ -210,9 +216,9 @@
       "spec_validation": "python3 .claude/skills/build-pipeline/scripts/validate-execution-spec.py docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md",
       "why_two_interpreters": "Lane 2 needs ./.venv/bin/python (has langgraph). Lane 1 regression uses SYSTEM python3 ON PURPOSE — running it under the venv would HIDE a Lane 2 dependency leaking into Lane 1."
     },
-    "all_gates_green_at_pause": "o2-guard 0 | script-test 0 (boundary 7/7, contract 10/10, write_authority 10/10, eligibility 8/8, join 9/9) | requirements-delta 0 | runtime-pin 0 (7/7) | containment 0 | sgsl-regression 5/5 | EXEC-097 validation PASS",
+    "all_gates_green_at_pause": "o2-guard 0 | script-test 0 (boundary 7/7, contract 10/10, write_authority 10/10, eligibility 8/8, join 9/9, human_gate 10/10) | requirements-delta 0 | runtime-pin 0 | containment 0 | sgsl-regression 5/5 | EXEC-097 validation PASS",
     "environment": "venv at tools/organism-graph/.venv (untracked). Python 3.14.6, langgraph 1.2.11, langgraph-checkpoint-sqlite 3.1.1, PLUS networkx 3.6.1 / PyYAML 6.0.3 / jsonschema 4.26.0 installed from the UNCHANGED requirements.txt (Phase 4 fix — Lane 2 imports sgsl.assembler, which needs them).",
-    "nothing_committed": "Phases 0-5 are all COMMITTED on feat/org-graph (Phase 5 commit 2026-09-03). Working tree clean apart from docs/issues/pre-tool-use-hardneing.md (untracked, not this build's)."
+    "nothing_committed": "Phases 0-6 all COMMITTED on feat/org-graph (Phase 6 = 34fa6718, amended). Working tree clean apart from docs/issues/pre-tool-use-hardneing.md (untracked, not this build's)."
   },
   "carried_constraints_easy_to_lose": [
     "DEC-097-2 — WS2 MUST capture the SemanticMediationResult returned at the §C.5 boundary as the AC-3(i) fidelity referent. NO LATER REMEDY: without it, oracle P5 is undischargeable and the proof run would be checking the persisted projection against itself.",
@@ -453,5 +459,51 @@
       ]
     },
     "after_phase_6": "Phase 7+: WS7 (resume revalidation), WS8 (convergence + adapter; consumes contradiction_marks -> obligations dependency map §N Q7), WS9, WS10, WS12, WS_EFFICACY."
+  },
+  "phase_6_result": {
+    "gate": "script-test PASS — o2-guard 0; test_lane2_human_gate.py 0 (10/10); prior modules unchanged and 0 (boundary 7/7, contract 10/10, eligibility 8/8, join 9/9, write_authority 10/10). requirements-delta 0; runtime-pin 0; containment 0; sgsl-regression 5/5 (system python3); EXEC-097 validation PASS. COMMITTED 34fa6718 (amended to carry this note).",
+    "outputs": [
+      "tools/organism-graph/lane2/human_gate.py",
+      "tools/organism-graph/lane2/cli.py",
+      "tools/organism-graph/test_lane2_human_gate.py",
+      "tools/organism-graph/lane2/contract.py (WS1 file, ONE added method: ImmutableProjection.__reduce__ — see integration_finding_1)"
+    ],
+    "mutation_tested": "17/17 injected defects FAIL the suite, files restored byte-identical (sha-verified): append before interrupt; granted_by from $USER; mark limb ignored; bound-checkpoint limb ignored; denial authorizes; bound_checkpoint_id minted; in-memory checkpointer; blocked verdict ignored; HG-4 pre-check skipped (post-delivery refusal strands the thread); 4th CLI subcommand; status never suspended; __reduce__ leaks live inner; resume value with extra keys; recorder tolerates decided gate; gate re-derives eligibility; list_pending sorts; second append in node.",
+    "integration_finding_1_SEALED_CONTRACT_NOT_CHECKPOINTABLE": "Verified on the pin: pickle, copy.deepcopy AND the checkpointer's serializer all FAILED on ImmutableProjection (pickle reconstructs __slots__ via setattr, which the projection refuses). Without a fix E6 durability (§N Q9, AC-7) and P12 are unreachable. Fix = ONE method on WS1's contract.py: ImmutableProjection.__reduce__ returning (cls, (deepcopy(inner),)) — NOT an unwrap: the reconstructor gets a deep copy, never the live inner (asserted), and the reconstructed projection/CaseState stay frozen/sealed (asserted). Store uses SqliteSaver(serde=JsonPlusSerializer(pickle_fallback=True)); a case with a projection can never take the msgpack path, so it is always pickled.",
+    "integration_finding_2_REJECTED_RESUME_VALUE_IS_REPLAYED": "Verified on the pin (langgraph 1.2.11): if the node RAISES after interrupt() returned, the delivered resume value is kept as a pending write and the NEXT Command(resume=) is IGNORED — the node sees the old value again. A refusal after delivery STRANDS the thread. Consequence, BINDING ON WS7: every validation of the human's input (claim shape, HG-4 membership, and WS7's fresh re-mediation / currency) must run in the recorder BEFORE the resume value is handed to the runtime. WS7's re-mediation on resume must NOT sit inside the node.",
+    "self_found_defect_VACUOUS_CURRENCY_CHECK": "Draft 1 compared 'latest checkpoint projection' vs 'node state projection' (in-node) and vs 'pending checkpoint projection' (in recorder) as the DEC-097-11 'validate currency' step. Mutation M18 removed the in-node check and the suite stayed GREEN — both comparisons read the same tuple twice and can never fail. DELETED rather than kept: a check that cannot fail is not a check and would have told WS7 currency was already validated. The DEC-097-11 currency SLOT in record_gate_decision() is marked for WS7's re-mediation. Currency that CAN fail lives in route_authorization() (bound checkpoint's projection vs case's current projection, plus the invalidation-mark limb) and is tested on BOTH limbs independently (A->B: mark + projection; A->B->A: mark alone; wholesale project(): projection alone).",
+    "design_decisions_within_the_workstream": [
+      "bound_checkpoint_id = the runtime checkpoint id at which the case suspended (the one list-pending-gates shows), READ inside the node from the saver's latest tuple after interrupt() returns. Nodes do NOT receive checkpoint_id in config (probe: None) — so the node closes over the CaseStore and reads the saver directly. Never minted (ADR-067-D §4.4), never operator-supplied (GC-2 capability-produced).",
+      "The gate node has ONE statement before interrupt(): pending_gate_payload(case), a pure function — the idempotency proof DEC-097-11 requires at the call site. Asserted by AST (no append/derive/assemble/clock/store read before interrupt) and by record count across a real interrupt/resume cycle (in-process AND cross-process).",
+      "case_status is DERIVED here for the first time: derive_case_status(case) = 'suspended_for_human_gate' iff gate_recorder is eligible and no gate act exists, else 'open'. Derived in suspend_for_gate() BEFORE invoking (an in-node pre-interrupt write is lost on interrupt and would be non-idempotent) and re-derived after the append. Later WSs extend the rule at the states they reach.",
+      "deny-gate takes --route too: HG-4 is a member of permitted_sdlc_routes whether granted or declined; HumanGateClaims has no optional leaf (O-5). A denial is recorded (human act = evidence) and route_authorization refuses it as a denial, not as stale.",
+      "route_authorization(store, case, index) is the ONE constructor precondition for HumanGateGranted: grant + bound to this case + no basis_divergence mark targeting it + projection at bound checkpoint == case's current projection. Superseded decisions remain readable; nothing in the package can remove a mark, decision or checkpoint (asserted by name scan).",
+      "CaseStore: one sqlite file (default lane2/.cases/cases.sqlite, git-ignored), thread_id == case_id, methods latest/case_at/pending/list_pending only — no update/delete/truncate/fork. One StateGraph, one node, one interrupt, one Command(resume). No update_state/get_state_history/conditional edges/Send in human_gate.py (AST-asserted, P11a-ii).",
+      "CLI: argparse, exactly three subcommands (asserted), --granted-by required (exit 2 when absent; nothing written), exit 1 on refusal, 0 on record. main(argv)->int for in-process tests; subprocess against sys.executable for the cross-process check (O-3). The child that suspends the real e3 case is test_lane2_human_gate.py --child.",
+      "Runtime docs consulted via context7 on the OSS surface ONLY (docs.langchain.com/oss/python/langgraph/interrupts): confirms node re-execution from the beginning on resume and 'side effects before interrupt must be idempotent'. The replay-of-rejected-resume behavior (finding 2) is NOT in those docs — it is pin-verified by executed probe only; treat as warrant for 1.2.11 and direction for any other version."
+    ],
+    "companions_invoked_F5": "verifying-external-behavior (4 probes on the pin), testing-python-libraries (design only, runner rejected O-2), building-python-clis (structure only; Click/Typer/CliRunner rejected O-1/O-3). Recorded in the module docstrings of human_gate.py and cli.py.",
+    "NOT_verified": [
+      "P12 and AC-7 are NOT discharged by these tests (O-6/oracle rule 2): the cross-process check is the SHAPE of the proof run; WS12 must perform it against the persisted store from outside the build.",
+      "Behavior of a pending interrupt across app.update_state (WS7 will need it to persist a revalidated case) — NOT probed; WS7 must probe before depending on it.",
+      "The record's case_id != case.case_id branch in route_authorization is unreachable through the write path (WS3 refuses a foreign record) and is untested.",
+      "Concurrency: two operators running grant-gate at once was not exercised; sqlite + a single thread per case is the assumption."
+    ]
+  },
+  "NEXT_Phase_7": {
+    "dispatch": "WS7 alone (depends_on [WS2, WS6]). Executor delt-python-harness (CORE), companions verifying-external-behavior, testing-python-libraries. Overrides O-2, O-6.",
+    "WS7": {
+      "name": "Resume precondition — re-run, compare, invalidate",
+      "outputs": "as EXEC names (resume module + test_lane2_resume.py or similar)",
+      "closes": "AC-8, AC-9 | ADR-067-D §4.5 | SEC C1, C4 | oracle P5, P8, P12",
+      "binding": [
+        "DEC-097-7: re-run semantic_mediation THROUGH WS2's mediate() only — no second call site.",
+        "FINDING 2 (phase_6_result): the fresh re-mediation and every refusal MUST run in record_gate_decision()'s marked WS7 SLOT, BEFORE Command(resume=) is delivered. A node-level raise after delivery strands the thread (rejected resume value replayed on the pin).",
+        "Persisting the revalidated case while the gate stays pending needs a runtime mechanism (likely app.update_state) that WS6 did NOT probe and human_gate.py deliberately does not use. Probe it on the pin first; if used, it becomes a PT-2 construct enumerated under P11a-ii and must be exercised by e3.",
+        "On divergence: boundary already emits basis_divergence marks incl. human_gate_decisions[i]; route_authorization already refuses marked/moved decisions. WS7 wires the ORDER (revalidate -> invalidate -> only then eligibility) and the stale-decision case end to end on the persisted store.",
+        "AC-7 stale case (grant, move basis, resume) is the oracle's external check — run it against the persisted store, not only in memory."
+      ]
+    },
+    "after_phase_7": "Phase 8 WS8 (convergence + adapter; consumes route_authorization for ExecutionIntent), WS9, WS10, WS12, WS_EFFICACY."
   }
 }

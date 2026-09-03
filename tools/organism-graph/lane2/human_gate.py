@@ -1,0 +1,470 @@
+"""WS6 — human-gate suspend/resume, gate binding, and the gate-recording
+capability (PRD-096 E6, §C.3, §C.4, §C.7; FIB §L Q6; SEC C2).
+
+Discharges (as SUPPORTING EVIDENCE) AC-7 · oracle P12 · SEC C2 (threat T2).
+Verb: **bound** (ADR-067-A §1.1) — this module binds a human decision to the
+case and to the runtime checkpoint it was granted against, and bounds what
+that decision may authorize. It chooses nothing: `e3` projects TWO permitted
+routes, and the only lawful route selection is the human's HG-4.
+
+WHAT ONE SUSPEND / RESUME DOES, IN ORDER (DEC-097-11 — BINDING)
+  1. suspend  — `suspend_for_gate()` refuses unless `case.eligibility` says
+                `gate_recorder` is ELIGIBLE (E5 precedes E6; the verdict is
+                READ, never re-derived here), derives `case_status`, and runs
+                the one-node graph on the pinned runtime until `interrupt()`.
+                The runtime checkpoints the FULL `CaseState` (pending gate,
+                preserved evidence, required authority — §N Q9) to the
+                file-backed store, under `thread_id = case_id`.
+  2. wait     — the process may end here. `list-pending-gates` reads the
+                store from any later process (P12: kill the process, resume).
+  3. resume   — `record_gate_decision()` receives the human's four claims
+                (ONLY as `HumanGateClaims`) and validates EVERYTHING that can
+                be validated BEFORE delivering the resume value to the
+                runtime (FINDING 2): the gate is still pending, HG-4 is a
+                member of the pending basis's `permitted_sdlc_routes`. The
+                DEC-097-11 "validate currency" step is a SLOT here whose
+                content is WS7's fresh re-mediation (ADR-067-D §4.5); WS6
+                carries no comparison in it (see SELF-FOUND DEFECT).
+  4. record   — INSIDE the restarted node, AFTER `interrupt()` returns:
+                claims -> read `bound_checkpoint_id` FROM THE RUNTIME ->
+                `assemble_gate_record()` -> ONE `append()`. Nothing
+                non-idempotent precedes `interrupt()`.
+
+SELF-FOUND DEFECT (mutation harness, 2026-09-03). The first draft compared
+"the projection at the latest checkpoint" with "the projection in the node's
+state" (in-node) and with "the projection at the pending checkpoint" (in the
+recorder) as the currency step. Both comparisons read the SAME checkpoint
+twice and could never fail — the harness removed them and the suite stayed
+green. They were deleted rather than kept as decoration: a check that
+cannot fail is not a check, and would have let WS7 believe currency was
+already validated. Currency that CAN fail lives in `route_authorization()`
+(the bound checkpoint's projection vs the case's current one — a real
+divergence once WS7 or a reopen replaces the projection) and, at record
+time, in WS7's re-mediation, which must sit in the recorder before delivery.
+
+NOTHING BEFORE `interrupt()` BUT A PURE READ. The runtime restarts an
+interrupted node from its beginning on resume — CONFIRMED on the pin by WS11
+(side effects 1 -> 2) and again here (node body ran twice for one grant) — so
+any append placed before `interrupt()` manufactures a SECOND human-authority
+record for ONE human act (DEC-097-11). The only statement before the call is
+`pending_gate_payload(case)`, a pure function of the case: re-executing it
+yields the same value, which is the idempotency proof DEC-097-11 requires to
+be stated at the call site. `test_lane2_human_gate.py` asserts the order by
+AST and by counting records across a real interrupt/resume cycle.
+
+`granted_by` IS EXPLICIT (DEC-097-10). It reaches this module only inside a
+`HumanGateClaims`, which has no defaults. This module imports neither `os`,
+`getpass`, `pwd`, `subprocess` nor `socket`, and names no ambient principal.
+What HG-2 proves is ATTRIBUTION, not non-repudiation (PRD-096 §C.7).
+
+THE BINDING (SEC C2, §C.4). `bound_checkpoint_id` is the id of the runtime
+checkpoint at which the case suspended — the checkpoint `list-pending-gates`
+showed the human. It is READ from the runtime by the gate recorder, never
+minted here (ADR-067-D §4.4) and never supplied by the operator (it is
+capability-produced, GC-2). The decision's semantic basis IS the immutable
+`sgsl_projection` inside that checkpoint; `case_at()` reads it back.
+
+CURRENCY (§C.3). `route_authorization()` is the ONE way a `HumanGateGranted`
+is built for `e3`. Its precondition: the decision is a grant bound to THIS
+case, no `basis_divergence` invalidation mark targets it (the EXISTING
+semantic-invalidation path, ADR-067-B §2.5 — no parallel staleness
+mechanism), and the projection at its bound checkpoint still EQUALS the
+case's current projection (the §C.4 definition of the basis). A decision
+that fails this STOPS AUTHORIZING and REMAINS READABLE (ADR-067-B §2.6) —
+nothing in this package can remove a gate record.
+
+FINDING 1 — the sealed contract was not checkpointable (2026-09-03, verified
+on the pin). `pickle`, `copy.deepcopy` and the checkpointer's serializer all
+failed on `ImmutableProjection` (slot assignment refused). Closed by a
+`__reduce__` on the projection (WS1 `contract.py`) that reconstructs from a
+DEEP COPY — no live alias, every write path still closed after reload. The
+store serializes with `pickle_fallback=True`: a case with a projection cannot
+take the msgpack path (it carries a non-dataclass), so it is always pickled.
+
+FINDING 2 — a REJECTED resume value is REPLAYED (2026-09-03, verified on the
+pin). If the node raises AFTER `interrupt()` returned, the delivered resume
+value is kept as a pending write; the NEXT `Command(resume=...)` is ignored
+and the node sees the OLD value again. A refusal after delivery therefore
+strands the thread. Consequence, binding on this module and on WS7: every
+validation of the human's input — claim shape, HG-4 membership, currency of
+the pending basis — runs in the recorder BEFORE the resume value is handed
+to the runtime. The in-node checks are the last line; they hold the same
+conditions on the same data and are unreachable through the recorder. WS7's
+fresh re-mediation on resume (ADR-067-D §4.5) must likewise land BEFORE
+delivery, in the recorder, or a diverged basis strands the case.
+
+WHAT IS STRUCTURAL AND WHAT IS NOT (skill rule 7)
+  * The human-only leaves cannot reach a record except via `HumanGateClaims`
+    (structural, WS3). The record is appended only through `append()` under
+    `GATE_RECORDER` (structural, WS3).
+  * "Exactly one record per human act" is NOT structural in Python; it is
+    enforced by the ordering above and proven by the real-cycle test.
+  * `HumanGateGranted` is constructible by anyone who types its name; what is
+    structural is that `e3` has NO OTHER constructor and this module's
+    precondition is the only route the coordinator is given (AC-7 is
+    discharged at WS12 by running the stale-decision case on the persisted
+    store, not by this module's tests — O-6).
+
+SMALLEST MECHANISM (oracle P11a-ii). One `StateGraph` with ONE node, one
+`interrupt()`, one `Command(resume=)`, `SqliteSaver` on one file, and reads
+of the saver's own tuples. No subgraph, no conditional edge, no reducer, no
+fork, no time travel. `CaseStore` is the thinnest PT-2 wrapper over those
+calls; every method is exercised by the `e3` gate: `pending` / `list_pending`
+(list-pending-gates), `latest` and `case_at` (binding + currency).
+
+PLACEMENT (SEC C8). File-backed store under `lane2/.cases/` (git-ignored by
+WS11). Never truncated, compacted or deleted by this package. Not the PT-2
+application database — that would be an expansion trigger.
+
+NO NEW DEPENDENCY (O-1). stdlib + the two pinned runtime packages.
+
+Companions invoked (F-5): verifying-external-behavior — four executed probes
+against the pin (serializability, in-node checkpoint id, node restart,
+rejected-resume replay); testing-python-libraries — fixture design and
+hand-rolled cases, runner rejected per O-2; building-python-clis — command
+structure only, Click/Typer and CliRunner rejected per O-1/O-3 (see cli.py).
+"""
+from __future__ import annotations
+
+import pathlib
+import sqlite3
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from typing import Any, Callable, TypedDict
+
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
+
+from lane2.contract import CaseState, CaseStatus, Eligibility, HumanGateDecision, HumanGateGranted
+from lane2.write_authority import (
+    GATE_RECORDER,
+    HumanGateClaims,
+    WriteAuthorityError,
+    append,
+    assemble_gate_record,
+    derive,
+)
+
+__all__ = [
+    "DEFAULT_STORE",
+    "GATE_NODE",
+    "REQUIRED_HUMAN_CLAIMS",
+    "HumanGateError",
+    "GateNotEligible",
+    "NoPendingGate",
+    "StaleGateDecision",
+    "PendingGate",
+    "CaseStore",
+    "pending_gate_payload",
+    "derive_case_status",
+    "suspend_for_gate",
+    "record_gate_decision",
+    "route_authorization",
+]
+
+#: lane2/human_gate.py -> lane2/.cases/cases.sqlite (git-ignored, WS11)
+DEFAULT_STORE = pathlib.Path(__file__).resolve().parent / ".cases" / "cases.sqlite"
+GATE_NODE = "gate"
+#: HG-1..HG-4 — what the human must supply, and all the human supplies.
+REQUIRED_HUMAN_CLAIMS: tuple[str, ...] = ("decision", "granted_by", "rationale", "selected_route")
+
+
+class HumanGateError(RuntimeError):
+    """Base for every refusal in this module. Nothing was written."""
+
+
+class GateNotEligible(HumanGateError):
+    """`gate_recorder` is not eligible on this case; names the predicate."""
+
+
+class NoPendingGate(HumanGateError):
+    """The store holds no suspended gate for this case."""
+
+
+class StaleGateDecision(HumanGateError):
+    """The decision's bound basis has since moved: it stops authorizing and
+    remains readable as evidence (ADR-067-B §2.6)."""
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+# --------------------------------------------------------------------------
+# Pure functions over the case
+# --------------------------------------------------------------------------
+
+
+def _gate_recorder_verdict(case: CaseState) -> Eligibility | None:
+    return next((e for e in case.eligibility if e.capability_id == "gate_recorder"), None)
+
+
+def pending_gate_payload(case: CaseState) -> dict[str, Any]:
+    """PURE. What the suspended case shows the human: the pending gate, the
+    preserved evidence and the required authority (§N Q9). Plain data, so
+    the runtime can persist it as the interrupt value. Evidence is carried in
+    CASE order — competing sites are never sorted here (AC-15)."""
+    proj = case.sgsl_projection
+    if proj is None:
+        raise GateNotEligible("no semantic basis: nothing to gate.")
+    basis = case.sgsl_basis
+    return {
+        "case_id": case.case_id,
+        "seam_id": case.seam_id,
+        "sgsl_basis": None if basis is None else asdict(basis),
+        "human_decision_required": bool(proj.human_decision_requirement.required),
+        "permitted_sdlc_routes": list(proj.permitted_sdlc_routes),
+        "required_human_claims": list(REQUIRED_HUMAN_CLAIMS),
+        "evidence": {
+            "capability_findings": [asdict(f) for f in case.capability_findings],
+            "contradiction_marks": [asdict(m) for m in case.contradiction_marks],
+        },
+        "prior_gate_decisions": len(case.human_gate_decisions),
+    }
+
+
+def derive_case_status(case: CaseState) -> CaseStatus:
+    """PURE rule for the derived `case_status`, as far as `e3` reaches by E6:
+    suspended while the gate recorder is eligible and no gate act exists;
+    `open` otherwise. Later workstreams extend the rule at the states they
+    reach (converged, executing, ...) — nothing here anticipates them."""
+    v = _gate_recorder_verdict(case)
+    if v is not None and v.status == "eligible" and not case.human_gate_decisions:
+        return "suspended_for_human_gate"
+    return "open"
+
+
+# --------------------------------------------------------------------------
+# The store — thinnest wrapper over the pinned runtime
+# --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PendingGate:
+    """A suspended gate as read from the store: the checkpoint it binds to,
+    the interrupt payload the human sees, and the case at that checkpoint."""
+
+    case_id: str
+    bound_checkpoint_id: str
+    payload: dict[str, Any]
+    case: CaseState
+
+
+class _GateState(TypedDict):
+    case: CaseState
+
+
+class CaseStore:
+    """One file-backed checkpoint store for the `e3` case, `thread_id ==
+    case_id`. Opens the sqlite file, owns the compiled one-node graph, and
+    reads its own tuples. It has no update, delete, truncate or fork method:
+    non-destructiveness governs the store (ADR-067-B §2.6)."""
+
+    def __init__(self, path: pathlib.Path = DEFAULT_STORE, *, clock: Callable[[], str] | None = None) -> None:
+        path = pathlib.Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.path = path
+        self._conn = sqlite3.connect(str(path), check_same_thread=False)
+        # pickle_fallback: a case with a projection is never msgpack-able (FINDING 1).
+        self._saver = SqliteSaver(self._conn, serde=JsonPlusSerializer(pickle_fallback=True))
+        self._clock: Callable[[], str] = clock if clock is not None else _now
+        self._app = _build_graph(self).compile(checkpointer=self._saver)
+
+    def close(self) -> None:
+        self._conn.close()
+
+    def __enter__(self) -> "CaseStore":
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+    @staticmethod
+    def _cfg(case_id: str, checkpoint_id: str | None = None) -> dict[str, Any]:
+        c: dict[str, Any] = {"thread_id": case_id}
+        if checkpoint_id is not None:
+            c["checkpoint_id"] = checkpoint_id
+        return {"configurable": c}
+
+    def latest(self, case_id: str) -> tuple[CaseState, str] | None:
+        """The case at the latest checkpoint of its thread, and that
+        checkpoint's id — read from the runtime's own tuple."""
+        tup = self._saver.get_tuple(self._cfg(case_id))
+        if tup is None or "case" not in tup.checkpoint["channel_values"]:
+            return None
+        return tup.checkpoint["channel_values"]["case"], tup.config["configurable"]["checkpoint_id"]
+
+    def case_at(self, case_id: str, checkpoint_id: str) -> CaseState:
+        """The historical case inside the checkpoint a decision is bound to
+        (§C.4) — its `sgsl_projection` IS the decision's semantic basis."""
+        tup = self._saver.get_tuple(self._cfg(case_id, checkpoint_id))
+        if tup is None or "case" not in tup.checkpoint["channel_values"]:
+            raise HumanGateError(f"no checkpoint {checkpoint_id!r} for case {case_id!r}.")
+        return tup.checkpoint["channel_values"]["case"]
+
+    def pending(self, case_id: str) -> PendingGate | None:
+        st = self._app.get_state(self._cfg(case_id))
+        if not st.interrupts or "case" not in st.values:
+            return None
+        return PendingGate(
+            case_id=case_id,
+            bound_checkpoint_id=st.config["configurable"]["checkpoint_id"],
+            payload=st.interrupts[0].value,
+            case=st.values["case"],
+        )
+
+    def list_pending(self) -> tuple[PendingGate, ...]:
+        """Every suspended gate in the store, in the order the store lists
+        its threads (a listing, not a ranking)."""
+        seen: list[str] = []
+        for cp in self._saver.list(None):
+            tid = cp.config["configurable"]["thread_id"]
+            if tid not in seen:
+                seen.append(tid)
+        out = [p for tid in seen if (p := self.pending(tid)) is not None]
+        return tuple(out)
+
+
+def _claims_from(raw: Any) -> HumanGateClaims:
+    """The human-only leaves arrive ONLY here, ONLY as the four named claims.
+    A resume value of any other shape is refused."""
+    if not isinstance(raw, dict) or set(raw) != set(REQUIRED_HUMAN_CLAIMS):
+        raise HumanGateError(
+            f"resume value must carry exactly the human claims {REQUIRED_HUMAN_CLAIMS}, "
+            f"got {list(raw) if isinstance(raw, dict) else type(raw).__name__}."
+        )
+    return HumanGateClaims(**raw)
+
+
+def _build_graph(store: CaseStore) -> StateGraph:
+    def gate(state: _GateState) -> dict[str, Any]:
+        case = state["case"]
+        # ---- BEFORE interrupt(): a PURE read of the case and nothing else. ----
+        # Idempotency proof (DEC-097-11): pending_gate_payload is a function of
+        # `case` alone; the restarted node recomputes the same value.
+        raw = interrupt(pending_gate_payload(case))
+        # ---- AFTER interrupt(): the resume value has arrived. ------------------
+        claims = _claims_from(raw)
+        bound = store.latest(case.case_id)  # READ from the runtime: GC-2 is capability-produced
+        if bound is None:
+            raise HumanGateError("no checkpoint to bind the decision to (SEC C2).")
+        _, bound_checkpoint_id = bound
+        record = assemble_gate_record(
+            case,
+            claims,
+            recorder=GATE_RECORDER,
+            granted_at=store._clock(),  # GC-1: a clock reading, produced here
+            bound_checkpoint_id=bound_checkpoint_id,
+        )
+        append(case, GATE_RECORDER, "human_gate_decisions", record)  # the ONE append
+        derive(case, "case_status", derive_case_status)
+        return {"case": case}
+
+    g = StateGraph(_GateState)
+    g.add_node(GATE_NODE, gate)
+    g.add_edge(START, GATE_NODE)
+    g.add_edge(GATE_NODE, END)
+    return g
+
+
+# --------------------------------------------------------------------------
+# E6 — suspend
+# --------------------------------------------------------------------------
+
+
+def suspend_for_gate(store: CaseStore, case: CaseState) -> PendingGate:
+    """Suspend `case` for the human gate. Activates ONLY when `case.eligibility`
+    says `gate_recorder` is eligible (E5 precedes E6) — the verdict is read,
+    not re-derived. Returns the pending gate as read back from the store."""
+    v = _gate_recorder_verdict(case)
+    if v is None:
+        raise GateNotEligible("eligibility has not been derived for this case (E3 precedes E6).")
+    if v.status != "eligible":
+        raise GateNotEligible(
+            f"gate_recorder is blocked: unsatisfied predicate {v.unsatisfied_predicate!r} (AC-4)."
+        )
+    if store.pending(case.case_id) is not None:
+        raise HumanGateError(f"case {case.case_id!r} is already suspended for a human gate.")
+    derive(case, "case_status", derive_case_status)
+    out = store._app.invoke({"case": case}, store._cfg(case.case_id))
+    if "__interrupt__" not in out:
+        raise HumanGateError("the runtime did not suspend the case (E3-R4).")
+    pend = store.pending(case.case_id)
+    if pend is None:
+        raise HumanGateError("suspended, but no pending gate is readable from the store.")
+    return pend
+
+
+# --------------------------------------------------------------------------
+# E6 — the gate-recording capability (resume + atomic record)
+# --------------------------------------------------------------------------
+
+
+def record_gate_decision(store: CaseStore, case_id: str, claims: HumanGateClaims) -> HumanGateDecision:
+    """Deliver the human's claims to the suspended case and record EXACTLY ONE
+    `HumanGateDecision`. Every refusal happens BEFORE the resume value is
+    delivered (FINDING 2); a refusal leaves the gate pending and the store
+    unchanged."""
+    if not isinstance(claims, HumanGateClaims):
+        raise HumanGateError("human-only leaves reach the gate only as HumanGateClaims (DEC-097-10).")
+    pend = store.pending(case_id)
+    if pend is None:
+        raise NoPendingGate(f"no pending human gate for case {case_id!r}.")
+    permitted = tuple(pend.case.sgsl_projection.permitted_sdlc_routes)
+    if claims.selected_route not in permitted:
+        raise HumanGateError(
+            f"selected_route {claims.selected_route!r} is not among the projected "
+            f"permitted_sdlc_routes {permitted!r} (§C.4 HG-4); nothing delivered."
+        )
+    # WS7 SLOT (DEC-097-11 step 3, ADR-067-D §4.5): the fresh re-mediation that
+    # gives "validate currency" its content lands HERE — before delivery — never
+    # inside the node (FINDING 2). WS6 carries no comparison in this slot: any
+    # "latest checkpoint vs pending checkpoint" test reads the same tuple twice
+    # and cannot fail (self-found, mutation harness M18); a check that cannot
+    # fail is not a check.
+    before = len(pend.case.human_gate_decisions)
+    try:
+        out = store._app.invoke(Command(resume=asdict(claims)), store._cfg(case_id))
+    except WriteAuthorityError as exc:  # unreachable through this path; surfaced, never swallowed
+        raise HumanGateError(f"gate record refused at the write path: {exc}") from exc
+    case: CaseState = out["case"]
+    if len(case.human_gate_decisions) != before + 1:
+        raise HumanGateError(
+            f"expected exactly one new gate record, found {len(case.human_gate_decisions) - before} (DEC-097-11)."
+        )
+    return case.human_gate_decisions[-1]
+
+
+# --------------------------------------------------------------------------
+# §C.3 — the ONE constructor precondition for HumanGateGranted
+# --------------------------------------------------------------------------
+
+
+def route_authorization(store: CaseStore, case: CaseState, index: int) -> HumanGateGranted:
+    """Build `HumanGateGranted` from `case.human_gate_decisions[index]` — the
+    only lawful route origin for `e3`. Precondition: a grant, bound to this
+    case, not invalidated, whose bound basis still equals the case's current
+    projection. Otherwise `StaleGateDecision`: the decision stops authorizing
+    and remains readable (§C.3, ADR-067-B §2.6)."""
+    try:
+        d = case.human_gate_decisions[index]
+    except IndexError:
+        raise HumanGateError(f"no gate decision at index {index} on case {case.case_id!r}.") from None
+    target = f"human_gate_decisions[{index}]"
+    if d.case_id != case.case_id:
+        raise HumanGateError(f"{target} is bound to {d.case_id!r}, not {case.case_id!r} (SEC C2).")
+    if d.decision != "grant":
+        raise HumanGateError(f"{target} is a denial; a denial authorizes nothing.")
+    if any(m.target == target and m.reason == "basis_divergence" for m in case.invalidation_marks):
+        raise StaleGateDecision(
+            f"{target} is bound to a superseded basis (invalidation mark present): it stops "
+            f"authorizing and remains readable as evidence."
+        )
+    if store.case_at(case.case_id, d.bound_checkpoint_id).sgsl_projection != case.sgsl_projection:
+        raise StaleGateDecision(
+            f"{target} was granted against checkpoint {d.bound_checkpoint_id!r}, whose basis is no "
+            f"longer the case's current basis: it stops authorizing and remains readable as evidence."
+        )
+    return HumanGateGranted(route=d.selected_route, gate_decision_ref=f"{case.case_id}#{target}")

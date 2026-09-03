@@ -196,6 +196,31 @@ class ImmutableProjection(Generic[T]):
     def __setitem__(self, key: Any, value: Any) -> None:
         raise FrozenProjectionError("cannot write into the SGSL projection.")
 
+    # -- durability (WS6 integration finding, 2026-09-03) ------------------
+
+    def __reduce__(self) -> tuple[Any, tuple[Any, ...]]:
+        """Make the projection CHECKPOINTABLE without opening a write path.
+
+        FINDING (verified on the pinned runtime, langgraph 1.2.11 /
+        langgraph-checkpoint-sqlite 3.1.1, Python 3.14.6): the checkpointer
+        persists `CaseState` through `pickle`, and pickle's default
+        reconstruction of a `__slots__` object assigns each slot with
+        `setattr` — which `__setattr__` above refuses. Without this method a
+        case carrying a projection cannot be checkpointed at all, so E6's
+        "preserved durably" (PRD-096 §N Q9, AC-7) is unreachable and P12's
+        "kill the process, resume" cannot even be attempted. `copy.deepcopy`
+        failed the same way.
+
+        WHAT THIS IS NOT. It is not an `unwrap()`: the reconstructor receives a
+        DEEP COPY of the wrapped value, never the live inner object, so no
+        caller can obtain a mutable alias through the pickle protocol (probe:
+        `proj.__reduce__()[1][0] is inner` -> False). The reconstructed object
+        is a fresh `ImmutableProjection` with every write path closed exactly
+        as before; limb 2 of PRD-096 §C.2 is preserved across a checkpoint
+        round trip and `test_lane2_human_gate.py` asserts it.
+        """
+        return (ImmutableProjection, (copy.deepcopy(object.__getattribute__(self, "_value")),))
+
     # -- comparison, for AC-3 fidelity and divergence ----------------------
 
     def __eq__(self, other: object) -> bool:
