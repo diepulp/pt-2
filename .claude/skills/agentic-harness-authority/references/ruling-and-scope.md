@@ -129,7 +129,7 @@ References to any are allowed **only as explicit exclusions**. Nothing may be op
 |---|---|---|---|
 | Gates | base-arc CI/tooling/inference items | governance-validator/ledger/multi-fracture items | Lane 2 (coordination) / Lane 3 (execution) |
 | Opened | 2026-07-09 | 2026-08-12 | 2026-08-17, corrected 2026-08-29 |
-| Consumed | once, by EXEC-094 | not yet | not yet — two inert follow-on docs exist (assembler directive, Lane 2 direction doc), neither authorizes entry |
+| Consumed | once, by EXEC-094 | not yet | **Lane 2: entered 2026-09-02** via ratified `FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE` (one `e3` exemplar only). **Lane 3: not yet** |
 
 ### Base-arc FIB §16 — opened 2026-07-09, consumed once (by EXEC-094)
 
@@ -159,7 +159,9 @@ EXEC-094's own ruling carries a containment rule forbidding its use as licence t
 
 WS_EFFICACY accepting the Lane-1 exemplar pair against P1–P6 satisfies the SGSL FIB's own named unlocking condition for this gate's *eligibility* — it does not authorize a directive to enter it. The semantic-mediation assembler is a **prerequisite** for Lane 2, named by its own directive, and that directive is explicit that it authorizes nothing beyond itself.
 
-**That prerequisite is now DELIVERED (EXEC-096, closed 2026-09-02, build `62bfaf22`) — and the gate is still shut.** This is the sharpest scope trap in the current arc state, because the reasoning that walks through the gate sounds correct: *the assembler exists, so Lane 2's blocker is gone, so Lane 2 may start.* It may not. Satisfying a prerequisite makes the gate **eligible on both counts** (WS_EFFICACY's acceptance, plus a live contract to consume); entry still requires its own ratified directive. EXEC-096's own signed closure repeats directive §15's exclusion list verbatim, including "Lane 2 is implemented" as a claim it explicitly does **not** make. Treat "the assembler is done" as evidence for a *future* Lane 2 directive, never as one.
+**That prerequisite was DELIVERED (EXEC-096, closed 2026-09-02, build `62bfaf22`), and the Lane 2 subsection was then OPENED the same day** by human ratification of `FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE`. The sequence matters and is worth stating precisely, because the shortcut through it still sounds correct: *the assembler exists, so Lane 2's blocker is gone, so Lane 2 may start.* That reasoning was wrong then and remains wrong as a rule — satisfying a prerequisite makes a gate **eligible**, never authorized. What opened this one was the ratified FIB, an independent human act, which also explicitly accepted the distinction between *embedding the OSS library as bounded mechanics* (authorized, one exemplar) and *adopting a LangGraph-style orchestration platform* (still deferred, an expansion trigger).
+
+**Lane 3's subsection is still shut**, and the same rule applies to it verbatim. Nothing about Lane 2's opening bears on it.
 
 ## The SGSL / ADR-066 judgment boundary and Gate H9
 

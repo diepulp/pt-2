@@ -1,0 +1,805 @@
+{
+  "schema_version": 8,
+  "feature_id": "lane-2-control-plane",
+  "current_phase": 5,
+  "status": "in_progress",
+  "timestamp": "2026-09-02",
+  "fib_context": {
+    "mode": "fib-bound",
+    "fib_h": "docs/00-vision/agentic-loop/SGSL/LANE-2/00-authority/FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE.md",
+    "fib_s": null,
+    "loaded_at": "2026-09-02",
+    "deviation": "Scope authority is a ratified constitutional-class FIB in the SGSL/LANE-2 arc, not a docs/60-release FIB-H/FIB-S pair. No structured FIB-S JSON exists. Anchors extracted manually from FIB sections; treated as fib-bound to RETAIN scope containment (this FIB carries stronger scope discipline than a standard FIB-H/S). Identical precedent: org-graph-retrofit (ratified by user 2026-08-06). RATIFIED BY USER 2026-09-02 at the srm-ownership gate.",
+    "section_letter_collision": {
+      "note": "Pipeline expects \u00a7P=Exemplar Scope, \u00a7L=Deferred Decisions, \u00a7K=Expansion Triggers. Extraction followed CONTENT, not letters.",
+      "K": "direct match \u2014 \u00a7K 'Expansion trigger rule'",
+      "L": "functional match \u2014 \u00a7L 'Scope authority block' carries the 12-row open-questions table with dispositions",
+      "P": "COLLISION \u2014 \u00a7P is 'Governing Principle', NOT exemplar scope. Exemplar boundary extracted from \u00a7A (identity), \u00a7C (pilot fit), \u00a7G (exclusions), \u00a7O (success boundary)."
+    },
+    "gate_anchor": {
+      "gate": "FIB-software-governance-semantic-layer-AUTHORITATIVE \u00a713, Lane 2 subsection",
+      "state": "OPENED 2026-09-02 by \u00a7L human ratification (\u00a7A0.1)",
+      "scope_of_opening": "This FIB only. Lane 3 subsection remains closed.",
+      "not_this_features_gate": [
+        "FIB-constitutional-graph-steward \u00a716 (CI/tooling/inference; consumed once by EXEC-094)",
+        "FIB-org-graph-governance-retrofit \u00a713 (multi-fracture, general validator, ratifying an authoritative_site) \u2014 open, unconsumed"
+      ]
+    }
+  },
+  "coherence": {
+    "scope_authority": "FIB-H-L2-E3-COORDINATION-001-AUTHORITATIVE (frozen: ratified 2026-09-02, \u00a7L)",
+    "feature_loop_frozen": true,
+    "feature_loop": [
+      "E1 open e3 case -> one typed durable case state, stable case identity",
+      "E2 SGSL evaluates seam -> record typed result/evidence/provenance/limitations/human-decision posture WITHOUT reinterpreting or promoting Lane 1 authority",
+      "E3 deterministic eligibility predicates over case state -> only satisfied capabilities eligible; blocked stay explicitly blocked",
+      "E4 independent evidence-acquisition paths activated where safe; each capability writes only fields it is authorized to produce",
+      "E5 parallel findings rejoin via explicit state-merge rules; contradictions/gaps/competing sites stay explicit, never flattened into narrative synthesis",
+      "E6 authority or judgment required -> suspend with pending gate, evidence and required authority preserved durably",
+      "E7 human input or new evidence arrives -> resume against same durable state; eligibility recalculated",
+      "E8 convergence predicate satisfied -> emit bounded execution intent, hand to existing deterministic build pipeline",
+      "E9 post-build proof re-evaluates; failed proof identifies which prior claim/evidence dependency/assumption is invalidated",
+      "E10 mark only dependent state stale -> reactivate only the affected reasoning path; unaffected lawful findings remain intact"
+    ],
+    "non_goals": [
+      "No generalized PT-2 graph engine [FIB \u00a7G]",
+      "No native PT-2 workflow scheduler [FIB \u00a7G]",
+      "No native checkpoint manager unless a later ratified artifact proves unavoidable framework deficiency [FIB \u00a7G]",
+      "No generalized replay engine / multi-case scheduler / distributed worker orchestration [FIB \u00a7G]",
+      "No Lane 3 durable execution engine [FIB \u00a7G]",
+      "No replacement, amendment, or expansion of SGSL semantics [FIB \u00a7G]",
+      "No reopening of the constitutional / organism graph model [FIB \u00a7G]",
+      "No autonomous super-agent that synthesizes governance authority [FIB \u00a7G]",
+      "No LLM-selected governance routing \u2014 UNCONDITIONALLY; no carve-out where deterministic eligibility cannot decide [FIB \u00a7G corrected 2026-09-01, ADR-066]",
+      "No CaseState field capable of holding a Lane-2-selected governance route \u2014 absence must be STRUCTURAL, not a prose promise [FIB \u00a7G]",
+      "No ranking/ordering/scoring/tie-breaking of observed_competing_sites; no inference of an authoritative_site [FIB \u00a7G, ADR-065, SEC T1]",
+      "No collapse of observation_status and authority_status into a single settled-value [FIB \u00a7G, ADR-065]",
+      "No LangGraph Platform / Server dependency [FIB \u00a7G, \u00a7M]",
+      "No mandatory LangSmith dependency; no hosted LangChain control-plane dependency [FIB \u00a7G, \u00a7M]",
+      "No A2A architecture; no new MCP topology unless separately authorized [FIB \u00a7G]",
+      "No distributed specialist-agent deployment; no generic agent registry [FIB \u00a7G]",
+      "No generalized workflow observability product or replay UI [FIB \u00a7G]",
+      "No expansion beyond the Loyalty / RS->Loyalty e3 exemplar without a successor FIB or approved amendment [FIB \u00a7G]",
+      "No replacement of the existing deterministic build pipeline [FIB \u00a7G]"
+    ],
+    "deferred_items_extraction": {
+      "status": "extracted",
+      "source": "FIB \u00a7L open-questions table (12 rows), dispositions authored by the FIB",
+      "note": "\u00a7L is the Scope Authority Block, not a 'Deferred Decisions' section; functional match."
+    },
+    "deferred_items": [
+      {
+        "id": "L-Q1",
+        "item": "Exact CaseState field schema for e3",
+        "route": "PRD",
+        "cite": "FIB \u00a7L.1"
+      },
+      {
+        "id": "L-Q4",
+        "item": "Exact persistence placement and lifecycle for checkpoints",
+        "route": "EXEC (SEC note constrains it)",
+        "cite": "FIB \u00a7L.4"
+      },
+      {
+        "id": "L-Q6",
+        "item": "Exact human-gate operator interaction surface",
+        "route": "PRD/EXEC",
+        "cite": "FIB \u00a7L.6"
+      },
+      {
+        "id": "L-Q8",
+        "item": "Exact relationship between post-build SGSL re-evaluation and branch invalidation",
+        "route": "PRD",
+        "cite": "FIB \u00a7L.8"
+      },
+      {
+        "id": "L-Q9",
+        "item": "Exact runtime language/package integration boundary inside PT-2",
+        "route": "EXEC",
+        "cite": "FIB \u00a7L.9"
+      },
+      {
+        "id": "L-Q10",
+        "item": "Whether ratified SemanticMediationResult is sufficient for a durable e3 case (omitted mechanical facts)",
+        "route": "PRD; NEGATIVE FINDING ROUTES BACK TO LANE 1, never filled in locally",
+        "cite": "FIB \u00a7L.10, \u00a7I.2"
+      },
+      {
+        "id": "L-Q12",
+        "item": "Exact ExecutionIntent / ExecutionResult field shapes",
+        "route": "PRD; \u00a7J item 2(f) freezes that the seam exists and what it may not do, never its contents",
+        "cite": "FIB \u00a7L.12"
+      }
+    ],
+    "gating_questions": [
+      {
+        "id": "L-Q2",
+        "item": "Which fields are projected from SGSL vs semantically owned by Lane 1",
+        "route": "ADR",
+        "cite": "FIB \u00a7L.2"
+      },
+      {
+        "id": "L-Q3",
+        "item": "Ownership / mutation matrix per case-state field",
+        "route": "ADR \u2014 constitutional-identity-adjacent, FIB \u00a715 routes to human",
+        "cite": "FIB \u00a7L.3"
+      },
+      {
+        "id": "L-Q5",
+        "item": "Whether semantic invalidation alone satisfies e3 reopening, or checkpoint fork/replay is required",
+        "route": "ADR \u2014 HIGHEST PRIORITY; this is the E3-R6 criterion that selected LangGraph over ADK; a 'yes' materially weakens the runtime rationale and forces revisiting technology direction BEFORE the PRD",
+        "cite": "FIB \u00a7L.5"
+      },
+      {
+        "id": "L-Q7",
+        "item": "Convergence predicate fields and failure disposition",
+        "route": "ADR \u2014 convergence is a decision, not a requirement",
+        "cite": "FIB \u00a7L.7"
+      },
+      {
+        "id": "L-Q11",
+        "item": "Immutable semantic-snapshot identity a persisted case must preserve",
+        "route": "ADR \u2014 'what governed state was this reasoning based on?'",
+        "cite": "FIB \u00a7L.11"
+      }
+    ],
+    "expansion_triggers_extraction": {
+      "status": "extracted",
+      "source": "FIB \u00a7K (17 items), verbatim-faithful"
+    },
+    "expansion_triggers": [
+      "a second remediation case beyond Loyalty / RS->Loyalty e3",
+      "a generalized coordination framework or reusable runtime product",
+      "native graph/runtime infrastructure not required by a demonstrated LangGraph limitation",
+      "LangGraph Platform / Server adoption",
+      "mandatory LangSmith use",
+      "distributed agent execution",
+      "A2A introduction",
+      "new MCP architecture",
+      "cross-case scheduling",
+      "Lane 3 execution responsibilities inside Lane 2",
+      "changes to SGSL authority, semantics, or ownership",
+      "graph mutation of constitutional knowledge",
+      "model-driven route selection where deterministic eligibility is available",
+      "new human authority behavior not represented in the containment loop",
+      "new operator-visible surfaces unrelated to supervising the case",
+      "generalized replay, observability, or workflow-management UX",
+      "PIPELINE-ADDED (Phase 0): placing the checkpoint store inside the PT-2 Supabase application database \u2014 would require SRM entry + migration + RLS, none authorized by this FIB"
+    ]
+  },
+  "exemplar_scope": {
+    "evaluated": true,
+    "applies": true,
+    "mode": "required",
+    "extraction_note": "\u00a7P is 'Governing Principle' in this FIB, NOT exemplar scope. Extracted from \u00a7A/\u00a7C/\u00a7G/\u00a7O.",
+    "boundary": "ONE bounded governed case: the Loyalty / RS->Loyalty e3 seam. Prove the complete loop \u2014 SGSL governed result -> durable typed case -> deterministic eligibility -> bounded capability fan-out -> controlled join -> human gate if required -> resume -> convergence -> existing build pipeline -> post-build proof -> targeted semantic reopening or closure.",
+    "first_surface_or_pair": [
+      "PT-2-owned CaseState + field-mutation authority matrix",
+      "one real fan-out/join path over independently produced case-state contributions"
+    ],
+    "downstream_consumers": [
+      "successor Lane 2 capability expansion (post-proof only)",
+      "reassessment of stronger durable execution if future Lane 3 requirements justify it"
+    ],
+    "forbidden_during_exemplar": [
+      "generalized coordination platform",
+      "distributed execution",
+      "proving every specialist capability",
+      "LangGraph Platform / LangSmith / A2A / MCP expansion",
+      "native PT-2 graph engine"
+    ],
+    "declaration_source": "FIB \u00a7O Success Boundary + \u00a7A + \u00a7C + \u00a7G",
+    "criteria": {
+      "multi_category_or_multi_producer": "yes \u2014 coordination spans SGSL intake, specialist capabilities, human gates, build pipeline",
+      "new_pattern_unproven": "yes \u2014 first durable coordination case in the arc family",
+      "high_blast_radius_if_wrong": "yes \u2014 coordinator could become a second source of architectural truth",
+      "reversibility_cost": "high \u2014 a generalized runtime is far harder to retract than one bounded exemplar"
+    }
+  },
+  "feature_classification": {
+    "primary": "support_tooling",
+    "qualifier": null,
+    "selected_transport": "none_no_domain_transport",
+    "classification_basis": "decision-tree step 8 branch_no: governance/harness tooling; zero SRM tables, zero runtime services, zero events, zero operator surfaces in the PT-2 application. Same class as org-graph-retrofit and sgsl-e3-exemplar.",
+    "scope_expansion_check": "No application-domain trigger fires. new_authority_claim does NOT fire \u2014 Lane 2 coordinates case progression and is structurally barred from selecting governance routes or ratifying authority sites. NOTE: durable persistence is NEW relative to both predecessor arcs; contained by the Phase 0 rule barring placement in the PT-2 application database.",
+    "adm_checks": {
+      "adm_1": "support_tooling",
+      "adm_2": "None",
+      "adm_3": null,
+      "adm_4": null,
+      "adm_5": null,
+      "adm_6": null,
+      "adm_7": null,
+      "adm_8": "none_no_domain_transport",
+      "adm_9": null,
+      "adm_10": null
+    }
+  },
+  "decision_scope": {
+    "adr_candidate_scope_matrix_completed": true,
+    "fib_scope_authority": {
+      "artifact": "FIB-H-L2-E3-COORDINATION-001-AUTHORITATIVE.md",
+      "frozen": true,
+      "ratified": "2026-09-02"
+    },
+    "all_candidates": [
+      {
+        "id": "D-A",
+        "title": "CaseState field mutation authority",
+        "scope_status": "constrained",
+        "containment_loop_trace": "FIB \u00a7J.2(a), \u00a7F, \u00a7E.4, \u00a7L.3, \u00a7N Q5-Q6",
+        "allowed_form": "Per-field authoritative source / permitted producer / deterministic derivation rule / human-only mutation rule for the e3 case. Closes GATING \u00a7L Q3.",
+        "forbidden_form": "Lane 2 write authority over authoritative_site or any constitutionally-human field; generalizing the matrix beyond e3. Ratifying an authoritative_site belongs to FIB-org-graph-governance-retrofit \u00a713 \u2014 a DIFFERENT FIB's gate, open and unconsumed."
+      },
+      {
+        "id": "D-B",
+        "title": "ADR-066 Lane 2 extension \u2014 CHECKING vs SELECTING + structural no-selected-route-field rule",
+        "scope_status": "in_exemplar",
+        "containment_loop_trace": "FIB \u00a7J.2(b), \u00a7G, ADR-066",
+        "note": "Extends ADR-066 to the coordination layer; does not reopen its Lane 1 ruling."
+      },
+      {
+        "id": "D-C",
+        "title": "Control-plane / runtime boundary \u2014 admissible product surface, documentation-authority rule, pinned version",
+        "scope_status": "constrained",
+        "containment_loop_trace": "FIB \u00a7J.2(c), \u00a7A0, \u00a7A0.1, \u00a7G, \u00a7M, \u00a7I.2",
+        "allowed_form": "Name admissible import surface; state the documentation-authority rule; pin an exact runtime version as evidentiary baseline for any later insufficiency finding.",
+        "forbidden_form": "Adopting/authorizing LangGraph Platform or Server; mandating LangSmith; hosted LangChain control-plane dependency; any generalized runtime product surface. \u00a7A0.1 accepted EMBEDDING the OSS library as bounded mechanics for one exemplar and left ADOPTING a LangGraph-style orchestration platform deferred by SGSL \u00a713. Crossing that line is a \u00a7K trigger."
+      },
+      {
+        "id": "D-D",
+        "title": "Reopening semantics \u2014 semantic invalidation vs checkpoint fork; non-destructive",
+        "scope_status": "constrained",
+        "containment_loop_trace": "FIB \u00a7J.2(d), \u00a7L.5, \u00a7E.10, \u00a7F, \u00a7G",
+        "allowed_form": "Decide the e3 reopening model; require non-destructiveness (superseded lawful path stays readable as evidence).",
+        "forbidden_form": "A generalized replay engine (\u00a7G); resolving \u00a7L Q5 toward 'invalidation alone suffices' while silently retaining the runtime rationale \u2014 that outcome MUST fire D-E.",
+        "carries_gating": "\u00a7L Q5 \u2014 HIGHEST PRIORITY. A 'semantic invalidation alone suffices' resolution removes E3-R6 as load-bearing and FIRES D-E. It does NOT by itself collapse the runtime rationale."
+      },
+      {
+        "id": "D-E",
+        "title": "E3-R6 re-evaluation trigger (comparative, not dispositive)",
+        "scope_status": "in_exemplar",
+        "containment_loop_trace": "FIB \u00a7J.2(e), \u00a7L.5, \u00a7H, \u00a7F, \u00a7N Q13",
+        "note": "D-D's safety catch. Independently acceptable regardless of how D-D resolves.",
+        "frozen_form": "If the exemplar demonstrates that E3-R6 is not load-bearing, the LangGraph selection MUST be re-evaluated against the remaining E3-R1..R8 criteria BEFORE EXEC. The existing selection MAY SURVIVE that re-evaluation; it may not silently persist without it.",
+        "amendment": {
+          "at": "Phase 2 gate, 2026-09-02, by the human scope authority",
+          "corrected": "Earlier draft said E3-R6 was 'the criterion that selected LangGraph over ADK' (echoing FIB \u00a7L Q5). That overstates the evidence and gives one criterion an artificial veto.",
+          "evidence": "LANE-2-ADK-RUNTIME-SELECTION.md supersession note: LangGraph a closer fit 'specifically on E3-R3 (fan-out/join) and E3-R6 (partial reopening)' \u2014 TWO co-dispositive criteria; removing R6 leaves R3 standing. LangGraph also carried advantages on typed state/reducers (R1), HITL maturity (R4), checkpointing and restart/resume (R5), and state history.",
+          "not_a_k_amendment": "FIB \u00a7J item 2(e) already specifies a 'mandatory re-evaluation trigger', not a collapse. \u00a7L Q5's 'the criterion that selected' is characterisation in a question row; \u00a7J is the binding instruction. The amended phrasing is strictly MORE faithful to \u00a7J than the sentence it replaces."
+        }
+      },
+      {
+        "id": "D-F",
+        "title": "Lane 2 / Lane 3 execution seam",
+        "scope_status": "constrained",
+        "containment_loop_trace": "FIB \u00a7J.2(f), \u00a7A0.1, \u00a7G, \u00a7I.2, \u00a7N Q14, \u00a7Q",
+        "allowed_form": "Bounded typed ExecutionIntent/ExecutionResult through a thin replaceable adapter; return path carries evidence sufficient for \u00a7E.9; execution success alone does NOT close a governed case.",
+        "forbidden_form": "Selecting a Lane 3 runtime; scheduling Lane 3 work; coupling to build-mechanism internals; absorbing Lane 3 responsibilities (\u00a7K trigger). SGSL \u00a713's Lane 3 subsection remains CLOSED \u2014 \u00a7A0.1 opened Lane 2's only."
+      },
+      {
+        "id": "D-G",
+        "title": "Semantic-snapshot identity for a persisted case",
+        "scope_status": "constrained",
+        "containment_loop_trace": "FIB \u00a7L.11 (GATING), \u00a7E.7, \u00a7F, \u00a7I.2 \u2014 NOT enumerated in \u00a7J item 2",
+        "allowed_form": "Decide what immutable snapshot identity a persisted case must preserve and how a resumed case establishes whether its SGSL basis is still current (e.g. mandatory re-evaluation on resume, or a mechanism needing no new Lane 1 fields).",
+        "forbidden_form": "Minting digests locally inside Lane 2; adding fields to SemanticMediationResult. \u00a7I.2: Lane 2 must not manufacture semantic-snapshot identity locally \u2014 such a finding returns to Lane 1 re-ratification. Any envelope shape change is a Gate H9 re-ratification act (precedent: H9 re-ratified once).",
+        "added_by": "Phase 2 verification (V-1), not by FIB \u00a7J. \u00a7J lists six components and omits this one, yet \u00a7L Q11 is GATING and routed to ADR-level authority."
+      }
+    ],
+    "approved_candidates": [
+      "D-A",
+      "D-B",
+      "D-C",
+      "D-D",
+      "D-E",
+      "D-F",
+      "D-G"
+    ],
+    "blocked_candidates": {
+      "deferred": [],
+      "out_of_scope": [],
+      "amendment_required": []
+    },
+    "prefired_note": "FIB \u00a7J item 2 pre-enumerates SIX ADR components (a)-(f). Phase 2 must formalize these as candidates with containment_loop_trace before design-approved passes. Multi-decision HARD STOP expected at Phase 4.",
+    "hard_stop_at_phase_2": false,
+    "observed_dependency": "Cluster B internal: D-D carries \u00a7L Q5; a 'invalidation alone suffices' resolution fires D-E, which forces the comparative re-evaluation for which D-C's pinned version is the evidentiary baseline. Sequencing INPUT only, not a proposed sequence.",
+    "clusters": {
+      "rule": "Candidate count is NOT document count. Seven candidates, four architectural clusters.",
+      "A_coordination_authority": {
+        "candidates": [
+          "D-A",
+          "D-B"
+        ],
+        "question": "Who may write which case-state fact, and where CHECKING ends and SELECTING begins"
+      },
+      "B_runtime_reopening": {
+        "candidates": [
+          "D-C",
+          "D-D",
+          "D-E"
+        ],
+        "question": "What the embedded runtime may own, how a case reopens, what forces re-evaluation of the selection",
+        "internally_coupled": true
+      },
+      "C_execution_boundary": {
+        "candidates": [
+          "D-F"
+        ],
+        "question": "How Lane 2 hands off to and hears back from execution without absorbing Lane 3"
+      },
+      "D_durable_semantic_identity": {
+        "candidates": [
+          "D-G"
+        ],
+        "question": "What a persisted case must preserve to know its SGSL basis is still current"
+      },
+      "target_adr": "ADR-067 (next free; docs/80-adrs/ tops out at ADR-066)",
+      "decomposition_is_human": "Whether these become ONE ADR with four decision sections or several ADRs is a Phase-4 HUMAN decomposition decision. This pipeline does not make it.",
+      "independence": "Cluster B is internally coupled. Clusters A, C, D are independent of B and of each other."
+    }
+  },
+  "adr_scope": {
+    "user_choice": "collapse-user-acknowledged",
+    "prefired_by_fib": true,
+    "prefire_reason": "FIB \u00a7J: the generic Phase-4 'ADR (if needed)' soft gate ALREADY FAILED once in this sub-arc (PRD-095 drifted past ADR formalization; caught only by human intervention \u2014 LANE-2-FEATURE-PIPELINE-ADR-FAILURE-INSIGHT.md). \u00a7J pre-fires the trigger; it may not be re-litigated downstream as 'not needed'.",
+    "anticipated_components": [
+      "a \u2014 CaseState field mutation authority",
+      "b \u2014 ADR-066 Lane 2 extension: CHECKING vs SELECTING at the coordination layer + structural no-selected-route-field rule",
+      "c \u2014 control-plane / runtime boundary: admissible product surface, documentation-authority rule, pinned runtime version as evidentiary baseline",
+      "d \u2014 reopening semantics: semantic invalidation vs checkpoint fork; must be NON-DESTRUCTIVE (superseded lawful path stays readable as evidence)",
+      "e \u2014 mandatory re-evaluation trigger if the exemplar removes E3-R6 as load-bearing",
+      "f \u2014 Lane 2 / Lane 3 execution seam: bounded typed handoff via thin replaceable adapter; execution success alone does NOT close a governed case"
+    ],
+    "topology": {
+      "decision": "ONE ADR \u2014 ADR-067 \u2014 with FOUR decision sections carrying stable internal identifiers",
+      "decided_by": "user, 2026-09-02 at the Phase 4 scope check",
+      "sections": [
+        {
+          "section": 1,
+          "cluster": "A \u2014 Coordination authority",
+          "candidates": [
+            "D-A",
+            "D-B"
+          ],
+          "closes_gating": [
+            "L-Q2",
+            "L-Q3"
+          ]
+        },
+        {
+          "section": 2,
+          "cluster": "B \u2014 Runtime / reopening",
+          "candidates": [
+            "D-C",
+            "D-D",
+            "D-E"
+          ],
+          "closes_gating": [
+            "L-Q5"
+          ],
+          "internally_coupled": true
+        },
+        {
+          "section": 3,
+          "cluster": "C \u2014 Execution boundary",
+          "candidates": [
+            "D-F"
+          ],
+          "closes_gating": [
+            "L-Q7"
+          ]
+        },
+        {
+          "section": 4,
+          "cluster": "D \u2014 Durable semantic identity",
+          "candidates": [
+            "D-G"
+          ],
+          "closes_gating": [
+            "L-Q11"
+          ],
+          "note": "predicate-anchor for P5, P8, P12 \u2014 see structural_finding_d_g"
+        }
+      ],
+      "next_adr_number": "ADR-067 (docs/80-adrs/ tops out at ADR-066)",
+      "stable_identifiers": {
+        "ADR-067-A": "Coordination Authority (D-A, D-B)",
+        "ADR-067-B": "Runtime and Reopening (D-C, D-D, D-E)",
+        "ADR-067-C": "Execution Boundary (D-F)",
+        "ADR-067-D": "Durable Semantic Identity (D-G)",
+        "purpose": "Downstream artifacts cite a decision, not a section number that may move."
+      }
+    }
+  },
+  "proof_oracle": {
+    "schema_deviation": "Not a canonical v8 artifacts key. Tracked here because FIB \u00a7J item 3b makes it a REQUIRED artifact with no home in the generic pipeline.",
+    "status": "FROZEN 2026-09-02",
+    "sequencing": "Drafted CONCURRENTLY with the ADR; frozen BEFORE PRD drafting begins. Does NOT block the ADR.",
+    "rationale": "Freezing the oracle ahead of the PRD stops the PRD from designing its own success test once the implementation shape is visible.",
+    "candidate_basis": "Direction doc \u00a721 Exemplar Evaluation Criteria + \u00a727 Success Claim, restated as externally-checkable predicates BEFORE the build runs.",
+    "hypothesis_to_falsify": "Can semantic_mediation(e3) produce a small, durable, governed coordination path to bounded execution intent \u2014 and can successful execution return without being mistaken for governed resolution?",
+    "precedent": {
+      "base_arc": "SPLIT-BRAIN-DIAGNOSIS-loyalty.md \u00a75 \u2014 4/4 predicates, accepted 2026-07-09",
+      "governance_retrofit": "LOYALTY-DECAY-GENEALOGY-RCA.md \u00a75/\u00a77 + base oracle \u2014 4/4 AC-5 predicates, accepted 2026-08-13",
+      "sgsl_lane_1": "both pre-Lane-1 oracle rulings read directly \u2014 11/11 parity + congruence check that forced a Gate H9 re-ratification"
+    },
+    "artifact": "docs/00-vision/agentic-loop/SGSL/LANE-2/00-authority/LANE-2-E3-PROOF-ORACLE.md",
+    "drafted_at": "2026-09-02, BEFORE Phase 4 (user-directed: an oracle written after the ADR inherits the ADR's framing)",
+    "predicate_count": "12 predicates / 14 checks (P11a splits into value + smallness; P11b is Half 2)",
+    "structure": {
+      "coordination": [
+        "P1 one current case state",
+        "P2 partial challenge without full restart",
+        "P3 independent investigations safely joined"
+      ],
+      "lane_1_integration": [
+        "P4 typed intake only",
+        "P5 SGSL values are read-only projections"
+      ],
+      "governance": [
+        "P6 no route selection, structurally",
+        "P7 observation independent of authority",
+        "P8 no shadow governance database"
+      ],
+      "delivery": [
+        "P9 replaceable frozen-enough intent",
+        "P10 selective non-destructive reopening"
+      ],
+      "hypothesis_halves": [
+        "P11a smallness \u2014 case output must exceed what the static ruling already stated",
+        "P11b execution success is not resolution \u2014 CHECKED via a negative-case run"
+      ],
+      "durability": [
+        "P12 restart + semantic basis \u2014 second limb blocked on D-G"
+      ]
+    },
+    "admissibility_rules": [
+      "script runner + exit code, never pytest pass count",
+      "no self-referential predicate \u2014 every check names an artifact outside the Lane 2 build",
+      "frozen before PRD drafting; post-freeze changes recorded, never silently narrowed to match what the build achieved",
+      "partial pass is a human-ruled finding, EXCEPT P11a/P11b which are non-discretionary"
+    ],
+    "freeze_amendments": [
+      {
+        "id": "AM-1",
+        "target": "P11a",
+        "change": "SPLIT into P11a-i (coordination value: at least one behavior absent from the static ruling \u2014 selective reopening, independent fan-out/join, or durable human suspension) and P11a-ii (smallness: no generic routing/policy machinery beyond what the e3 path actually exercised).",
+        "rationale": "The single predicate conflated 'did Lane 2 add value' with 'did Lane 2 remain small'. A system can produce one genuinely new conclusion and still be grotesquely over-engineered. \u00a7Q's Half 1 asserts BOTH; both must be separately falsifiable."
+      },
+      {
+        "id": "AM-2",
+        "target": "P5",
+        "change": "From 'diff against a fresh semantic_mediation(e3) call' to 'compare against the EXACT semantic basis identified for that case; if the current basis differs, the discrepancy must be DETECTED AND HANDLED per the D-G decision.'",
+        "rationale": "Byte-equality against a fresh call would score legitimate governance evolution as corruption. The predicate's real subject is fidelity to a stated basis plus detection when that basis moves."
+      },
+      {
+        "id": "AM-3",
+        "target": "P8",
+        "change": "From the absolute 'every governance meaning traces to a semantic_mediation call, not a read-back of prior CaseState' to 'persisted CaseState MAY carry previously projected SGSL facts for continuity, but no governance-dependent decision may treat those persisted values as authoritative once the case requires semantic freshness or revalidation under the D-G rule.'",
+        "rationale": "The original prohibited reading persisted state after restart \u2014 i.e. it falsified the feature for working correctly. The real prohibition is narrower: using the checkpoint as NEW SEMANTIC AUTHORITY."
+      }
+    ],
+    "non_discretionary": [
+      "P11a-i",
+      "P11a-ii",
+      "P11b"
+    ],
+    "post_freeze_amendments": [
+      {
+        "id": "PF-1",
+        "target": "P10 supporting note only; predicate text unchanged",
+        "change": "Restated the branch-vs-rollback claim as evidence-indicated and subject to ADR-067-B \u00a72.4 pin verification.",
+        "rationale": "Leaving the oracle asserting an unpinned runtime fact the ADR disclaims would make the documents incoherent and let a proof run lean on direction rather than warrant. WIDENS the evidentiary requirement rather than narrowing it, so admissible under freeze rule 3.",
+        "consequence_of": "ADR-067 AM-4"
+      }
+    ]
+  },
+  "test_runner_rule": {
+    "binding": true,
+    "rule": "SGSL test modules RETURN a failure list instead of asserting -> pytest reports FALSE GREEN (PytestReturnNotNoneWarning). Only `python3 test_*.py` checked by EXIT CODE is authoritative.",
+    "evidence": "19/19 green under pytest vs exit 1 / RED 10/11 under the canonical script runner.",
+    "obligation": "Any Lane 2 PRD/EXEC gate MUST specify the script runner and exit code, never a pytest pass count."
+  },
+  "gates": {
+    "srm-ownership": "passed",
+    "scaffold-approved": "skipped",
+    "design-approved": "passed",
+    "sec-approved": "passed",
+    "adr-frozen": "passed",
+    "prd-approved": "pending"
+  },
+  "artifacts": {
+    "feature_boundary": "docs/20-architecture/specs/lane-2-control-plane/FEATURE_BOUNDARY.md",
+    "scaffold": null,
+    "rfc": "docs/02-design/RFC-LANE-2-CONTROL-PLANE.md",
+    "sec_note": "docs/30-security/SEC-NOTE-LANE-2-CONTROL-PLANE.md",
+    "adr": "docs/80-adrs/ADR-067-lane-2-coordination-boundary.md",
+    "prd": null
+  },
+  "delegation_overrides": {
+    "phase_2_rfc": "agentic-harness-authority (NOT lead-architect) \u2014 Lane 2 has zero application-layer surface; \u00a713-gate scope questions are harness authority.",
+    "phase_3_sec": "agentic-harness-authority + rls-expert consult ONLY IF persistence placement is proposed near the application DB (it is barred by Phase 0). Otherwise rls-expert has no surface here.",
+    "phase_4_adr": "agentic-harness-authority for scope/gate adjudication; constitutional-identity questions (L-Q3, L-Q11) route to HUMAN per FIB \u00a715.",
+    "rationale": "Precedent: org-graph-retrofit delegation_overrides. lead-architect not engaged \u2014 no application-architecture decision exists."
+  },
+  "notes": [
+    "Ownership is meta/non-runtime: zero SRM tables, zero runtime services, by design.",
+    "FIRST IN ARC FAMILY TO INTRODUCE DURABLE STATE. Both predecessors were zero-persistence. This is why the SEC note is REQUIRED here where sgsl-e3-exemplar was permitted to skip it.",
+    "Lane 1 intake is semantic_mediation() ONLY. Orchestrating query_governance/evaluate_seam/get_evidence directly would make Lane 2 an accidental second SGSL (assembler directive \u00a79).",
+    "Downstream artifacts must verify FIB \u00a7E step 2 and \u00a7N Q1-2 against the ACCEPTED assembler shape, not against the FIB's 2026-09-01 description of it (\u00a7I.1 re-check obligation survives the cleared block).",
+    "assert_exemplar_scope() refuses any edge but e3 at runtime. Widening the exemplar means opening a gate, never editing this guard (\u00a7R, \u00a7K).",
+    "LangGraph evidence packet is UNPINNED and version-relative; its claims become facts only once re-verified against the pinned runtime (ADR item 2(c)).",
+    "LANE-3-DIRECTION-PROVISIONAL.md is MANDATORY TO APPLY at the Lane 2/Lane 3 seam while remaining NON-AUTHORITATIVE as a document.",
+    "ADR-064: ruling contract is v0.1.0 (31 required fields). Any CaseState projecting ruling fields targets v0.1.0, never archived v0.0.",
+    "Semantic posture: new vocabulary is harness-internal (never DTO/migration/API/UI), so SRL \u00a79 not formally triggered \u2014 same as both predecessors. Still vocabulary admission; must be named explicitly in ADR/PRD, not treated as a no-op."
+  ],
+  "gates_skipped": [
+    {
+      "gate": "scaffold-approved",
+      "reason": "FIB \u00a7J marks the Scaffold Optional: 'the direction doc + evidence packet already discharge the scaffold's usual role; EXEC-096 skipped both scaffold and PRD with explicit approval.' The scaffold's required content is already carried: intent/actor/constraints by FIB \u00a7B/\u00a7D/\u00a7I, non-goals by \u00a7G (19 items, stronger than the 5+ bar), options-with-tradeoffs by \u00a7H (7 rejected alternatives with reasons). feature_classification recorded directly in this checkpoint instead of scaffold frontmatter.",
+      "decided_at": "2026-09-02",
+      "decided_by": "user"
+    }
+  ],
+  "phase_0_gate": {
+    "outcome": "PASSED 2026-09-02 by user",
+    "accepted": [
+      "ownership sentence + zero-SRM-table posture",
+      "two typed cross-context boundaries (semantic_mediation inbound, ExecutionIntent/Result via thin adapter outbound)",
+      "structural \u00a7G exclusions (no selected-route field, no site ranking, no observation/authority collapse)",
+      "PIPELINE-ADDED rule: checkpoint store barred from the PT-2 Supabase application database",
+      "fib-bound with null FIB-S (org-graph-retrofit precedent)"
+    ]
+  },
+  "phase_2_directive": {
+    "shape": "thin \u2014 formalize FIB \u00a7J item 2's six pre-enumerated components as scoped ADR candidates. NOT a full design RFC.",
+    "reason": "The ADR Candidate Scope Matrix is the exact control that would have caught the PRD-095 ADR-skip failure recorded in LANE-2-FEATURE-PIPELINE-ADR-FAILURE-INSIGHT.md. Skipping Phase 2 wholesale would let the six components reach Phase 4 unclassified against \u00a7K triggers and \u00a7L deferrals.",
+    "must_not": [
+      "invent design direction absent from the direction doc / evidence packet",
+      "resolve any of the five GATING \u00a7L questions (that is the ADR's job)",
+      "resolve a deferred_items[] entry as implementation input"
+    ],
+    "decided_by": "user",
+    "decided_at": "2026-09-02"
+  },
+  "verification_findings": [
+    {
+      "id": "V-1",
+      "verdict": "CONFIRMED",
+      "claim": "The ratified SemanticMediationResult envelope carries NO tamper-evidence.",
+      "evidence": "grep of SEMANTIC-MEDIATION-SCHEMA-v0.yaml for sha|digest|hash returns zero field matches; only nullable version STRINGS graph_version + ruling_schema_version. The steward ruling carries five content digests.",
+      "consequence": "A persisted envelope cannot detect that the graph artifact moved while graph_version stayed 0.1.0. Immaterial live; MATERIAL the moment Lane 2 persists one. This is the concrete shape of GATING \u00a7L Q11 and the reason candidate D-G exists.",
+      "source": "agentic-harness-authority skill claim, verified against the repo and ADOPTED."
+    },
+    {
+      "id": "V-2",
+      "verdict": "FALSIFIED",
+      "claim": "FIB \u00a7L Q10's premise that six mechanical facts are 'omitted' from the envelope.",
+      "evidence": "All six are REQUIRED fields in the ratified schema and are populated: obligation_status/temporal_posture/failure_visibility/recovery_owner in $defs.governance_state (service.py:344-348, read off build_ruling); known_fractures/observed_sibling_hazards in $defs.boundary_limitations (service.py:372-374). assembler.py:304 and :312 pass both blocks through verbatim.",
+      "consequence": "\u00a7L Q10 is closable BY INSPECTION, not by PRD analysis. No Lane 1 re-ratification should be raised for these six facts. Prevents a wasted PRD cycle and a spurious \u00a7I.2 routing back to Lane 1.",
+      "source": "agentic-harness-authority skill claimed these were a 'genuine coverage gap (mechanical)'. CORRECTED."
+    }
+  ],
+  "skill_staleness_finding": {
+    "skill": "agentic-harness-authority",
+    "stale_claims": [
+      "'FIB-software-governance-semantic-layer-AUTHORITATIVE \u00a713 ... Ratified 2026-08-17, and still never entered.'",
+      "'entry still requires a ratified directive that does not yet exist'",
+      "'the design-only Lane 2 docs under 00-authority/LANE-2/ authorize nothing'",
+      "'the single most likely scope error a session will now make: reading the assembler is delivered as Lane 2 may begin. It may not.'"
+    ],
+    "reality": "FIB-H-L2-E3-COORDINATION-001-AUTHORITATIVE was RATIFIED 2026-09-02 (\u00a7L human sign-off GRANTED). \u00a7A0.1 records that this ratification OPENED the SGSL FIB \u00a713 Lane 2 subsection. The FIB IS the ratified directive the skill says does not exist.",
+    "scope_of_correction": "Lane 2 subsection ONLY. Lane 3 remains closed; base-arc \u00a716 and org-graph-retrofit \u00a713 unaffected. The skill's 'eligibility is not authorization' teaching remains correct in principle \u2014 it is the FACT of ratification that is stale.",
+    "impact_this_run": "None \u2014 the FIB was read directly and \u00a7A0.1 governed. Flagged so the skill does not misdirect a later session.",
+    "recommended_action": "Update .claude/skills/agentic-harness-authority/SKILL.md + references/ruling-and-scope.md + references/artifact-map.md. NOT done in this run (outside feature-pipeline scope); offered to the user.",
+    "user_disposition": "DEFERRED 2026-09-02 \u2014 'Not now, continue the pipeline'. Revisit after a pipeline stopping point."
+  },
+  "phase_2_gate": {
+    "outcome": "PASSED 2026-09-02 by user, with two amendments applied",
+    "amendments": [
+      "D-D/D-E: E3-R6 is not singly dispositive; D-E frozen as MANDATORY COMPARATIVE RE-EVALUATION against remaining E3-R1..R8 before EXEC, selection may survive",
+      "Surface four architectural clusters; do not imply seven ADRs \u2014 decomposition is a Phase-4 human decision"
+    ]
+  },
+  "sec_posture": {
+    "posture": "conditionally_sound",
+    "threats": {
+      "from_fib_J3": [
+        "T1 checkpoint-as-shadow-governance-database",
+        "T2 forged/replayed human-gate decision on resume",
+        "T3 unbounded checkpoint write authority",
+        "T8 filesystem-layering rule (reframed \u2014 see AC-5 note)"
+      ],
+      "added_by_analysis": [
+        "T4 stale semantic basis undetectable on resume (from Phase 2 V-1)",
+        "T5 authority capture via CaseState (ADR-065 T1 inherited)",
+        "T6 accidental second SGSL (assembler directive \u00a79)",
+        "T7 execution success mistaken for governed resolution (\u00a7Q)"
+      ]
+    },
+    "p1_threats": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+    ],
+    "controls_blocked_on_adr": {
+      "C2/C3": "D-A",
+      "C4": "D-G",
+      "C5": "D-B",
+      "C7": "D-F",
+      "C1/C8": "EXEC \u00a7L Q4/Q9"
+    },
+    "ac5_status": "NO LONGER LIVE. FIB \u00a7J item 3 was written 2026-09-01, before EXEC-096 closed. GATE_COMPLETION signed PASS 2026-09-02; DEC-096-13 froze the layering rule; sgsl/ verified filesystem-clean (acquisition delegated to load_semantic_mediation_schema); test_f_sgsl_package_performs_no_filesystem_io enforces it package-wide. The RULE survives as T8/C8 \u2014 whose live edge is Lane 2's PLACEMENT, not Lane 1's cleanliness.",
+    "convergent_finding": "DEC-096-13's guard scans sgsl/*.py by directory. Lane 2's checkpointer MUST do filesystem I/O. Resolution is placement: Lane 2 lives OUTSIDE sgsl/. Same conclusion \u00a7I.1 reaches independently ('not an accidental second SGSL') \u2014 two constraints converging on one answer.",
+    "deferred_risks": [
+      "envelope tamper-evidence (Gate H9 re-ratification, not an EXEC fix)",
+      "no cross-case isolation (\u00a7K trigger)",
+      "independent repo change-control \u2014 INHERITED ANTI-REQUIREMENT under single maintainer (SEC-NOTE-ORG-GRAPH-RETROFIT Amendment 1); re-check via check_constitutional_change_control.py",
+      "no replay/observability UI (\u00a7G exclusion, \u00a7K trigger)"
+    ]
+  },
+  "phase_3_gate": {
+    "outcome": "PASSED 2026-09-02 by user",
+    "posture": "conditionally_sound",
+    "meaning": "Security DESIGN approved; exemplar NOT shippable until the six named implementation obligations are enforced and verified."
+  },
+  "dangling_reference_finding": {
+    "label": "D-R8",
+    "cited_in": "FIB \u00a7Q ('which is why D-R8 states it as a boundary')",
+    "grep_result": "Exactly ONE hit across docs/00-vision/agentic-loop/SGSL/ \u2014 the \u00a7Q sentence itself. No D-R8 label is defined anywhere in the arc.",
+    "disposition": "Substance is independently anchored: FIB \u00a7J item 2(f) states the same boundary verbatim. Oracle cites \u00a7J 2(f) as P11b's source and RECORDS the dangling label rather than guessing. Correcting/defining it is a FIB editorial matter, not an oracle decision."
+  },
+  "evidence_note_3_consequence": "LANE-2-CONTROL-PLANE-EVIDENCE finding 3: update_state BRANCHES from a checkpoint and does not roll back original history. So D-D's non-destructiveness requirement is ACHIEVABLE with the runtime as-is \u2014 a requirement to state, not an obstacle to engineer around. Supports P10.",
+  "structural_finding_d_g": {
+    "finding": "D-G is the predicate-anchor for THREE oracle predicates, not a peripheral singleton.",
+    "detail": "Before the freeze amendments only P12 depended on D-G. After AM-2 and AM-3, P5 and P8 do as well. Cluster D looked like the smallest cluster (one candidate, one GATING question) and is in fact the most load-bearing for PROVABILITY: three of fourteen oracle checks cannot be evaluated until D-G resolves.",
+    "consequence": "Raises D-G's priority relative to what the clustering suggested. In a single ADR-067 with four decision sections, the durable-semantic-identity section is not the appendix \u2014 P5, P8 and P12 are all unevaluable until it lands.",
+    "note": "Surfaced by the user's own freeze amendments, not by the original draft."
+  },
+  "phase_4_entry_conditions": {
+    "precondition_check": {
+      "adr_candidate_scope_matrix_completed": true,
+      "fib_scope_authority_non_null": true,
+      "deferred_items_extraction": "extracted",
+      "expansion_triggers_extraction": "extracted",
+      "exemplar_scope_evaluated": true,
+      "exemplar_scope_mode": "required",
+      "adr_scope_user_choice": "collapse-user-acknowledged (non-null)",
+      "verdict": "ALL PRECONDITIONS MET \u2014 Phase 4 may be entered"
+    },
+    "human_authority_boundary": "TWO of the four sections carry constitutional-identity-adjacent questions that FIB \u00a715 routes to a HUMAN: L-Q3 (who may write which governance-derived fact \u2014 section 1) and L-Q11 (semantic-snapshot identity \u2014 section 4). Precedent (org-graph-retrofit D-1): the ADR RECORDS the human act; it does not MAKE it. ADR-067 must therefore FRAME these two for ruling at the adr-frozen gate rather than resolve them in prose.",
+    "structural_check_required_at_adr_frozen": "Candidates D-A, D-C, D-D, D-F, D-G are `constrained`, so the gate's structural check applies: ADR frontmatter must carry candidate_id; body must carry allowed_scope_summary; non-goals must derive exclusions from each forbidden_form."
+  },
+  "adr_frozen_blockers": [],
+  "circularity_finding_L_Q3_vs_L_Q1": {
+    "finding": "\u00a7L Q3 and \u00a7L Q1 are circular as literally worded.",
+    "detail": "\u00a7L Q3 ('exact ownership/mutation matrix for EACH case-state field') is GATING \u2014 must close BEFORE the PRD is drafted. \u00a7L Q1 ('exact CaseState field schema') is deferrable TO the PRD. A per-field matrix cannot be produced before the field list exists, so Q3 cannot literally close before Q1.",
+    "only_non_circular_reading": "Q3 closes at the level of CLASSES and the ASSIGNMENT RULE, not per-field enumeration. ADR-067 \u00a71.3 freezes four write-authority classes and \u00a71.5 freezes the rule that every human-only claim is ratified individually. The PRD then names fields; each human-only claim is ratified against the frozen rule rather than invented alongside the schema.",
+    "consequence": "This is what the \u00a71.5 human ruling is actually being asked to ratify \u2014 the taxonomy and the rule, not a field list that does not yet exist.",
+    "not_a_fib_defect": "The FIB's dispositions are individually correct; the circularity only appears when both are read as literal enumeration requirements."
+  },
+  "adr_amendments": [
+    {
+      "id": "AM-1",
+      "target": "\u00a73.4 (ADR-067-C)",
+      "severity": "largest issue \u2014 a logic error",
+      "problem": "\u00a73.4 called ExecutionResult 'an input to the convergence predicate'. Convergence has ALREADY FIRED before execution exists, so it cannot be. The section collapsed pre-build convergence with post-build resolution.",
+      "fix": "ExecutionResult is input to POST-BUILD PROOF and semantic re-evaluation, NOT to the pre-execution convergence predicate. Case closure requires the post-build governed resolution condition. Added the explicit CaseState -> convergence -> ExecutionIntent -> execution -> ExecutionResult -> post-build proof -> close/reopen path."
+    },
+    {
+      "id": "AM-2",
+      "target": "\u00a71.3 (ADR-067-A)",
+      "problem": "SGSL-projected class said 'the intake step, once', which conflicts with ADR-067-D's recommended re-evaluation-on-resume model \u2014 a lawful refresh would violate the taxonomy.",
+      "fix": "Writer is now 'the authorized semantic intake/revalidation step only; read-only to every other Lane 2 actor.' A resume may lawfully refresh the projection per the identity rule."
+    },
+    {
+      "id": "AM-3",
+      "target": "\u00a71.1 (ADR-067-A)",
+      "problem": "Named the Steward worker skill as the sole non-human route, freezing historical skill packaging into the architecture.",
+      "fix": "'an authorized specialist judgment capability or a human judgment gate', noting the current Steward may satisfy the specialist role.",
+      "recorded_caveat": "The scope authority's \u00a7G names the Steward specifically. This generalizes the CLASS, anchored in the containment loop's own 'bounded specialist capabilities' vocabulary (\u00a7D/\u00a7E) \u2014 not the admission of a new route. No model-driven selection becomes lawful by it."
+    },
+    {
+      "id": "AM-4",
+      "target": "\u00a72.6 (ADR-067-B)",
+      "problem": "Stated as settled fact that the runtime branches rather than rolls back \u2014 contradicting \u00a72.4's own rule that claims are provisional until pin-verified.",
+      "fix": "Non-destructiveness is authoritative regardless of any library. The mechanism claim is 'current evidence indicates', explicitly SUBJECT TO \u00a72.4 pin verification."
+    },
+    {
+      "id": "AM-5",
+      "target": "\u00a74.3 (ADR-067-D)",
+      "problem": "'Two lawful mechanisms, and only two' turned today's solution set into constitutional architecture.",
+      "fix": "'Two currently admissible mechanisms are identified for the exemplar.' What is durable is \u00a74.4's no-local-minting constraint, not the enumeration."
+    }
+  ],
+  "human_rulings": [
+    {
+      "id": "RULING-1",
+      "ref": "ADR-067-A \u00a71.5",
+      "question": "\u00a7L Q3 \u2014 write-authority taxonomy + human-only assignment rule",
+      "outcome": "RATIFIED 2026-09-02",
+      "effect": "Four classes frozen (SGSL-projected read-only \u00b7 capability-produced \u00b7 deterministically derived \u00b7 human-only). Each human-only claim is ratified individually when the PRD names fields. Resolves the Q3/Q1 circularity by closing Q3 at CLASS level, not enumeration level."
+    },
+    {
+      "id": "RULING-2",
+      "ref": "ADR-067-D \u00a74.5",
+      "question": "\u00a7L Q11 \u2014 semantic-snapshot identity mechanism",
+      "outcome": "RULED 2026-09-02 \u2014 mandatory re-evaluation on resume",
+      "verbatim": "For the Lane 2 e3 exemplar, a resumed case MUST re-run semantic_mediation(...) before governance-dependent progression resumes. The resulting semantic basis must be compared against the persisted projection and any affected downstream state invalidated according to the case rules. No new Lane 1 snapshot-identity field is required for v0.",
+      "consequences": [
+        "Re-evaluation is a PRECONDITION of progression, not a background refresh",
+        "Divergence feeds the EXISTING \u00a72.5 semantic-invalidation path; no parallel staleness mechanism; \u00a72.6 non-destructiveness governs",
+        "Lane 1 re-ratification closed FOR V0 only \u2014 \u00a74.3 is deliberately not a closed list"
+      ],
+      "oracle_effect": "Unlocks P5, P8, P12 \u2014 3 of 14 checks"
+    }
+  ],
+  "adr_frozen_structural_check": {
+    "candidate_id_in_frontmatter": "PASS \u2014 [D-A..D-G]",
+    "allowed_scope_summary_per_section": "PASS \u2014 4/4",
+    "non_goals_derived_from_forbidden_form": "PASS \u2014 9 entries, 9 attributed to a candidate or the scope authority",
+    "no_sql_no_code": "PASS \u2014 one ```text path diagram (AM-1), no code or SQL",
+    "no_source_paths_in_decision_body": "PASS \u2014 zero .py/.yaml/.md/docs/tools references inside ## Decision",
+    "srl_admission": "NOT FORMALLY TRIGGERED. New vocabulary (CaseState, eligibility predicate, convergence predicate, semantic invalidation, ExecutionIntent/ExecutionResult) is harness-internal \u2014 never in a DTO, migration, API contract, or UI label \u2014 so SEMANTIC_RESPONSIBILITY_LAYER \u00a79 does not fire. Same posture as org-graph-retrofit and sgsl-e3-exemplar. Named explicitly in the ADR rather than treated as a no-op.",
+    "verdict": "ALL CONDITIONS MET \u2014 adr-frozen PASSED 2026-09-02"
+  },
+  "semantic_posture": {
+    "semantic_extension_required": false,
+    "rationale": "Harness-internal coordination vocabulary; SRL \u00a79 admission not triggered. Precedent: both predecessor arcs.",
+    "new_terms": [
+      "CaseState",
+      "eligibility predicate",
+      "convergence predicate",
+      "semantic invalidation",
+      "ExecutionIntent",
+      "ExecutionResult",
+      "semantic basis"
+    ]
+  },
+  "resume_brief": {
+    "read_this_first": "Session context was refreshed after Phase 4. This block is what a fresh session needs; the rest of this checkpoint is the audit trail.",
+    "where_we_are": "Phases 0-4 COMPLETE. Only Phase 5 (PRD) + its DA review remain before the /build handoff.",
+    "gates": {
+      "srm-ownership": "passed",
+      "scaffold-approved": "skipped (\u00a7J calls it optional)",
+      "design-approved": "passed",
+      "sec-approved": "passed (conditionally_sound)",
+      "adr-frozen": "passed",
+      "prd-approved": "PENDING \u2014 the only work left"
+    },
+    "artifacts_on_disk": {
+      "scope_authority (READ FIRST)": "docs/00-vision/agentic-loop/SGSL/LANE-2/00-authority/FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE.md",
+      "feature_boundary": "docs/20-architecture/specs/lane-2-control-plane/FEATURE_BOUNDARY.md",
+      "rfc": "docs/02-design/RFC-LANE-2-CONTROL-PLANE.md",
+      "sec_note": "docs/30-security/SEC-NOTE-LANE-2-CONTROL-PLANE.md",
+      "proof_oracle (FROZEN)": "docs/00-vision/agentic-loop/SGSL/LANE-2/00-authority/LANE-2-E3-PROOF-ORACLE.md",
+      "adr (ACCEPTED)": "docs/80-adrs/ADR-067-lane-2-coordination-boundary.md"
+    },
+    "phase_5_requirements": [
+      "PRD must cite ADR-067 and its four stable identifiers ADR-067-A/B/C/D \u2014 cite the identifier, never a section number",
+      "Acceptance criteria must trace to FIB \u00a7E containment-loop steps E1..E10",
+      "MANDATORY Feature Classification and Transport Selection section: ADM-1..ADM-10 all answered. Pre-answered in checkpoint feature_classification: primary=support_tooling, qualifier=null, transport=none_no_domain_transport",
+      "Frontmatter needs intake_ref (the FIB path). structured_ref has NO FIB-S \u2014 record the fib_context.deviation instead of inventing one",
+      "Test gates MUST specify `python3 test_*.py` + EXIT CODE, never a pytest pass count (see test_runner_rule)",
+      "PRD closes deferrable \u00a7L Q1, Q6, Q8, Q10, Q12. Q4/Q9 are EXEC. All five GATING questions are already closed by ADR-067",
+      "\u00a7L Q10 is closable BY INSPECTION \u2014 see verification_findings V-2. Do NOT raise a Lane 1 re-ratification for those six facts",
+      "Then run the DA review per .claude/skills/feature-pipeline/references/da-team-protocol.md. P0 findings block prd-approved"
+    ],
+    "do_not_redo": [
+      "Do NOT re-derive the ADR candidate scope matrix \u2014 decision_scope.all_candidates is complete and gate-passed",
+      "Do NOT reopen the five GATING \u00a7L questions \u2014 ADR-067 closed Q2/Q3/Q5/Q7/Q11, two by recorded human ruling",
+      "Do NOT amend the frozen oracle to match what a build achieves \u2014 freeze rule 3 permits widening only, and PF-1 is the worked example",
+      "Do NOT place the checkpoint store in the PT-2 Supabase application database \u2014 Phase 0 bar, logged as an expansion trigger",
+      "Do NOT let Lane 2 call query_governance/evaluate_seam/get_evidence directly \u2014 semantic_mediation() is the sole intake"
+    ],
+    "live_constraints_easy_to_lose": [
+      "RULING-2: a resumed case MUST re-run semantic_mediation(...) BEFORE governance-dependent progression, compare against the persisted projection, and invalidate affected downstream state. No new Lane 1 field for v0.",
+      "ADR-067-B \u00a72.8: if the exemplar shows E3-R6 is not load-bearing, the runtime selection MUST be re-evaluated against remaining E3-R1..R8 before EXEC. It may survive; it may not silently persist.",
+      "ADR-067-C \u00a73.4: ExecutionResult feeds POST-BUILD proof, NOT the pre-execution convergence predicate. Closure needs the post-build governed resolution condition.",
+      "The LangGraph evidence packet is UNPINNED; claims are direction, not warrant, until re-verified against the pinned version."
+    ]
+  }
+}
