@@ -2,7 +2,7 @@
   "schema_version": 8,
   "feature_id": "lane-2-control-plane",
   "current_phase": 5,
-  "status": "in_progress",
+  "status": "design_complete_handoff_to_build",
   "timestamp": "2026-09-02",
   "fib_context": {
     "mode": "fib-bound",
@@ -507,7 +507,7 @@
     "design-approved": "passed",
     "sec-approved": "passed",
     "adr-frozen": "passed",
-    "prd-approved": "pending"
+    "prd-approved": "passed"
   },
   "artifacts": {
     "feature_boundary": "docs/20-architecture/specs/lane-2-control-plane/FEATURE_BOUNDARY.md",
@@ -515,7 +515,7 @@
     "rfc": "docs/02-design/RFC-LANE-2-CONTROL-PLANE.md",
     "sec_note": "docs/30-security/SEC-NOTE-LANE-2-CONTROL-PLANE.md",
     "adr": "docs/80-adrs/ADR-067-lane-2-coordination-boundary.md",
-    "prd": null
+    "prd": "docs/10-prd/PRD-096-lane-2-control-plane-e3-exemplar.md"
   },
   "delegation_overrides": {
     "phase_2_rfc": "agentic-harness-authority (NOT lead-architect) \u2014 Lane 2 has zero application-layer surface; \u00a713-gate scope questions are harness authority.",
@@ -800,6 +800,283 @@
       "ADR-067-B \u00a72.8: if the exemplar shows E3-R6 is not load-bearing, the runtime selection MUST be re-evaluated against remaining E3-R1..R8 before EXEC. It may survive; it may not silently persist.",
       "ADR-067-C \u00a73.4: ExecutionResult feeds POST-BUILD proof, NOT the pre-execution convergence predicate. Closure needs the post-build governed resolution condition.",
       "The LangGraph evidence packet is UNPINNED; claims are direction, not warrant, until re-verified against the pinned version."
+    ]
+  },
+  "phase_5_record": {
+    "prd_id": "PRD-096",
+    "path": "docs/10-prd/PRD-096-lane-2-control-plane-e3-exemplar.md",
+    "closes_deferrable_L": {
+      "Q1": "Appendix C \u2014 16-field CaseState, each field assigned exactly one of ADR-067-A \u00a71.3's four frozen classes",
+      "Q6": "Appendix A.2 \u2014 CLI pair only (list-pending-gates, grant/deny-gate). No UI: \u00a7G excludes replay/observability UI; \u00a7K triggers on operator surfaces UNRELATED to supervising the case, which a supervision CLI is not.",
+      "Q8": "Appendix A.3 \u2014 post-build proof names the invalidated claim/evidence-dependency/assumption; a PURE function maps it to invalidation_marks; the E7 resume-basis comparison feeds the SAME path, no parallel staleness mechanism",
+      "Q10": "Appendix A.4 \u2014 CLOSED BY INSPECTION, premise falsified. All six mechanical facts REQUIRED and populated; re-verified this session at service.py:344-348 / :372-374 and assembler.py:304 / :312. NO Lane 1 re-ratification raised.",
+      "Q12": "Appendix C \u00a7C.3 \u2014 ExecutionIntent/ExecutionResult bounded to what the current build path needs"
+    },
+    "left_to_exec": {
+      "Q4": "checkpoint placement + lifecycle (SEC C1 bar holds)",
+      "Q9": "runtime language/package integration boundary (SEC C8 bar holds)"
+    },
+    "gating_not_reopened": [
+      "Q2",
+      "Q3",
+      "Q5",
+      "Q7",
+      "Q11"
+    ],
+    "coverage_verified": {
+      "sec_controls": "C1-C8 all mapped to an AC",
+      "sec_threats": "T1-T8 all mapped to an AC",
+      "oracle": "all 14 checks (12 predicates, P11a split) mapped to an AC",
+      "containment_loop": "E1-E10 all covered in \u00a73 and in the AC table's \u00a7E column"
+    },
+    "new_gate_introduced": {
+      "id": "Gate L2-H1",
+      "kind": "human, blocking, before EXEC implementation",
+      "what": "Individual ratification of the four human-only field claims HG-1..HG-4 on human_gate_decisions[] (decision, granted_by, rationale, selected_route), against ADR-067-A \u00a71.3's frozen taxonomy per RULING-1.",
+      "precedent": "Gate H9 (PRD-095) \u2014 an implementation agent may prepare it; only a human may pass it."
+    }
+  },
+  "phase_5_findings": [
+    {
+      "id": "F-1",
+      "severity": "structural",
+      "found_by": "direct inspection during Phase 5, NOT carried from the checkpoint",
+      "finding": "CaseState.sgsl_projection is a SemanticMediationResult, which carries required_sdlc_artifact and selected_route_reason (sgsl/contract.py:602-603). A strict reading of oracle P6 ('read the CaseState type') therefore finds two route-shaped fields transitively reachable from case state.",
+      "resolution": "Two limbs in PRD \u00a7C.2. (1) SCOPE: those fields are labelled HISTORICAL/SOURCE ONLY (AC-1a) on the shipped contract and nothing in sgsl/ computes selected_route_reason (contract.py:530); ADR-067-A \u00a71.2's bar is on a LANE-2-SELECTED route, so AC-14's check is scoped to Lane-2-owned fields with the projected subtree excluded BY its read-only class assignment. (2) OBLIGATION: limb 1 holds only if the projection is structurally IMMUTABLE, not conventionally read-only \u2014 otherwise selected_route_reason is exactly the field a coordinator could write a choice into, and AC-14 would pass a type reading while the boundary leaked at runtime. WS1 must freeze the subtree; WS3 must reject and test writes into it.",
+      "note": "The envelope must NOT be amended to fix this \u2014 ADR-067-D \u00a74.4 forbids any Lane 2 artifact changing the Lane 1 contract. This is the Lane 2 form of the question PRD-095 AC-1a answered one level down."
+    }
+  ],
+  "phase_5_da_review": {
+    "protocol_deviation": "da-team-protocol.md prescribes a 4-agent team (TeamCreate + SendMessage). Run instead as a SINGLE-PASS devils-advocate call covering all three attack surfaces (R1 scope/security, R2 testability/architecture, R3 cross-artifact coherence), per standing user feedback 'no remote agents or teams \u2014 parallel teams too costly, work sequentially' and 'DA is one devils-advocate call; no team'. Protocol CONTENT honored; protocol TOPOLOGY not.",
+    "verdict": "Ship w/ gates \u2014 NO P0. prd-approved is not blocked.",
+    "findings": [
+      {
+        "id": "P1-A",
+        "title": "RouteAuthorization.DeterministicSingleton was unexercised generality",
+        "why_it_matters": "e3 projects TWO permitted routes ([ADR, investigation]) and human_decision_required: true, so no e3 path can construct DeterministicSingleton. Oracle P11a-ii falsifies on exactly that ('unexercised generality is the finding') and is one of THREE NON-DISCRETIONARY predicates (rule 4) \u2014 failing it falsifies the exemplar outright, not accepted-with-findings.",
+        "fix": "Collapsed RouteAuthorization to ONE constructor, HumanGateGranted. Stronger containment: for e3 a route can only originate from a human gate act. DeterministicSingleton recorded as a named DEFERRED shape.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "P1-B",
+        "title": "\u00a74's blanket proof claim was false for AC-5",
+        "why_it_matters": "AC-5's proof was 'the rejection is tested' \u2014 a Lane 2 test, which oracle admissibility rule 2 makes inadmissible as a discharge. AC-5 maps to oracle P1, whose external check is 'read the persisted case directly'.",
+        "fix": "AC-5 restated to the external check; the write-path rejection test demoted to supporting evidence.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "P2-A",
+        "title": "AC-19 silently resolved a circularity inside frozen ADR text",
+        "why_it_matters": "ADR-067-B \u00a72.8 requires re-evaluation 'before EXEC' while \u00a72.7 makes the triggering determination 'an EXEC-level determination'. The frozen text is circular; paraphrasing it looks like narrowing.",
+        "fix": "Circularity NAMED in AC-19 and the reading recorded as an explicit interpretation ('determination at EXEC design time; a negative result halts EXEC implementation'), flagged as a ruling for the scope authority to make if it intends otherwise.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "P2-B",
+        "title": "'C4 is discharged' overstated",
+        "fix": "Reworded \u2014 ADR-067-D SELECTS C4's mechanism; realizing it is AC-8.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "P3-A",
+        "title": "Citation rule said 'never a section number' while the PRD correctly uses identifier+section",
+        "fix": "Reworded to 'never a BARE section number'.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "P3-B",
+        "title": "AC-16 named the steward ruling without its path",
+        "fix": "Full path added (docs/00-vision/agentic-loop/agentic-harness/40-deliverables/examples/).",
+        "status": "APPLIED"
+      }
+    ],
+    "survived_attack": [
+      "zero tables/RLS \u2014 SRM grep clean, C1 placement bar restated as AC-20",
+      "T1 shadow-DB \u2014 AC-9 traces decisions to source WITHOUT prohibiting persisted reads, which would have falsified the feature for working correctly",
+      "scope creep \u2014 CLI gate surface is supervision-related so \u00a7K does not trigger; no policy DSL, rule engine, capability registry, or cross-case scheduling"
+    ]
+  },
+  "phase_5_second_audit": {
+    "source": "docs/00-vision/agentic-loop/SGSL/LANE-2/30-reference/prd-096-audit.md",
+    "date": "2026-09-02",
+    "verdict": "No P0, no architectural drift. 5 P1 + 1 P1/P2 + 3 minor. ALL SUBSTANTIATED against the artifacts before patching, ALL applied. PRD now v0.4.",
+    "findings": [
+      {
+        "id": "A-P1-1",
+        "title": "'semantic_mediation called once' contradicted the resume and post-build requirements",
+        "substantiation": "PRD E2 said 'called once' while E7 re-runs it (ADR-067-D \u00a74.5) and ADR-067-C \u00a73.4's diagram names a post-build 'SGSL RE-EVALUATION' step. ADR-067-A \u00a71.3 already says the writer is 'the intake OR revalidation step, not intake alone'.",
+        "risk_if_unfixed": "WS7 and WS9 each need Lane 1 with no sanctioned route, so each grows its own call \u2014 threat T6 'accidental second SGSL' by drift.",
+        "fix": "New PRD \u00a7C.5. Invariant is CALL-SITE COUNT, not call count: exactly ONE Lane 2 module calls semantic_mediation; intake/resume/post-build all route through it. AC-2 now falsifies on a SECOND semantic_mediation caller, not only on a direct primitive call.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A-P1-2",
+        "title": "Stale human-gate decisions were detected but never lost authorizing force",
+        "substantiation": "\u00a7C.3 made HumanGateGranted constructible from ANY human_gate_decisions[] entry, with no currency requirement. SEC C2 explicitly warns: 'a gate decision granted against a semantic basis that has since moved is a REPLAY even though nobody replayed it.' The PRD stated this in AC-7 prose but did not enforce it structurally \u2014 failing ADR-067-A \u00a71.2's structural-not-conventional standard.",
+        "fix": "HumanGateGranted now requires the referenced decision's bound basis to still be CURRENT. Stale decision stays readable as evidence (ADR-067-B \u00a72.6 non-destructiveness) but stops authorizing; a new gate act is required. AC-7 now RUNS the stale-decision case.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A-P1-3",
+        "title": "Three Appendix C mutation-authority misclassifications",
+        "substantiation": "(a) sgsl_basis_history was SGSL-projected but SGSL does not author a history of Lane 2 revalidation events. (b) contradiction_marks[] claimed capability-produced AND 'recorded at join' \u2014 the taxonomy admits one, not both. (c) mediated_at was listed as an SGSL-projected member: VERIFIED FALSE \u2014 grep of sgsl/contract.py for mediated_at|timestamp|generated_at|datetime returns ZERO hits; the envelope carries no timestamp field of any kind, so Lane 2 would have been minting it locally.",
+        "why_it_matters": "The mutation taxonomy is itself an ADR-067-A decision and Gate L2-H1 ratifies against it. Inheriting a wrong classification corrupts the gate.",
+        "fix": "sgsl_basis_history -> revalidation_log[], capability-produced by the single \u00a7C.5 boundary, carrying basis + Lane-2-local recorded_at + divergence outcome + emitted invalidations. contradiction_marks[] -> deterministically derived (a contradiction is a property of the SET, which is the derivation case). mediated_at DELETED from sgsl_basis. New \u00a7C.6 names the verified upstream source of every remaining member.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A-P1-4",
+        "title": "AC-3's comparison operation was not well-formed",
+        "substantiation": "AC-3 said 'compare sgsl_projection against the exact recorded sgsl_basis'. sgsl_projection is a governed envelope; sgsl_basis is (now verified) TWO NULLABLE VERSION STRINGS from derivation_provenance (contract.py:146-147). They cannot be diffed.",
+        "fix": "New \u00a7C.6 splits it into two checks: (i) FIDELITY \u2014 nothing Lane 2 modified, checked against the persisted projection itself; (ii) DIVERGENCE \u2014 fresh semantic_mediation compared against the persisted projection at resume. Also reconciles oracle P5's 'not against a fresh call' with RULING-2's mandatory fresh call: P5's prohibition governs the FIDELITY check only. Explicitly records that sgsl_basis CANNOT prove the old artifact (no digest, threat T4/V-1) \u2014 which is WHY re-evaluation was chosen \u2014 so no AC may lean on it as identity.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A-P1-5",
+        "title": "\u00a77 pre-decided EXEC's language boundary",
+        "substantiation": "\u00a77 said 'In-process Python module' while \u00a79 assigns \u00a7L Q9 (runtime language/package integration boundary) to EXEC. Both cannot hold unless Python was frozen upstream, which it was not.",
+        "fix": "Reworded to 'embedded in-process coordination module', with an explicit note that Python may well be the outcome but this PRD does not settle a question it assigns to EXEC.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A-P1-6",
+        "title": "granted_by claimed non-repudiation the exemplar cannot deliver",
+        "substantiation": "\u00a7C.4 claimed non-repudiation; Appendix A specifies a CLI. A CLI flag supplying operator identity yields ATTRIBUTION \u2014 anyone who can run the command can supply the value. SEC T2 is a P1 threat, so this could not be left to EXEC inference.",
+        "fix": "New \u00a7C.7. Downgraded to attribution. Records what the exemplar DOES prove: binding to case_id + checkpoint id (C2) and loss of authorizing force on basis change (\u00a7C.3) \u2014 which defeats the REPLAY half of T2, not the FORGERY half. Deferred risk with the SAME trigger set as the SEC note's single-maintainer 'independent repository change-control' anti-requirement, which is directly precedented reasoning in this arc.",
+        "status": "APPLIED"
+      }
+    ],
+    "minor": [
+      "opened_at promoted to a real CaseState field \u2014 case_id's derivation rule was consuming an instant that was not itself a field.",
+      "'12 predicates / 14 checks' VERIFIED mechanically against the frozen oracle (P1-P10 + P11a-i/P11a-ii/P11b + P12 = 14 checks, 12 predicates).",
+      "AC-19's interpretation of ADR-067-B \u00a72.8's circularity must ALSO be recorded upstream (ADR-067 amendment log or arc completion record) so the PRD is not the only place explaining a reading of frozen authority \u2014 PENDING, see pending_upstream_actions."
+    ],
+    "coverage_reverified_mechanically": {
+      "oracle_checks": "14/14 present in the AC table's oracle column",
+      "sec_controls": "C1-C8 8/8 now present as parenthetical tags (they were only in the reviewer's reasoning before, not in the document \u2014 traceability gap closed)",
+      "sec_threats": "T1-T8 8/8 now present as tags (same gap)",
+      "e_steps": "E1-E10 10/10 present in the AC table's \u00a7E column",
+      "field_classes": "17 CaseState fields, each carrying EXACTLY ONE of the four frozen classes"
+    }
+  },
+  "pending_upstream_actions": [
+    {
+      "id": "U-1",
+      "what": "Record the AC-19 disposition (ADR-067-B \u00a72.8 'before EXEC' vs \u00a72.7 'an EXEC-level determination' circularity, read as: determination at EXEC design time, negative result halts EXEC implementation) in the ADR-067 amendment log or the arc completion record.",
+      "why": "The PRD explicitly labels it an INTERPRETATION of frozen authority. A reading of frozen text should not live only in a downstream artifact.",
+      "owner": "human scope authority",
+      "status": "OPEN"
+    }
+  ],
+  "phase_5_third_audit": {
+    "source": "docs/00-vision/agentic-loop/SGSL/LANE-2/30-reference/prd-096-audit.md (revised)",
+    "date": "2026-09-02",
+    "prd_version": "v0.5",
+    "verdict": "No P0, no architectural drift. 3 P1 + 1 P2, all substantiated against ADR-067-A \u00a71.3's frozen taxonomy before patching, all applied. Plus one further instance of the same taxonomy defect found while verifying.",
+    "findings": [
+      {
+        "id": "A3-P1-1",
+        "title": "Stale two-constructor references contradicted \u00a7C.3",
+        "substantiation": "\u00a7C.3 line 255 said 'exactly one constructor; there is no second' after the first DA collapsed RouteAuthorization, but AC-14 (line 88) and the DoD (line 146) still demanded 'exactly two constructors and no third'.",
+        "risk": "Self-contradictory requirement \u2014 EXEC could not satisfy both.",
+        "fix": "Both restated: RouteAuthorization has exactly ONE constructible variant for e3, HumanGateGranted, and no coordinator-selectable alternative exists.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A3-P1-2",
+        "title": "sgsl_basis was in the wrong authority class",
+        "substantiation": "ADR-067-A \u00a71.3 SGSL-projected requires the value be carried 'verbatim, never re-shaped, normalized, or re-derived'. sgsl_basis is a NEW two-field object Lane 2 extracts from SemanticMediationResult.derivation_provenance \u2014 that is a re-shape. 'Deterministically derived' = 'computed by a pure function over other fields', and f(sgsl_projection) fits exactly.",
+        "fix": "Reclassified deterministically derived \u2014 a pure extraction from the immutable sgsl_projection. Side benefit: it can no longer drift from the projection it summarizes, and \u00a7C.6's point that it is convenience metadata rather than semantic identity becomes structural rather than asserted.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A3-P1-3",
+        "title": "opened_at did not satisfy 'deterministically derived'",
+        "substantiation": "The class means 'computed by a pure function over OTHER FIELDS'. A clock reading is an external input; nothing in case state determines it.",
+        "fix": "Reclassified capability-produced, sole producer = the case-opening capability. case_id stays deterministically derived as f(seam_id, opened_at). No new class needed.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A3-EXTRA",
+        "title": "granted_at and bound_checkpoint_id carried the IDENTICAL defect \u2014 found while verifying, NOT raised by the audit",
+        "substantiation": "\u00a7C.4 said both were 'deterministically derived at the gate act (machine timestamp; the runtime's own checkpoint id)'. A clock reading and a runtime-supplied id are external inputs, not pure functions over case-state fields \u2014 the same violation as opened_at.",
+        "why_it_could_not_be_left": "Gate L2-H1 ratifies human-only claims AGAINST this taxonomy. A wrong class assignment inside the gate entry corrupts the object being ratified. Fixing opened_at while leaving these would have made the taxonomy incoherent at exactly the ratification site.",
+        "fix": "Both reclassified capability-produced by the gate-recording capability, written as part of the same atomic gate act, never independently. The human supplies HG-1..HG-4, not the clock reading.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A3-P2",
+        "title": "AC-3's fidelity proof was tautological",
+        "substantiation": "Fidelity was 'checked against the persisted projection itself' \u2014 that is one object, not two; 'the stored value equals itself' is not evidence.",
+        "fix": "Now: capture the SemanticMediationResult returned at the single \u00a7C.5 boundary and prove the persisted sgsl_projection is its verbatim representation; \u00a7C.2 limb 2's structural immutability holds it thereafter. Return value vs persisted value are two different things.",
+        "status": "APPLIED"
+      }
+    ],
+    "preemptive_clarification": "Added an explicit statement of WHERE the derived/produced line falls, since the next reviewer would predictably ask why seam_id stays derived while opened_at moved. Principle recorded: a value carrying information from OUTSIDE case state (clock, runtime id) is capability-produced however mechanical it looks; seam_id differs in KIND \u2014 assert_exemplar_scope() admits only the literal 'e3', so it is fully determined, reproducible, and carries no external information.",
+    "coverage_reverified": {
+      "oracle": "14/14",
+      "sec_controls": "8/8",
+      "sec_threats": "8/8",
+      "e_steps": "10/10",
+      "field_table": "17 fields; each exactly one frozen class; distribution = 10 deterministically derived, 5 capability-produced, 1 SGSL-projected, 1 human-only"
+    }
+  },
+  "phase_5_fourth_audit": {
+    "source": "docs/00-vision/agentic-loop/SGSL/LANE-2/30-reference/prd-096-audit.md (revised again)",
+    "date": "2026-09-02",
+    "prd_version": "v0.6",
+    "verdict": "No P0, no architectural drift. 2 P1 + 1 P3, all substantiated before patching, all applied. Auditor states prd-approved follows once these land.",
+    "findings": [
+      {
+        "id": "A4-P1-1",
+        "title": "human_gate_decisions[] could not itself be human-only",
+        "substantiation": "ADR-067-A \u00a71.3 requires every case-state field to belong to EXACTLY ONE write-authority class. \u00a7C.1 classified the aggregate human-only while \u00a7C.4 (correctly, after the third audit) made granted_at and bound_checkpoint_id capability-produced. Aggregate and members asserted different classes. This was a CONSEQUENCE of the v0.5 reclassification, not a pre-existing error.",
+        "why_blocking": "Gate L2-H1 ratifies this exact boundary. It cannot ratify 'human-only' for a record a capability partly writes.",
+        "fix": "Classification attaches to LEAF authority-bearing fields, not containers. No fifth class invented. human_gate_decisions[] decomposed: 4 human-only leaves (HG-1..HG-4) + 2 capability-produced leaves (GC-1 granted_at, GC-2 bound_checkpoint_id). The gate-recording capability is defined as ATOMIC ASSEMBLER, not author \u2014 it persists the human values without becoming their author. Underlying principle now stated: AUTHORITY FOLLOWS INFORMATION PROVENANCE, NOT WHO EXECUTES THE WRITE.",
+        "scope_check": "VERIFIED that human_gate_decisions[] is the ONLY mixed-authority aggregate \u2014 every other composite (sgsl_projection, revalidation_log[], capability_findings[], contradiction_marks[], convergence, invalidation_marks[], execution_intent/result, post_build_proof) has all members under one authority. So the decomposition rule bites in exactly one place and is not a loophole.",
+        "count": "22 authority assignments = 16 authority-uniform top-level fields + 6 gate-record leaves. Supersedes the v0.5 claim of '17 fields, each exactly one class'.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A4-P1-2",
+        "title": "The gate's semantic-basis binding was undefined",
+        "substantiation": "\u00a7C.3 makes HumanGateGranted constructible only from a decision 'whose bound semantic basis is still current', but the record stores case_id and bound_checkpoint_id \u2014 no explicit basis reference. EXEC would have had to invent what 'bound to basis A' means.",
+        "fix": "Defined, no new field: bound_checkpoint_id identifies the historical CaseState at the gate act, which CONTAINS the immutable sgsl_projection. The decision's semantic basis IS that projection. No separate Lane-2-minted semantic identity is introduced \u2014 congruent with ADR-067-D \u00a74.4's bar on local minting. ExecutionIntent.basis_ref denotes the same thing by the same route.",
+        "status": "APPLIED"
+      },
+      {
+        "id": "A4-P3",
+        "title": "Appendix E ordered v0.5 before v0.4",
+        "fix": "Reordered ascending; the now-falsified '17 fields, each exactly one class' summary trimmed from the v0.5 row since v0.6 supersedes it.",
+        "status": "APPLIED"
+      }
+    ],
+    "coverage_reverified": {
+      "oracle": "14/14",
+      "sec_controls": "8/8",
+      "sec_threats": "8/8",
+      "e_steps": "10/10",
+      "authority_assignments": "22 (16 whole + 6 leaves); 16/16 whole rows carry exactly one frozen class; 1 decomposed record",
+      "version_history": "v0.1..v0.6 ascending"
+    }
+  },
+  "phase_5_gate": {
+    "gate": "prd-approved",
+    "outcome": "PASSED",
+    "date": "2026-09-02",
+    "approved_by": "human scope authority",
+    "basis": "One DA review + three independent audits, all zero-P0. Final artifact PRD-096 v1.0.",
+    "carried_forward_open": [
+      "U-1 \u2014 record the AC-19 interpretation of ADR-067-B \u00a72.8's 'before EXEC' vs \u00a72.7 'EXEC-level determination' circularity in ADR-067's amendment log or the arc completion record. Does NOT block /build.",
+      "Gate L2-H1 \u2014 human ratification of the four human-only leaves HG-1..HG-4 against ADR-067-A \u00a71.3, sequenced BEFORE EXEC implementation."
+    ]
+  },
+  "handoff": {
+    "next": "/build PRD-096",
+    "prd": "docs/10-prd/PRD-096-lane-2-control-plane-e3-exemplar.md",
+    "exec_must_resolve": [
+      "\u00a7L Q4 checkpoint placement + lifecycle (SEC C1 bar holds)",
+      "\u00a7L Q9 runtime language/package integration boundary (SEC C8 bar holds)"
     ]
   }
 }
