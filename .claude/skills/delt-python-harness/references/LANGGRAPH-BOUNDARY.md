@@ -54,8 +54,13 @@ An exact runtime version is pinned as the **evidentiary baseline**, because insu
 meaningless against a moving target. Until the evidence packet's version-relative claims are re-verified
 against that pin, they are **direction, not warrant**.
 
-Current repo state: `tools/organism-graph/requirements.txt` pins only `pyyaml`, `jsonschema`, `networkx`. **No
-runtime is pinned anywhere.** Pinning is unstarted work, not a re-verification of an existing pin.
+Current repo state **(updated 2026-09-03, EXEC-097 WS11 — the pin has LANDED)**:
+`tools/organism-graph/requirements.txt` pins **`langgraph==1.2.11`** and
+**`langgraph-checkpoint-sqlite==3.1.1`**. AC-18 is **discharged** — `verify_lane2_runtime_pin.py` exit 0,
+7/7, on Python 3.14.6, with E3-R3/R4/R5 each CONFIRMED by executed probe (not a docs reading). Claims
+re-verified in `LANE-2-RUNTIME-PIN-RECORD.md` are now **warrant**; any claim not in that record is still
+**direction**. Per **O-1**, no further dependency may be added — doing so fails the `requirements-delta`
+gate and requires re-opening a pin record a human signed.
 
 This is where **`verifying-external-behavior`** does real work: the claim to verify is not "does the docs page
 say X" but "does the pinned version actually behave as X". Record, claim by claim, whether the pin

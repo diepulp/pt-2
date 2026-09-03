@@ -53,8 +53,13 @@ for a structural graph defect, never for two well-formed caller arguments disagr
 ```bash
 cd tools/organism-graph
 
-# Lane 2 gates — canonical runner, exit code is the evidence
-python3 test_lane2_*.py ; echo "exit=$?"
+# Lane 2 gates — canonical runner, exit code is the evidence.
+# NOT `python3 test_lane2_*.py`: the glob expands and Python runs only the FIRST
+# file (the rest become sys.argv), and bare `python3` is the SYSTEM interpreter,
+# which has no langgraph. Both are false-green paths (EXEC-097 audit P0-2).
+PY=./.venv/bin/python
+"$PY" verify_lane2_script_tests.py || exit $?          # O-2 shape guard, runs first
+for f in test_lane2_*.py; do [ -f "$f" ] || continue; "$PY" "$f" || exit $?; done
 
 # Standing Lane 1 regression — must stay green
 python3 test_sgsl_parity.py && python3 test_sgsl_assembler.py && python3 run_golden.py \

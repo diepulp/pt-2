@@ -79,6 +79,8 @@ VALID_SKILLS = {
     "performance-engineer",
     "lead-architect",
     "devops-pt2",  # Release/infra workstreams (deploy, env config, smoke checks)
+    "delt-python-harness",  # Lane 2 governed Python/LangGraph harness (tools/organism-graph/lane2/)
+    "agentic-harness-authority",  # organism-graph/SGSL arc authority: interpretive acts over ratified authority
 }
 
 VALID_GATES = {
@@ -102,6 +104,11 @@ VALID_GATES = {
     "artifact-review",         # required document exists and contains mandated fields
     "script-test",             # packaging/integrity/rollback scripts pass fixture/dry-run tests
     "windows-artifact-smoke",  # Windows-runner loadability smoke (conditional on a Windows runner)
+    # Containment / controlled-delta gates (EXEC-097; persist-then-compare proofs)
+    "containment-baseline",
+    "containment-comparison",
+    "requirements-delta",
+    "sgsl-regression",
 }
 
 REQUIRED_WORKSTREAM_FIELDS = {"name", "executor", "executor_type", "depends_on", "outputs", "gate"}

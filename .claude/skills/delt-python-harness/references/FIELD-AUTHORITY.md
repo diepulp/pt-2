@@ -104,12 +104,26 @@ Two limbs, and the second is a real implementation obligation:
    into — and the type reading would pass while the boundary leaked at runtime.
 
 Because the shipped `SemanticMediationResult` is a **plain mutable dataclass** (zero `frozen=True` in
-`sgsl/contract.py`) and no Lane 2 artifact may amend it, the resolution is Lane-2-side: persist a
-**recursively immutable, lossless** representation — mappings read-only, sequences tuples — replaced
-**wholesale** by the boundary, with no in-place mutation path at any depth.
+`sgsl/contract.py`) and no Lane 2 artifact may amend it, the resolution is Lane-2-side: hold the projection
+behind a deep-immutable view that **preserves the full typed structure** — every declared field present and
+readable under its own name, at every depth — with mutation blocked at every depth and the value replaced
+**wholesale** by the boundary. Implemented as `lane2.contract.ImmutableProjection` (WS1).
 
-This is *stronger* than the scoping argument, not merely equivalent: a deep-frozen mapping exposes no typed
-route-shaped field at all, so the transitive reachability disappears rather than being scoped around.
+**Both limbs are required, and P6 passes on the second.** The historical Lane 1 route fields REMAIN VISIBLE
+(limb 1: a verbatim Lane 1 *historical* field is not a field capable of holding a *Lane-2-selected* route),
+and they are STRUCTURALLY UNWRITABLE (limb 2). **Visible + unwritable = not a Lane-2-selectable route
+surface.**
+
+> **REJECTED APPROACH — do not reintroduce it.** An earlier draft serialized the envelope to a deep-frozen
+> **opaque mapping** and argued this *"is stronger than the scoping argument… a deep-frozen mapping exposes no
+> typed route-shaped field at all, so the transitive reachability disappears rather than being scoped
+> around."* **That argument is rejected** (`EXEC-097 DEC-097-1.rejected_alternative`, audit P1). It games the
+> oracle by **erasing type detail** instead of proving non-authorability: an opaque mapping still *carries*
+> those keys, so the fields are not gone — only unreadable by the check, which turns P6 from *"passes on
+> merit"* into *"uninformative"*. It would also degrade oracle **P7**, whose external check requires
+> `observation_status` and `authority_status` to be visibly present **as separate fields**.
+> **Prove immutability and non-authorability while KEEPING the semantic structure; never prove safety by
+> losing information the oracle is trying to read.**
 
 ## RouteAuthorization
 

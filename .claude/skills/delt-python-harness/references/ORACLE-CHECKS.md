@@ -53,7 +53,8 @@ The recorded teaching point this document is held to:
 
 1. **Runner rule (binding, inherited defect).** SGSL test modules `return` a failure list instead of
    asserting, so `pytest` reports **false green** — 19/19 green under pytest while the script runner exits 1
-   at RED 10/11. Any gate citing a test result specifies `python3 test_*.py` and its **exit code**, never a
+   at RED 10/11. Any gate citing a test result specifies the canonical script runner (`./.venv/bin/python <module>.py`,
+   iterated — never a bare glob) and its **exit code**, never a
    pytest pass count.
 2. **No self-referential predicate.** A predicate discharged solely by a Lane 2 test passing is
    **inadmissible**. Every check names an artifact or observation outside the Lane 2 build.

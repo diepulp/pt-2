@@ -35,10 +35,10 @@ ordinary good practice at the moment it is written.
 | Invoke as | Covers | When |
 |---|---|---|
 | `verifying-external-behavior` | proving claims against the **pinned** runtime, not against docs | **mandatory** — every runtime claim |
-| `testing-python-libraries` | fixtures, parametrization, property-based tests | **mandatory** — reducers, mutation guards, invalidation rules, negative cases |
+| `testing-python-libraries` | fixtures, parametrization, property thinking — **take its DESIGN, reject its RUNNER (O-2), and note Hypothesis is a new dependency O-1 forbids: hand-roll property cases** | **mandatory** — reducers, mutation guards, invalidation rules, negative cases |
 | `improving-python-code-quality` | type discipline, mypy, complexity control | narrow signatures on `CaseState` and the immutable contracts |
 | `designing-python-apis` | keeping the Lane 1→2 and Lane 2→3 seams narrow | when a seam is being shaped, so implementation APIs do not leak upward |
-| `building-python-clis` | Click/Typer, `CliRunner` testing | the `list-pending-gates` / `grant-gate` / `deny-gate` surface |
+| `building-python-clis` | CLI structure and argument design — **but see O-1/O-3: Click/Typer and `CliRunner` are UNAVAILABLE here.** They are new dependencies, and the approved requirements delta is exactly two lines, so adding one **fails the `requirements-delta` gate**. Use stdlib **`argparse`**; drive the CLI in-process or by subprocess against `./.venv/bin/python`, asserting on **exit code** | the `list-pending-gates` / `grant-gate` / `deny-gate` surface |
 | `writing-defect-reports` | reproduce before publishing; **reachable** vs. theoretical defects | recording any finding against the integration reality |
 
 The first two plus this skill are the **mandatory trio** for Lane 2; the rest are invoked when their surface
@@ -228,11 +228,39 @@ This one is concrete and live in this repo, not a general caution:
 > SGSL test modules **`return` a failure list instead of asserting.** They report **19/19 green under
 > `pytest`** while the canonical script runner exits **1** at **RED 10/11**.
 
-Therefore: **any gate citing a test result specifies `python3 test_*.py` and its EXIT CODE.** A pytest pass
-count is inadmissible evidence for any gate in this arc. If you write new Lane 2 tests, follow the runner
-convention the gates actually invoke (`cd tools/organism-graph && python3 test_lane2_*.py`, exit 0), and if
-you write a module that asserts instead of returning, say so — the divergence between the two conventions is
-itself worth flagging rather than silently mixing.
+Therefore: **any gate citing a test result specifies the canonical runner and its EXIT CODE.** A pytest pass
+count is inadmissible evidence for any gate in this arc.
+
+**There is a SECOND, INVERSE trap, demonstrated in this repo (EXEC-097 DEC-097-13) — and it is worse.** The
+venv has **no pytest**; system `python3` has it. A pytest-idiom `test_lane2_*.py` run **as a script** DEFINES
+its test functions and **never calls them**:
+
+```
+test_lane2_pytest_idiom.py  (2 FAILING asserts, one named "P6 falsified")  -> exit 0, NO OUTPUT
+   the same file under pytest                                              -> 2 failed
+```
+
+The SGSL trap above is *green under pytest / red under the runner*. This one is **red under pytest / GREEN
+under the AUTHORITATIVE gate** — a containment test written in pytest house style reports PASS while failing.
+`verify_lane2_script_tests.py` now enforces the shape before any module runs.
+
+**So write every Lane 2 test in the arc convention:** checks **return a failure list**; `__main__` prints
+per-check status and `sys.exit(1 if fails else 0)`. Never `import pytest`; never leave a `test_`/`check_`
+function that nothing calls.
+
+**Invoke the gate exactly like this** — `python3 test_lane2_*.py` is WRONG twice over: the shell expands the
+glob and Python runs only the FIRST file (the rest become `sys.argv`), and bare `python3` is the SYSTEM
+interpreter, which has no `langgraph`:
+
+```sh
+cd tools/organism-graph
+PY=./.venv/bin/python
+"$PY" verify_lane2_script_tests.py || exit $?
+for f in test_lane2_*.py; do [ -f "$f" ] || continue; "$PY" "$f" || exit $?; done
+```
+
+If you write a module that asserts instead of returning, say so — the divergence between conventions is worth
+flagging rather than silently mixing.
 
 **Distinguish internal tests from the external proof oracle.** A predicate discharged solely by a Lane 2 test
 passing is **inadmissible**. Every oracle check names an artifact or observation *outside* the Lane 2 build:
@@ -260,7 +288,7 @@ has moved since:
 | **V-2** | `derivation_provenance.graph_version` / `.ruling_schema_version` are `str \| None` at `contract.py:146-147` | `sgsl_basis` is two **nullable** version strings and nothing else. No digest exists anywhere in the envelope — no acceptance criterion may lean on it as identity |
 | **V-3** | `permitted_sdlc_routes` / `required_sdlc_artifact` / `selected_route_reason` sit at `contract.py:601-603` under `# HISTORICAL/SOURCE ONLY (AC-1a)` | Route-shaped fields *are* transitively reachable from `CaseState`. This is not a Lane 1 defect and must not be "fixed" by amending the envelope |
 | **V-4** | `test_f_sgsl_package_performs_no_filesystem_io` globs `TOOLS_DIR / "sgsl"` `*.py` **only** | A sibling `lane2/` package may do checkpoint I/O without tripping it. Control **C8** is satisfied *structurally by placement*, not by convention — which is why placement is not negotiable for convenience |
-| **V-5** | `requirements.txt` pins only `pyyaml`, `jsonschema`, `networkx`; **no runtime is pinned anywhere** | Pinning is unstarted work, not a re-verification. Until the pin lands, every version-relative runtime claim is **direction, not warrant** |
+| **V-5** | ~~no runtime is pinned anywhere~~ **SUPERSEDED 2026-09-03 (EXEC-097 WS11).** `requirements.txt` now pins `langgraph==1.2.11` and `langgraph-checkpoint-sqlite==3.1.1` alongside `pyyaml`/`jsonschema`/`networkx` | **AC-18 is DISCHARGED.** `verify_lane2_runtime_pin.py` exit 0, 7/7, on Python 3.14.6. Version-relative claims verified against the pin are now **warrant**; anything *not* in `LANE-2-RUNTIME-PIN-RECORD.md` remains direction. **O-1: no further dependency may be added** — the approved delta is exactly two lines and `verify_requirements_delta.py` proves it |
 
 **Lossless serialization is not a re-shape.** This distinction is load-bearing and easy to misread: a
 *two-field extraction into a new object* is a re-shape (which is why `sgsl_basis` is classed derived, not
