@@ -4,3 +4,11 @@
 pyyaml>=6.0
 jsonschema>=4.0
 networkx>=3.0
+
+# Lane 2 coordination-plane runtime — EXEC-097 WS11 (PRD-096 AC-18, ADR-067-B §2.4).
+# EXACT pins are the evidentiary baseline. Verified by verify_lane2_runtime_pin.py (exit 0).
+# Embedded MIT OSS library only. LangGraph Platform/Server and LangSmith are NOT authorized
+# (ADR-067-B §2.3; PRD-096 §5) — a claim sourced from those surfaces is inadmissible even
+# when factually true of them.
+langgraph==1.2.11
+langgraph-checkpoint-sqlite==3.1.1
