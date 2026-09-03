@@ -1,0 +1,6 @@
+# Organism Graph tooling (ORG-GRAPH-PHASE-LEDGER-001).
+# Phase 2: schema validation. Phase 3: read-only NetworkX traversal.
+# Loose-pinned per PRD-H-P2 §2.1.
+pyyaml>=6.0
+jsonschema>=4.0
+networkx>=3.0

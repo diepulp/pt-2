@@ -114,3 +114,23 @@ Two currently admissible mechanisms are identified for the exemplar.
 Then §4.5 can still recommend mandatory re-evaluation as the smallest solution.
 
 If some later design finds an equivalent identity mechanism that preserves Lane 1 authority without local minting, it shouldn't automatically require overturning this ADR merely because nobody imagined it today.
+---
+
+## Amendment log entry — 2026-09-03 (EXEC-097 GATE_R6, closes PRD-096 U-1)
+
+**§2.7 / §2.8 — E3-R6 determination made and the re-evaluation trigger discharged.**
+
+- **Determination (EXEC design time, `DEC-097-3`):** E3-R6 is **NOT load-bearing**. Reopening is a
+  pure function appending `invalidation_marks` to a single append-only lineage; nothing is rolled
+  back, overwritten or discarded. **§2.8 fired.**
+- **Re-examination (human scope authority):** **SELECTION SURVIVES** on a narrowed rationale —
+  LangGraph remains the narrowest embedded OSS mechanism satisfying **R3** fan-out/join, **R4**
+  durable human interruption and **R5** checkpoint/restart while PT-2 retains ownership of **R1,
+  R2, R7, R8** semantics. The selection did not silently persist.
+- **Recorded reading of the §2.7/§2.8 sequencing circularity** (§2.8 says "before EXEC", §2.7 calls
+  it "an EXEC-level determination"): the determination is made **at EXEC design time**, and a
+  negative result **halts EXEC implementation** until the comparative re-examination completes.
+  Both occurred in that order before WS1 began. Recorded here upstream so PRD-096 is not the only
+  place explaining a reading of frozen authority — **U-1 CLOSED**.
+- **Supersedes** any claim that this arc selected its runtime for fork/replay mechanics.
+- Full record: `LANE-2-E3R6-DETERMINATION-AND-REEXAMINATION.md`.
