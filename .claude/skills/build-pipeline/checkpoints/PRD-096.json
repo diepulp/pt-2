@@ -4,9 +4,9 @@
   "exec_spec": "docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md",
   "exec_spec_numbering_note": "EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md already exists and belongs to the directive-authored assembler arc closed 2026-09-02 (62bfaf22 / 55fbcdc8). PRD-096 and EXEC-096 are NOT a matched pair \u2014 independent counters that collided.",
   "created_at": "2026-09-03T07:49:00Z",
-  "updated_at": "2026-09-03T14:30:00Z",
-  "current_phase": 4,
-  "status": "paused_after_WS1_awaiting_phase_4",
+  "updated_at": "2026-09-03T18:20:00Z",
+  "current_phase": 5,
+  "status": "paused_after_phase_4_awaiting_phase_5",
   "gov010_check": "waived:human confirmed 2026-09-03 \u2014 'No scaffold exists or is required. The ratified FIB, ADR-067-A/B/C/D, and PRD-096 Appendices A/B/C jointly discharge the scaffold's scope-shaping role. Creating one now would duplicate already-frozen authority rather than reduce implementation ambiguity.'",
   "gov010_srl_check": "not_applicable",
   "complexity_prescreen": "full",
@@ -35,12 +35,12 @@
     "WS11",
     "GATE_R6",
     "GATE_L2_H1",
-    "WS1"
+    "WS1",
+    "WS2",
+    "WS3"
   ],
   "in_progress_workstreams": [],
   "pending_workstreams": [
-    "WS2",
-    "WS3",
     "WS4",
     "WS5",
     "WS6",
@@ -85,7 +85,7 @@
   "open_items_carried": [
     "U-1 \u2014 CLOSED 2026-09-03. Recorded upstream in adr-067-amendments.md + LANE-2-E3R6-DETERMINATION-AND-REEXAMINATION.md \u00a74.",
     "PRD Appendix A dangling refs (editorial, non-blocking): D-R8 undefined in the arc; \u00a7L Q10 cites '\u00a7N Q16' but \u00a7N has fourteen questions.",
-    "Nothing is committed yet \u2014 all EXEC-097 work is uncommitted in the feat/org-graph worktree."
+    "Phases 0-4 committed. Nothing from this build is uncommitted as of 2026-09-03T18:20Z."
   ],
   "artifacts": {
     "WS0_BASELINE": [
@@ -113,10 +113,19 @@
       "tools/organism-graph/lane2/__init__.py",
       "tools/organism-graph/lane2/contract.py (577 lines, stdlib only)",
       "tools/organism-graph/test_lane2_contract.py (10 checks, arc convention)"
+    ],
+    "WS2": [
+      "tools/organism-graph/lane2/semantic_boundary.py (sole semantic_mediation call site; mediate() serves E2/E7/E9; FidelityReferent registry per DEC-097-2)",
+      "tools/organism-graph/test_lane2_boundary.py (7 checks, arc convention; real e3 call for intake/no-divergence; patched call site for divergence + fail-closed)"
+    ],
+    "WS3": [
+      "tools/organism-graph/lane2/write_authority.py (22-row AUTHORITY_ASSIGNMENTS; project/produce/append/derive; HumanGateClaims + assemble_gate_record; open_case)",
+      "tools/organism-graph/test_lane2_write_authority.py (10 checks, arc convention; 22-row parametrized sweep)",
+      "tools/organism-graph/lane2/contract.py (WS1 file TOUCHED: CaseState SEALED after construction via __setattr__/__delattr__ + SealedCaseStateError; stale FIELD-AUTHORITY note in ImmutableProjection docstring corrected)"
     ]
   },
   "gates_pending": [
-    "Phase 4 \u2014 WS2 (single semantic boundary) + WS3 (write-authority enforcement), PARALLEL"
+    "Phase 5 \u2014 WS4 (eligibility) + WS5 (join), PARALLEL; both depend_on [WS1, WS3]"
   ],
   "head_gate_dispositions": {
     "GOV-010": "WAIVED \u2014 human, 2026-09-03",
@@ -171,10 +180,11 @@
     "sgsl-regression": "exit 0 all five modules (system python, by design)"
   },
   "resume_brief": {
-    "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-3 COMPLETE. Next: Phase 4 = WS2 + WS3 IN PARALLEL. Nothing committed.",
+    "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-4 COMPLETE and COMMITTED (Phase 4 = WS2 + WS3, all gates green, 14/14 mutations caught; EXEC-097 amended WS2 depends_on + WS11(b)). Next: Phase 5 = WS4 + WS5 IN PARALLEL, awaiting human gate approval via /build --resume.",
     "numbering_trap": "The EXEC is EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md is a DIFFERENT, already-closed arc. PRD and EXEC numbers collided; they are independent counters.",
     "read_first_in_this_order": [
       "1. .claude/skills/build-pipeline/checkpoints/PRD-096.json  (this file \u2014 start here)",
+      "1b. phase_4_result + NEXT_Phase_5 + exec_amendments_2026_09_03 in this file \u2014 CaseState is SEALED; every write goes through lane2/write_authority.py (read its module docstring before WS4/WS5)",
       "2. docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md  (THE spec: header COMPANION SKILL OVERRIDES block + 13 DECs + per-workstream routing)",
       "3. docs/00-vision/agentic-loop/SGSL/LANE-2/00-authority/LANE-2-E3-PROOF-ORACLE.md  (FROZEN, 12 predicates / 14 checks \u2014 the success test; read DIRECTLY, never narrowed)",
       "4. docs/10-prd/PRD-096-lane-2-control-plane-e3-exemplar.md  Appendix C (22 authority assignments), \u00a7C.5 (one SGSL boundary), \u00a7C.6 (sgsl_basis)",
@@ -192,8 +202,8 @@
       "why_two_interpreters": "Lane 2 needs ./.venv/bin/python (has langgraph). Lane 1 regression uses SYSTEM python3 ON PURPOSE \u2014 running it under the venv would HIDE a Lane 2 dependency leaking into Lane 1."
     },
     "all_gates_green_at_pause": "o2-guard 0 | script-test 0 (10/10) | requirements-delta 0 | runtime-pin 0 (7/7) | containment 0 | sgsl-regression 5/5 | EXEC-097 validation PASS zero warnings",
-    "environment": "venv at tools/organism-graph/.venv (untracked, WS11-owned). Python 3.14.6, langgraph 1.2.11, langgraph-checkpoint-sqlite 3.1.1. Rebuildable from requirements.txt alone \u2014 TESTED, exit 0 7/7.",
-    "nothing_committed": "ALL work is UNCOMMITTED on branch feat/org-graph. An accidental `git checkout`/`clean` in this worktree destroys it. `git status` also shows unrelated pre-existing noise: .claude/skills/scrum-master/SKILL.md (modified, not mine), several plugin skill dirs, and tools/organism-graph/.claude/settings.json (an empty {\"enabledPlugins\":{}} stub written by a /plugin command at 01:21, NOT from this build \u2014 left alone deliberately)."
+    "environment": "venv at tools/organism-graph/.venv (untracked). Python 3.14.6, langgraph 1.2.11, langgraph-checkpoint-sqlite 3.1.1, PLUS networkx 3.6.1 / PyYAML 6.0.3 / jsonschema 4.26.0 installed from the UNCHANGED requirements.txt (Phase 4 fix \u2014 Lane 2 imports sgsl.assembler, which needs them).",
+    "nothing_committed": "SUPERSEDED \u2014 Phases 0-4 are all COMMITTED on feat/org-graph (Phase 4 commit: 'feat(lane2): WS2 semantic boundary + WS3 write authority', 2026-09-03). Working tree should be clean apart from docs/issues/pre-tool-use-hardneing.md (untracked, not this build's)."
   },
   "carried_constraints_easy_to_lose": [
     "DEC-097-2 \u2014 WS2 MUST capture the SemanticMediationResult returned at the \u00a7C.5 boundary as the AC-3(i) fidelity referent. NO LATER REMEDY: without it, oracle P5 is undischargeable and the proof run would be checking the persisted projection against itself.",
@@ -324,6 +334,67 @@
     "MAKE EVERY NEW GATE FAIL ON PURPOSE before trusting it green. Across three audit rounds, THREE of four defects were introduced by the fix to the previous one. 'Does this pass?' and 'can this fail?' are different questions.",
     "MUTATION-TEST each workstream's checks (WS1: 5/5 injected defects correctly failed, restored byte-identical).",
     "VERIFY every factual claim against the repo before it enters an artifact \u2014 including claims from authority skills.",
-    "State scope honestly when exceeding the literal ask, and state what was NOT verified (e.g. the shopt failure was never reproduced locally; /bin/sh here is bash)."
+    "State scope honestly when exceeding the literal ask, and state what was NOT verified (e.g. the shopt failure was never reproduced locally; /bin/sh here is bash).",
+    "The mutation harness found TWO test blind spots in Phase 4 that a green run would never have shown (a coincidentally order-preserving sort; an over-marking path with no data to over-mark). Keep running it on every workstream.",
+    "A structural claim about a document (duplicate key, missing field) must come from PARSING it, not from eyeballing partial reads \u2014 the WS8 duplicate-key report was a concatenation artifact and had to be retracted."
+  ],
+  "phase_4_result": {
+    "gate": "script-test PASS \u2014 o2-guard 0; test_lane2_boundary.py 0 (7/7); test_lane2_write_authority.py 0 (10/10); test_lane2_contract.py 0 (10/10). requirements-delta 0; runtime-pin 0 (7/7); containment 0; sgsl-regression 5/5 (system python3); EXEC-097 validation PASS zero warnings.",
+    "mutation_tested": "14/14 injected defects correctly FAIL the suite, all files restored byte-identical (sha-verified). WS3: unseal CaseState; project() skips writer check; derive() accepts a value; no determinism probe; granted_by defaulted; no case_id binding; no HG-4 membership; opened_at reclassified. WS2: referent not captured; divergence never detected; second call site; failed envelope accepted; sites sorted before capture; findings over-marked on divergence.",
+    "two_test_blind_spots_found_by_the_harness_and_fixed": "(1) the competing-site order check compared projection vs REFERENT, but a Lane 2 sort applied before capture corrupts both alike \u2014 now compared against an INDEPENDENT real call; (2) the divergence scenario carried no capability_findings, so wholesale over-marking (oracle P2 falsifier) was invisible \u2014 a finding is now present and asserted unmarked. Both were MISSED on first harness run, CAUGHT after the fix. 'Does this pass?' vs 'can this fail?' again.",
+    "environment_gap_found_and_fixed": "The venv had ONLY the two langgraph pins; networkx/pyyaml/jsonschema were absent, so Lane 2 could not import sgsl.assembler under the canonical interpreter (FATAL: networkx not installed). Fixed by `./.venv/bin/python -m pip install -r requirements.txt` \u2014 requirements.txt UNCHANGED, requirements-delta gate 0, runtime-pin 0. This is WS11's stated recipe (rebuild from requirements.txt alone); the hand-built venv had not followed it. RECORDED 2026-09-03 as a WS11 (b) clarification in EXEC-097: the Lane 2 venv MUST contain the pre-existing requirements.txt baseline plus the verified pins; installing the unchanged baseline is ENVIRONMENT REALIZATION, not a dependency delta (human ruling: P2 operational).",
+    "WS1_file_touched": "lane2/contract.py: CaseState is now SEALED after __post_init__ (direct `case.x = v` raises SealedCaseStateError; write_authority assigns via object.__setattr__). Justification: WS1's own docstring named WS3 as 'the single enforcement point'; without sealing that is a convention, with it a structural guarantee (skill rule 7). WS1 tests unchanged, still 10/10. Also corrected a now-FALSE docstring note claiming FIELD-AUTHORITY.md still carried the rejected DEC-097-1 wording (it was corrected 2026-09-03).",
+    "dependency_edge_not_in_spec": "RESOLVED 2026-09-03 \u2014 EXEC-097 WS2.depends_on amended to [WS1, WS3] (human ruling: P1 spec-graph defect; depends_on is part of the executable work graph, a missing edge lets a scheduler legally start WS2 before the code it imports exists). Strict YAML parse + validator PASS after the edit.",
+    "design_decisions_within_the_workstreams": [
+      "Fidelity referent = the ACTUAL returned SemanticMediationResult instance held in an in-process registry (fidelity_referents(case_id)); the persisted projection is a different object equal to it \u2014 non-tautological per PRD-096 third audit. CaseState never carries the live object (DEC-097-1). Cross-process fidelity is proven by performing the act in the proof process and reading the persisted case (WS12).",
+      "Divergence handling emits ADDITIVE InvalidationMarks (reason basis_divergence) over PRESENT downstream governance state (eligibility/obligations/convergence/execution_intent) and every gate decision (stops authorizing, remains readable). capability_findings are NOT marked \u2014 that is WS10's selective reopening; wholesale marking would falsify oracle P2.",
+      "Failed envelopes (invalid_request / internal_failure) raise SemanticBoundaryError and write NOTHING (no projection, no log, no referent).",
+      "derive() takes a RULE never a value; determinism probe evaluates the rule twice (catches clock/counter/RNG). Purity is NOT structurally provable \u2014 stated plainly.",
+      "HG-1..HG-4 reach a record ONLY inside HumanGateClaims (no defaults; assemble_gate_record has no per-leaf parameter). HG-4 must be a member of the projected permitted_sdlc_routes. Record bound to case_id + bound_checkpoint_id at append (SEC C2).",
+      "revalidation_log recorded_at is injectable; default reads the clock INSIDE the boundary (the named producer)."
+    ],
+    "discharge_scope": "SUPPORTING EVIDENCE ONLY for AC-2/AC-3/AC-5/AC-14, oracle P1/P4/P5. Under oracle rule 2 the discharge happens at WS12: enumerate call sites over the shipped package, read the persisted case, compare against the captured referent.",
+    "companions_invoked_F5": {
+      "WS2": "designing-python-apis, testing-python-libraries (design only; runner rejected O-2)",
+      "WS3": "testing-python-libraries (22-row parametrized sweep), improving-python-code-quality (narrow signatures)"
+    },
+    "RETRACTED_finding_ws8_duplicate_key": "I reported a duplicate `companion_overrides` key in EXEC-097's WS8 block. THAT WAS FALSE. My read concatenated two non-adjacent sed ranges (the tail of WS7, lines ~929-930, and the tail of WS8, line ~957+) and I misread the seam as one block. A strict duplicate-key YAML parse over the validator's exact frontmatter slice finds ZERO duplicate keys in all 16 workstreams + 13 decisions; WS8 has exactly one companion_overrides ([O-2, O-5], matching the routing matrix); WS7's is [O-2, O-6]. No edit was made for it. Lesson: never diagnose structure from concatenated partial reads \u2014 parse."
+  },
+  "NEXT_Phase_5": {
+    "dispatch": "WS4 and WS5 IN PARALLEL \u2014 one message, two Skill calls, executor delt-python-harness (both CORE).",
+    "WS4": {
+      "name": "Deterministic eligibility predicates",
+      "outputs": [
+        "tools/organism-graph/lane2/eligibility.py",
+        "tools/organism-graph/test_lane2_eligibility.py"
+      ],
+      "overrides": [
+        "O-1",
+        "O-2"
+      ],
+      "verb": "order",
+      "closes": "AC-4 | ADR-067-A \u00a71.1 | FIB \u00a7N Q3",
+      "notes": "Pure functions over CaseState written via write_authority.derive(). Every `blocked` NAMES its predicate (contract already enforces). AC-4 proof = import/dependency allowlist over lane2/ containing NO model client \u2014 the package import surface is a deliverable. assert_exemplar_scope already in contract."
+    },
+    "WS5": {
+      "name": "Fan-out and contradiction-preserving join",
+      "outputs": [
+        "tools/organism-graph/lane2/join.py",
+        "tools/organism-graph/test_lane2_join.py"
+      ],
+      "overrides": [
+        "O-2",
+        "O-6"
+      ],
+      "verb": "compose",
+      "closes": "AC-6, AC-15 | oracle P3, P7",
+      "notes": "Union keyed by (capability_id, finding_id), NO cross-capability dedup \u2014 write_authority.append() already refuses a duplicate key from the SAME capability and admits the same finding_id from a DIFFERENT one. contradiction_marks[] via derive() as a pure function over findings; NEVER resolved. Real fan-out/join over the pinned runtime (Send) \u2014 WS11 confirmed two contradictory branches survive the join. AC-15: no ranking/sort over competing sites."
+    },
+    "write_path_contract_for_WS4_WS5": "ALL writes go through lane2.write_authority: derive(case, field, rule) for eligibility/obligations/contradiction_marks; append(case, Writer(cap), 'capability_findings', CapabilityFinding(cap, ...)) for findings. CaseState is SEALED \u2014 a direct assignment raises. Read lane2/write_authority.py docstring first.",
+    "after_phase_5": "Phase 6+: WS6 (human gate + CLI), WS7 (resume), WS8 (convergence + adapter), WS9 (post-build), WS10 (reopen), WS12 (oracle proof), WS_EFFICACY (human)."
+  },
+  "exec_amendments_2026_09_03": [
+    "WS2.depends_on: [WS1] -> [WS1, WS3] (real import edge)",
+    "WS11 obligation (b): baseline requirements.txt deps are part of the canonical venv; installing them is environment realization, not a delta"
   ]
 }

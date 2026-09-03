@@ -32,6 +32,7 @@ __all__ = [
     "assert_exemplar_scope",
     "ImmutableProjection",
     "FrozenProjectionError",
+    "SealedCaseStateError",
     "SgslBasis",
     "RevalidationLogEntry",
     "CapabilityFinding",
@@ -87,6 +88,16 @@ class FrozenProjectionError(AttributeError):
     """Raised on any attempt to write into the projected SGSL subtree."""
 
 
+class SealedCaseStateError(AttributeError):
+    """Raised on a DIRECT attribute write to a constructed `CaseState`.
+
+    After construction every field write goes through `lane2.write_authority`
+    (WS3), which is the single enforcement point for ADR-067-A §1.3's four
+    write-authority classes. A bare `case.field = value` is threat T3 — "the
+    matrix exists on paper only" — and is refused at the type, not by review.
+    """
+
+
 T = TypeVar("T")
 
 
@@ -109,9 +120,10 @@ class ImmutableProjection(Generic[T]):
     requires `observation_status` and `authority_status` to be visibly present
     AS SEPARATE FIELDS.
 
-    (Note for a future reader: `.claude/skills/delt-python-harness/references/
-    FIELD-AUTHORITY.md` still carries the rejected "disappears rather than being
-    scoped around" wording. EXEC-097 DEC-097-1 governs; that reference is stale.)
+    (`.claude/skills/delt-python-harness/references/FIELD-AUTHORITY.md` was
+    corrected 2026-09-03 to this same two-limb rule and now carries an explicit
+    DO-NOT-REINTRODUCE block quoting the rejected wording. EXEC-097 DEC-097-1
+    remains the governing record.)
 
     So P6 is discharged the way PRD-096 §C.2 actually specifies, in two limbs:
       1. SCOPE — the historical Lane 1 route fields REMAIN VISIBLE. A verbatim
@@ -522,6 +534,12 @@ class CaseState:
     write-authority enforcement at the write path; a mutable container with
     frozen contents is the shape that lets WS3 be the single enforcement point
     rather than scattering it.
+
+    SEALED AFTER CONSTRUCTION (WS3). `case.field = value` raises
+    `SealedCaseStateError`; the only lawful writer is `lane2.write_authority`,
+    which checks the writer's authority class and then assigns via
+    `object.__setattr__`. That makes "single enforcement point" structural
+    rather than a convention the next module could forget.
     """
 
     # derived
@@ -553,6 +571,27 @@ class CaseState:
 
     def __post_init__(self) -> None:
         assert_exemplar_scope(self.seam_id)
+        # SEAL. From here on, the ONLY write path is `lane2.write_authority`
+        # (WS3), which uses `object.__setattr__` after checking the writer's
+        # authority. The dataclass-generated `__init__` has already assigned
+        # every field above this line, so sealing here costs nothing on
+        # construction and closes every post-construction direct write.
+        object.__setattr__(self, "_sealed", True)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if self.__dict__.get("_sealed", False):
+            raise SealedCaseStateError(
+                f"direct write to CaseState.{name} refused: case-state fields are "
+                f"written only through lane2.write_authority (ADR-067-A §1.3, "
+                f"PRD-096 Appendix C; threat T3)."
+            )
+        object.__setattr__(self, name, value)
+
+    def __delattr__(self, name: str) -> None:
+        raise SealedCaseStateError(
+            f"cannot delete CaseState.{name}: case-state fields are never removed "
+            f"(ADR-067-B §2.6 — the lawful path stays readable)."
+        )
 
 
 #: The 17 top-level field names, in declaration order. Exposed so oracle P6's

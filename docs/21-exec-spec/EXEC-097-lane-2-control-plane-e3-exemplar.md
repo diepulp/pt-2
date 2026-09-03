@@ -617,7 +617,13 @@ workstreams:
       fails with "run WS11 first" when it is absent. That dependency must be an explicit WS11
       OBLIGATION, not an implicit side effect of someone having happened to create one. WS11 SHALL:
         (a) CREATE `tools/organism-graph/.venv` with a Python >= 3.10 interpreter;
-        (b) INSTALL the exact verified pins into it (baseline deps + the runtime pins);
+        (b) INSTALL the repository's PRE-EXISTING `tools/organism-graph/requirements.txt`
+            dependencies (pyyaml, jsonschema, networkx) PLUS the exact verified runtime pins.
+            CLARIFIED 2026-09-03 (Phase 4): the Lane 2 venv MUST contain the baseline
+            requirements — Lane 2 imports `sgsl.assembler`, which needs them, and a venv holding
+            only the two runtime pins could not import Lane 1 under the canonical interpreter.
+            Installing the UNCHANGED baseline into the venv is ENVIRONMENT REALIZATION, not a
+            dependency delta; the `requirements-delta` gate is unaffected by it;
         (c) RECORD in the pin record - Python version, `langgraph` version, checkpointer version,
             and the resolved transitive set;
         (d) GIT-IGNORE `.venv/` and the case store — the venv is NOT a tracked output, but its
@@ -779,7 +785,7 @@ workstreams:
     record_companions_invoked: true   # F-5 — name the companions actually invoked in this workstream's output doc, one line. Attribution must be provable from the artifact.
     adr067_verbs: [expose]
     traces_to: [AC-2, AC-3, "PRD-096 §C.5", "SEC C6", "oracle P4", "oracle P5"]
-    depends_on: [WS1]
+    depends_on: [WS1, WS3]   # AMENDED 2026-09-03 (Phase 4): semantic_boundary.py IMPORTS lane2.write_authority so every write goes through the single enforcement point. The edge was real from the first line of code; building WS2 and WS3 together in Phase 4 masked its absence.
     outputs:
       - tools/organism-graph/lane2/semantic_boundary.py
       - tools/organism-graph/test_lane2_boundary.py
