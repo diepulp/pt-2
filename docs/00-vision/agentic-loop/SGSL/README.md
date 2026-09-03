@@ -14,7 +14,11 @@ evaluate a seam without shelling out to a CLI and parsing prose. It reuses estab
 ontology-SDK patterns (Palantir OSDK as reference, not dependency) for generic
 ontology-access plumbing and builds only the software-governance-specific semantics.
 Lane 2 (coordination) and Lane 3 (execution) are named but explicitly **not** built here —
-see the FIB's own expansion gate (§13).
+see the FIB's own expansion gate (§13). Lane 2's own pre-ratification artifacts (its FIB,
+coordination-plane direction, and runtime evidence) live in the sub-arc
+[`LANE-2/`](LANE-2/README.md), which inherits this same taxonomy one level down. **That gate's
+Lane 2 subsection was OPENED on 2026-09-02** by human ratification of the Lane 2 FIB; Lane 3's
+subsection remains closed.
 
 **Folder taxonomy reused verbatim from `agentic-harness/`** (2026-08-17), so a session
 already oriented in the base/retrofit arcs finds the same shape here: `00-authority` (what
@@ -69,6 +73,7 @@ reference, never reinvented per-arc.
 | **30-reference/** | ⚠ **NON-AUTHORITATIVE** — compass only, do NOT build from | reference-architecture (pattern survey: Neo4j, Palantir OSDK, SHACL, OBA, ontology-to-tools compilation), OSDK anti-reinvention addendum (guardrail — mandatory to *apply* per FIB §5.3, but the document itself is compass, not the frozen gate text), OSDK pattern-extraction knowledge base (cited, classified primary-source research pre-answering the addendum's §5 Implementation Gate — grounds FIB §5.3's context7/tavily house rule), Neo4j pattern-extraction research directive + its resulting knowledge base (complementary pass: how ontology-backed meaning is selected/grounded/presented, cross-validated against the OSDK KB — same non-authoritative standing) |
 | **40-deliverables/** | **THE SOURCE OF TRUTH**, once built — tool-consumed | *(empty — will hold the semantic-service module, the `semantic_mediation` schema, and parity-proof example results, mirroring the base arc's `examples/`/`archive/`/`candidate/` split)* |
 | **90-status/** | Where things are | *(empty — awaiting précis/handoff/efficacy-review artifacts once a build starts)* |
+| **LANE-2/** | Sub-arc — the coordination lane, **ratified and active** | Its own `00-authority` / `10-requirements` / `20-plans-briefs` / `30-reference` / `40-deliverables` / `90-status` mirroring this table one level down. This arc's FIB §13 Lane 2 subsection was **opened 2026-09-02** by ratification of `FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE`; next artifact is its REQUIRED ADR. See [`LANE-2/README.md`](LANE-2/README.md) |
 
 Empty folders are scaffolded now, per the FIB's build path (§16), so future sessions have a
 fixed home for each artifact class instead of re-deriving where things go.

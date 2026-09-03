@@ -19,3 +19,35 @@
     So: not every feature needs an ADR, and a hard universal gate would be wrong. But there's no mechanism that distinguishes "this PRD is doing ordinary requirements work" from "this PRD is quietly making
     constitutional-identity-level decisions" — that distinction was left entirely to in-the-moment judgment, and it took your intervention to catch it rather than the pipeline or the audit process catching it
     structurally.
+
+---
+
+## Second instance, inverted — governance ceremony as the drift (2026-09-02)
+
+The first failure was a **missing** gate: Phase 4's "ADR (if needed)" fired and nothing caught it.
+The second was the opposite and happened during Lane 2 ratification: an agent, asked only to put a
+boundary in scope, produced a reconciliation proposal, a ratification record, a 355-line ADR draft
+section, and then a complete ADR-067 — pre-empting the artifact the feature pipeline exists to
+author. All of it was individually defensible. Collectively it was drift, and it arrived one message
+after the human named that exact risk: *"governance intended to prevent drift becomes the source of
+drift itself."*
+
+**Mechanism.** Each artifact was justified by the previous one rather than by a decision it
+prevented. A proposal needs a record; a record needs a path forward; a path forward invites drafting
+the next artifact. Nothing in that chain is checked against whether the work was asked for.
+
+**The test that stops it**, from the human, and now the standing rule for this arc:
+
+> **Does this artifact prevent a concrete class of implementation error?**
+> If yes, keep it. If it merely restates something already frozen elsewhere, defer it or delete it.
+
+**Applied at cleanup:** the ADR, the ratification record, the reconciliation proposal, and the ADR
+draft section were deleted. Their durable content was already in the ratified FIB (§A0.1, §J, §L,
+§M, §Q); only three verified findings survived, as `LANE-2-CONTROL-PLANE-EVIDENCE.md`.
+
+**Two rules for the next arc:**
+
+1. **Ratification is a stopping point, not a starting gun.** After a FIB is ratified, the next
+   artifact belongs to the pipeline. Do not draft it "so it is ready."
+2. **Records that duplicate a frozen document are not provenance, they are drift.** If a ruling can
+   be written into the authority document itself, write it there and produce nothing else.
