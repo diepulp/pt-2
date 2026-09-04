@@ -25,7 +25,9 @@ it); it is recorded so the human act remains evidence.
 
 EXIT CODES (O-3 — asserted by the tests, in-process and by subprocess):
     0  done      1  refused (no pending gate, route not permitted, basis
-    moved, write-path refusal)      2  usage error (argparse)
+    moved on resume — WS7 re-presents the gate on the moved basis, so run
+    `list-pending-gates` again and decide afresh — write-path refusal)
+    2  usage error (argparse)
 
 STDLIB `argparse` ONLY (O-1). Click / Typer would each add a runtime
 dependency the two-line approved delta does not admit.
@@ -43,6 +45,7 @@ from dataclasses import asdict
 from typing import Any, Sequence
 
 from lane2.human_gate import DEFAULT_STORE, CaseStore, HumanGateError, PendingGate, record_gate_decision
+from lane2.resume import semantic_basis
 from lane2.write_authority import HumanGateClaims, WriteAuthorityError
 
 __all__ = ["COMMANDS", "build_parser", "main"]
@@ -73,6 +76,9 @@ def _view(p: PendingGate) -> dict[str, Any]:
         "bound_checkpoint_id": p.bound_checkpoint_id,
         "case_status": p.case.case_status,
         "human_gate_decisions": [asdict(d) for d in p.case.human_gate_decisions],
+        # WS7 / oracle P12: what basis, established by which act and when, and
+        # whether the last revalidation found it moved — from persisted state.
+        "semantic_basis": semantic_basis(p.case),
     }
 
 

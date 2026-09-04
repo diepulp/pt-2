@@ -21,10 +21,16 @@ WHAT ONE SUSPEND / RESUME DOES, IN ORDER (DEC-097-11 — BINDING)
                 (ONLY as `HumanGateClaims`) and validates EVERYTHING that can
                 be validated BEFORE delivering the resume value to the
                 runtime (FINDING 2): the gate is still pending, HG-4 is a
-                member of the pending basis's `permitted_sdlc_routes`. The
-                DEC-097-11 "validate currency" step is a SLOT here whose
-                content is WS7's fresh re-mediation (ADR-067-D §4.5); WS6
-                carries no comparison in it (see SELF-FOUND DEFECT).
+                member of the pending basis's `permitted_sdlc_routes`. Then
+                the DEC-097-11 "validate currency" step — WS7's RESUME
+                PRECONDITION (ADR-067-D §4.5): `resume.revalidate_on_resume()`
+                re-runs Lane 1 through WS2's one site, compares, invalidates on
+                divergence, recalculates eligibility; the re-established basis
+                is PERSISTED by re-presenting the gate at a NEW checkpoint
+                (FINDING 3); a moved basis REFUSES the act — the human decided
+                on a basis that no longer exists, so nothing is delivered and
+                the gate now shows the moved basis for a fresh decision. WS6
+                carried no comparison in this slot (see SELF-FOUND DEFECT).
   4. record   — INSIDE the restarted node, AFTER `interrupt()` returns:
                 claims -> read `bound_checkpoint_id` FROM THE RUNTIME ->
                 `assemble_gate_record()` -> ONE `append()`. Nothing
@@ -57,12 +63,19 @@ AST and by counting records across a real interrupt/resume cycle.
 `getpass`, `pwd`, `subprocess` nor `socket`, and names no ambient principal.
 What HG-2 proves is ATTRIBUTION, not non-repudiation (PRD-096 §C.7).
 
-THE BINDING (SEC C2, §C.4). `bound_checkpoint_id` is the id of the runtime
-checkpoint at which the case suspended — the checkpoint `list-pending-gates`
-showed the human. It is READ from the runtime by the gate recorder, never
-minted here (ADR-067-D §4.4) and never supplied by the operator (it is
-capability-produced, GC-2). The decision's semantic basis IS the immutable
-`sgsl_projection` inside that checkpoint; `case_at()` reads it back.
+THE BINDING (SEC C2, §C.4, oracle P8). `bound_checkpoint_id` is the id of
+the runtime checkpoint at which the case is suspended WHEN THE RESUME VALUE IS
+DELIVERED — since WS7, the checkpoint the resume act itself created by
+persisting the re-established basis, whose `revalidation_log` carries the
+fresh call. It is NOT the checkpoint `list-pending-gates` showed: that one
+holds the carried-forward basis, and P8 asks that a decision taken after a
+revalidation point trace to a re-derived basis, not a carried-forward one.
+The two checkpoints' projections are EQUAL (or the act was refused), so what
+the human saw is what the bound checkpoint holds. It is READ from the runtime
+by the gate recorder, never minted here (ADR-067-D §4.4) and never supplied
+by the operator (it is capability-produced, GC-2). The decision's semantic
+basis IS the immutable `sgsl_projection` inside that checkpoint; `case_at()`
+reads it back.
 
 CURRENCY (§C.3). `route_authorization()` is the ONE way a `HumanGateGranted`
 is built for `e3`. Its precondition: the decision is a grant bound to THIS
@@ -93,6 +106,29 @@ conditions on the same data and are unreachable through the recorder. WS7's
 fresh re-mediation on resume (ADR-067-D §4.5) must likewise land BEFORE
 delivery, in the recorder, or a diverged basis strands the case.
 
+FINDING 3 — how a revalidated case is PERSISTED while the gate stays pending
+(WS7, 2026-09-03, verified on the pin). The node restarts from the checkpoint,
+so a case revalidated in the recorder reaches the record only if it is
+checkpointed first. Two mechanisms were probed:
+  * `update_state(...)` — REJECTED. In every `as_node` variant (None, the gate
+    node, `__start__`) the pending interrupt is DROPPED: `get_state().interrupts`
+    is empty afterwards, so `list-pending-gates` would show nothing while the
+    human is deciding; with `as_node="gate"` the node is considered done and
+    the subsequent `Command(resume=)` APPENDS NOTHING — the grant vanishes.
+    It is also a runtime construct no `e3` path needs (P11a-ii).
+  * a FRESH-INPUT `invoke({"case": revalidated})` on the suspended thread —
+    ADOPTED. The runtime starts a new run from START, the node re-executes its
+    ONE pure read and interrupts again with the payload of the REVALIDATED
+    case, a NEW checkpoint is written, the old checkpoint stays readable, and
+    the next `Command(resume=)` runs the node on the revalidated case and
+    appends EXACTLY ONE record (probe: `append@B` once, `append@A` never). This
+    is `suspend_for_gate`'s own mechanism, factored into `_suspend()`; WS7
+    adds NO runtime construct. Probe: `verify_lane2_runtime_pin.py` env,
+    langgraph 1.2.11 / langgraph-checkpoint-sqlite 3.1.1 / Python 3.14.6.
+    The documented OSS surface describes resuming with `Command` and starting
+    new runs with input; the combination on a suspended thread is pin-verified
+    by executed probe only — warrant for 1.2.11, direction for any other.
+
 WHAT IS STRUCTURAL AND WHAT IS NOT (skill rule 7)
   * The human-only leaves cannot reach a record except via `HumanGateClaims`
     (structural, WS3). The record is appended only through `append()` under
@@ -120,7 +156,8 @@ NO NEW DEPENDENCY (O-1). stdlib + the two pinned runtime packages.
 
 Companions invoked (F-5): verifying-external-behavior — four executed probes
 against the pin (serializability, in-node checkpoint id, node restart,
-rejected-resume replay); testing-python-libraries — fixture design and
+rejected-resume replay) plus WS7's two (fresh-input invoke on a suspended
+thread; update_state x3, FINDING 3); testing-python-libraries — fixture design and
 hand-rolled cases, runner rejected per O-2; building-python-clis — command
 structure only, Click/Typer and CliRunner rejected per O-1/O-3 (see cli.py).
 """
@@ -138,6 +175,8 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from lane2.contract import CaseState, CaseStatus, Eligibility, HumanGateDecision, HumanGateGranted
+from lane2.resume import revalidate_on_resume
+from lane2.semantic_boundary import SemanticBoundaryError
 from lane2.write_authority import (
     GATE_RECORDER,
     HumanGateClaims,
@@ -155,6 +194,7 @@ __all__ = [
     "GateNotEligible",
     "NoPendingGate",
     "StaleGateDecision",
+    "BasisDivergedOnResume",
     "PendingGate",
     "CaseStore",
     "pending_gate_payload",
@@ -186,6 +226,12 @@ class NoPendingGate(HumanGateError):
 class StaleGateDecision(HumanGateError):
     """The decision's bound basis has since moved: it stops authorizing and
     remains readable as evidence (ADR-067-B §2.6)."""
+
+
+class BasisDivergedOnResume(HumanGateError):
+    """WS7 (ADR-067-D §4.5): the resume precondition found the basis moved
+    since the gate was shown. Nothing was delivered; the re-established basis
+    is persisted and the gate is re-presented on it for a fresh decision."""
 
 
 def _now() -> str:
@@ -387,6 +433,13 @@ def suspend_for_gate(store: CaseStore, case: CaseState) -> PendingGate:
         )
     if store.pending(case.case_id) is not None:
         raise HumanGateError(f"case {case.case_id!r} is already suspended for a human gate.")
+    return _suspend(store, case)
+
+
+def _suspend(store: CaseStore, case: CaseState) -> PendingGate:
+    """Run the one-node graph on `case` until `interrupt()`: the ONE fresh-input
+    invoke in this module. First suspension (E6) and WS7's re-presentation of
+    the gate on a revalidated case (FINDING 3) are the same act."""
     derive(case, "case_status", derive_case_status)
     out = store._app.invoke({"case": case}, store._cfg(case.case_id))
     if "__interrupt__" not in out:
@@ -418,12 +471,37 @@ def record_gate_decision(store: CaseStore, case_id: str, claims: HumanGateClaims
             f"selected_route {claims.selected_route!r} is not among the projected "
             f"permitted_sdlc_routes {permitted!r} (§C.4 HG-4); nothing delivered."
         )
-    # WS7 SLOT (DEC-097-11 step 3, ADR-067-D §4.5): the fresh re-mediation that
-    # gives "validate currency" its content lands HERE — before delivery — never
-    # inside the node (FINDING 2). WS6 carries no comparison in this slot: any
-    # "latest checkpoint vs pending checkpoint" test reads the same tuple twice
-    # and cannot fail (self-found, mutation harness M18); a check that cannot
-    # fail is not a check.
+    # WS7 — DEC-097-11 step 3 / ADR-067-D §4.5: the RESUME PRECONDITION. Runs
+    # HERE, before delivery, never inside the node (FINDING 2).
+    case = pend.case
+    shown = pend.bound_checkpoint_id
+    try:
+        entry = revalidate_on_resume(case)  # re-run (WS2's one site) -> compare -> invalidate -> eligibility
+    except SemanticBoundaryError as exc:
+        raise HumanGateError(
+            f"resume precondition: Lane 1 returned a failed envelope ({exc}); nothing delivered, "
+            f"gate unchanged at checkpoint {shown!r}."
+        ) from exc
+    v = _gate_recorder_verdict(case)
+    if v is None or v.status != "eligible":
+        # Not an e3 path (the real envelope requires a human decision). Refused by
+        # name and NOTHING persisted rather than presenting an ineligible gate.
+        raise GateNotEligible(
+            f"after revalidation gate_recorder is blocked ({None if v is None else v.unsatisfied_predicate!r}): "
+            f"this case no longer needs a human gate here; that transition is not an e3 path and is not built "
+            f"(P11a-ii). Nothing delivered, gate unchanged at checkpoint {shown!r}."
+        )
+    # Persist the re-established basis: the gate is re-presented at a NEW checkpoint
+    # (FINDING 3). The record will bind to THIS checkpoint — the one that carries the
+    # fresh revalidation act — not to the one shown (§C.4, oracle P8).
+    pend = _suspend(store, case)
+    if entry.divergence_detected:
+        raise BasisDivergedOnResume(
+            f"basis moved since the gate was shown at checkpoint {shown!r}: "
+            f"{entry.invalidations_emitted and 'invalidated ' + ', '.join(entry.invalidations_emitted) or 'no downstream state to invalidate'}; "
+            f"nothing delivered. The gate is re-presented at checkpoint {pend.bound_checkpoint_id!r} on the "
+            f"moved basis {entry.basis} — read it and decide again (ADR-067-D §4.5)."
+        )
     before = len(pend.case.human_gate_decisions)
     try:
         out = store._app.invoke(Command(resume=asdict(claims)), store._cfg(case_id))

@@ -165,8 +165,15 @@ def check_dec_097_11_one_grant_one_record_across_real_interrupt_resume() -> list
                 fails.append(f"EXACTLY ONE record expected across the interrupt/resume cycle, found {len(case.human_gate_decisions)} (DEC-097-11)")
             if case.human_gate_decisions and case.human_gate_decisions[0] != rec:
                 fails.append("the returned record is not the persisted record")
-            if rec.bound_checkpoint_id != pend.bound_checkpoint_id:
-                fails.append(f"record bound to {rec.bound_checkpoint_id!r}, but the gate was pending at {pend.bound_checkpoint_id!r} (SEC C2)")
+            # WS7 (ADR-067-D §4.5 / oracle P8): the record binds to the checkpoint the RESUME ACT created —
+            # the one carrying the fresh revalidation — whose projection EQUALS the shown one.
+            if rec.bound_checkpoint_id == pend.bound_checkpoint_id:
+                fails.append("record bound to the SHOWN checkpoint — the resume act did not persist a revalidated basis (WS7)")
+            shown_case, bound_case = s.case_at(c.case_id, pend.bound_checkpoint_id), s.case_at(c.case_id, rec.bound_checkpoint_id)
+            if not (shown_case.sgsl_projection == bound_case.sgsl_projection):
+                fails.append("bound checkpoint's basis differs from the one the human was shown (SEC C2)")
+            if len(bound_case.revalidation_log) != len(shown_case.revalidation_log) + 1:
+                fails.append(f"bound checkpoint does not carry exactly one more revalidation act than the shown one: {len(bound_case.revalidation_log)} vs {len(shown_case.revalidation_log)}")
             if rec.case_id != c.case_id:
                 fails.append("record not bound to case_id (SEC C2)")
             if (rec.decision, rec.granted_by, rec.selected_route, rec.granted_at) != ("grant", "operator-1", "ADR", "t-gate"):
@@ -273,8 +280,8 @@ def check_cross_process_suspend_list_grant_reread() -> list[str]:
             fails.append(f"grant-gate exit {ok.returncode}: {ok.stderr.strip()[-300:]}")
         else:
             rec = json.loads(ok.stdout)
-            if rec.get("bound_checkpoint_id") != child_bound or rec.get("case_id") != case_id:
-                fails.append("record printed by grant-gate is not bound to the child's checkpoint + case (SEC C2)")
+            if rec.get("bound_checkpoint_id") == child_bound or rec.get("case_id") != case_id:
+                fails.append("record printed by grant-gate is bound to the SHOWN checkpoint, or not to the case (SEC C2 / WS7)")
             if rec.get("granted_by") != "operator-1" or not rec.get("granted_at"):
                 fails.append(f"record leaves wrong across processes: {rec}")
         again = _run("-m", "lane2.cli", "grant-gate", "--case-id", case_id, "--granted-by", "operator-1",
@@ -290,8 +297,12 @@ def check_cross_process_suspend_list_grant_reread() -> list[str]:
                 case, _ = latest
                 if len(case.human_gate_decisions) != 1:
                     fails.append(f"{len(case.human_gate_decisions)} records after one cross-process grant (DEC-097-11)")
-                elif case.human_gate_decisions[0].bound_checkpoint_id != child_bound:
-                    fails.append("persisted record is not bound to the suspension checkpoint")
+                else:
+                    b = case.human_gate_decisions[0].bound_checkpoint_id
+                    shown_case, bound_case = s.case_at(case_id, child_bound), s.case_at(case_id, b)
+                    if b == child_bound or not (shown_case.sgsl_projection == bound_case.sgsl_projection) \
+                            or len(bound_case.revalidation_log) != len(shown_case.revalidation_log) + 1:
+                        fails.append("persisted record is not bound to a revalidation checkpoint whose basis equals the shown one (WS7 / §C.4)")
                 if s.pending(case_id) is not None:
                     fails.append("gate still pending after the cross-process grant")
                 ls2 = _run("-m", "lane2.cli", "list-pending-gates", store=path)
@@ -419,8 +430,9 @@ def check_refusals_precede_delivery_and_leave_the_gate_pending() -> list[str]:
         # the thread is not stranded: a valid act still records exactly once, bound to the same checkpoint
         rec = record_gate_decision(s, c.case_id, _claims())
         latest = s.latest(c.case_id)
-        if latest is None or len(latest[0].human_gate_decisions) != 1 or rec.bound_checkpoint_id != pend.bound_checkpoint_id:
-            fails.append("after refusals, the valid grant did not record exactly one record bound to the pending checkpoint")
+        if latest is None or len(latest[0].human_gate_decisions) != 1 or rec.bound_checkpoint_id == pend.bound_checkpoint_id \
+                or not (s.case_at(c.case_id, rec.bound_checkpoint_id).sgsl_projection == s.case_at(c.case_id, pend.bound_checkpoint_id).sgsl_projection):
+            fails.append("after refusals, the valid grant did not record exactly one record bound to a revalidation checkpoint with the shown basis (WS7)")
         r = _expect(lambda: record_gate_decision(s, c.case_id, _claims()), NoPendingGate)
         if r:
             fails.append(f"second act on a decided gate: {r}")
