@@ -70,6 +70,13 @@ RUNTIME CLAIM, VERIFIED ON THE PIN (verifying-external-behavior, langgraph
 `operator.add` reducer, 30/30 invocations reduced in TASK order even with
 branches completing in reverse. CONFIRMS. Carried as warrant for the probe;
 the index placement above means the join does not DEPEND on it.
+DOCUMENTATION (OSS surface, fetched via context7 2026-09-04, ADR-067-B
+§2.3): the order in which parallel `Send` results are merged is NOT stated
+anywhere on docs.langchain.com/oss/python/langgraph (use-graph-api "Send",
+graph-api "Reducers"); the pregel page requires only that a reducer be
+ASSOCIATIVE / batching-invariant and pure. Task order is therefore
+PROBE-ONLY — which is exactly why the index placement above, not the
+runtime, restores source order.
 
 ADMISSIBILITY (O-6). The join test is supporting evidence. P3's discharge
 is reading the PERSISTED case at WS12 and seeing the contradiction, the

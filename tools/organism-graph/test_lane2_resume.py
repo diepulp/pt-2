@@ -243,8 +243,16 @@ def check_order_is_binding_rerun_compare_invalidate_then_eligibility_before_deli
     invokes = [ln for ln, n in hcalls if n == "invoke"]
     if len(invokes) != 2:
         fails.append(f"human_gate.py has {len(invokes)} invoke sites, expected exactly two (fresh input in _suspend, Command in the recorder)")
-    if any(n in ("update_state", "aupdate_state") for _, n in hcalls):
-        fails.append("human_gate.py uses update_state — it DROPS the pending interrupt on the pin (FINDING 3)")
+    # update_state DROPS a pending interrupt (FINDING 3): it may appear NOWHERE on the gate path. WS8's
+    # persist_progression is the ONE site, and it refuses while a gate is pending (FINDING 4).
+    for fname in ("gate", "_suspend", "suspend_for_gate", "record_gate_decision", "route_authorization"):
+        f = _fn(htree, fname)
+        if f is not None and any(n in ("update_state", "aupdate_state") for _, n in _calls(f)):
+            fails.append(f"human_gate.py: {fname} uses update_state — it DROPS the pending interrupt on the pin (FINDING 3)")
+    sites = [ln for ln, n in hcalls if n in ("update_state", "aupdate_state")]
+    pp = _fn(htree, "persist_progression")
+    if pp is None or len(sites) != 1 or not any(n == "update_state" for _, n in _calls(pp)):
+        fails.append(f"human_gate.py must have exactly ONE update_state site, inside persist_progression: {sites}")
     # BEHAVIOUR: at the moment eligibility is recalculated the marks already exist and the basis is the fresh one
     seen: list[tuple[int, str | None, int]] = []
     real_write = rs.write_eligibility

@@ -602,8 +602,16 @@ def check_surface_is_the_cli_pair_and_nothing_more() -> list[str]:
                 fails.append(f"human_gate.py:{n.lineno} calls {name}() (AC-15)")
             if isinstance(f, ast.Attribute) and f.attr == "__setattr__":
                 fails.append(f"human_gate.py:{n.lineno} bypasses the write path (T3)")
-            if name in ("update_state", "aupdate_state", "get_state_history", "add_conditional_edges", "Send"):
+            if name in ("get_state_history", "add_conditional_edges", "Send"):
                 fails.append(f"human_gate.py:{n.lineno} uses {name} — unexercised runtime generality (P11a-ii)")
+    # update_state: exercised by e3 since WS8 (persist_progression, FINDING 4) — ONE site, never on the gate path.
+    us = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "attr", "") in ("update_state", "aupdate_state")]
+    if len(us) != 1:
+        fails.append(f"human_gate.py has {len(us)} update_state sites, expected exactly one (persist_progression)")
+    for fn in ast.walk(tree):
+        if isinstance(fn, ast.FunctionDef) and fn.name in ("gate", "_suspend", "suspend_for_gate", "record_gate_decision"):
+            if any(isinstance(n, ast.Call) and getattr(n.func, "attr", "") in ("update_state", "aupdate_state") for n in ast.walk(fn)):
+                fails.append(f"human_gate.py: {fn.name} uses update_state — drops the pending interrupt (FINDING 3)")
     if "object.__setattr__" in src:
         fails.append("human_gate.py contains object.__setattr__")
     # the verdict is READ from the case, never re-derived here: no import from lane2.eligibility

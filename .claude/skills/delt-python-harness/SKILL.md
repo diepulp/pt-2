@@ -35,6 +35,7 @@ ordinary good practice at the moment it is written.
 | Invoke as | Covers | When |
 |---|---|---|
 | `verifying-external-behavior` | proving claims against the **pinned** runtime, not against docs | **mandatory** — every runtime claim |
+| **context7** (`mcp__context7__query-docs` on `/websites/langchain_oss_python_langgraph`) | fetching the **OSS documentation surface** for every runtime claim — the ADR-067-B §2.3 sourcing step the probe does not perform | **HARD REQUIREMENT (ratified 2026-09-04)** — every phase that touches the runtime; a phase with no recorded fetch does not pass its gate |
 | `testing-python-libraries` | fixtures, parametrization, property thinking — **take its DESIGN, reject its RUNNER (O-2), and note Hypothesis is a new dependency O-1 forbids: hand-roll property cases** | **mandatory** — reducers, mutation guards, invalidation rules, negative cases |
 | `improving-python-code-quality` | type discipline, mypy, complexity control | narrow signatures on `CaseState` and the immutable contracts |
 | `designing-python-apis` | keeping the Lane 1→2 and Lane 2→3 seams narrow | when a seam is being shaped, so implementation APIs do not leak upward |
@@ -177,6 +178,15 @@ runtime construct or citing any runtime behavior:
   when factually true of that product*. This rule exists because retrieval demonstrably returns the denied
   surface first for exactly the question the runtime was selected on. If you are working from search results,
   assume you are being handed the denied surface until you check.
+- **context7 IS THE MECHANISM, AND IT IS NOT OPTIONAL (human ruling, 2026-09-04).** Before writing any sentence
+  about runtime behavior into a docstring, checkpoint, or test comment, fetch the OSS page through
+  `mcp__context7__query-docs` with library id `/websites/langchain_oss_python_langgraph` — never the
+  Platform/Server or LangSmith ids — and cite the page URL and the fetch date at the claim. A probe verifies
+  BEHAVIOR; only a fetch sources a DOCUMENTATION claim, and a claim written from memory is inadmissible even
+  when true (this arc found exactly that in Phases 7–8: true claims, unsourced). Where the OSS surface is silent,
+  write **"probe-only"** at the claim; never let silence read as documentation. The F-5 companions line of every
+  workstream module MUST name context7 with the date and the pages fetched, and the gate reviewer treats its
+  absence as a failed gate.
 
 ### 6. Durability semantics — the checkpoint is a cache with a stated basis
 
@@ -316,6 +326,9 @@ trigger, not an implementation detail.
 2. Name the acceptance criterion and the oracle predicate the code discharges, and where the discharge
    happens. If you cannot name them, you are probably outside the workstream.
 3. Run the §2 provenance test on every new field, and the §1 conformity verbs on every new behavior.
+3a. **Fetch before you cite (HARD).** For every runtime construct the workstream will touch, query context7 on
+   the OSS surface FIRST and keep the page URLs; the probe comes second and the docstring cites both. No fetch,
+   no gate.
 
 **While writing.**
 4. Reach for the smallest mechanism. When you add a construct, be able to name the `e3` execution that
@@ -327,6 +340,9 @@ trigger, not an implementation detail.
 6. Run the canonical script runner and report the **exit code**.
 7. State plainly which claims are discharged internally and which still need an external check. A Lane 2 test
    passing is supporting evidence, not a discharge.
+8. Before reporting, re-read every runtime sentence you wrote and confirm each carries either a context7 citation
+   (URL + date) or the words "probe-only". Record the fetches in the F-5 companions line and in the checkpoint's
+   phase result.
 
 ## What forces a stop
 

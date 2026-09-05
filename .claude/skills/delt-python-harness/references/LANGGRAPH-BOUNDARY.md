@@ -48,6 +48,14 @@ denied surface **without seeing a warning**. If you are working from search resu
 assume you have been handed the denied surface until you have checked which one you are reading. Say which
 surface a claim came from when you cite it.
 
+**The admissible fetch, made concrete (HARD REQUIREMENT, human ruling 2026-09-04).** Use context7
+(`mcp__context7__query-docs`) with library id **`/websites/langchain_oss_python_langgraph`** — that id resolves to
+`docs.langchain.com/oss/python/langgraph`, the in-process surface. Do not use `/langchain-ai/langgraph` (mixed
+repo surface incl. Platform docs) or any id containing `langsmith`, `platform`, or `server`. One fetch per
+runtime concept, in the same phase as the claim, cited at the claim with URL and date. The retro-sourcing pass of
+2026-09-04 (checkpoint `retro_sourcing_pass_2026_09_04`) is the worked example: four of the arc's behaviours
+turned out to have NO documentation on that surface and are now marked probe-only rather than implied-documented.
+
 ## The pin (§2.4) — claims are direction, not warrant, until verified
 
 An exact runtime version is pinned as the **evidentiary baseline**, because insufficiency findings are

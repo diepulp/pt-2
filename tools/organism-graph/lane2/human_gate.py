@@ -57,6 +57,13 @@ record for ONE human act (DEC-097-11). The only statement before the call is
 yields the same value, which is the idempotency proof DEC-097-11 requires to
 be stated at the call site. `test_lane2_human_gate.py` asserts the order by
 AST and by counting records across a real interrupt/resume cycle.
+DOCUMENTATION (OSS surface, fetched via context7 2026-09-04): docs.langchain.
+com/oss/python/langgraph/interrupts — "the node restarts from the beginning
+of where interrupt was called"; "side effects called before an interrupt
+should be idempotent because interrupts re-run the nodes they were called
+from"; "place side effects after the interrupt call". The rule this module
+enforces is the documented rule; the double-append hazard is its direct
+consequence.
 
 `granted_by` IS EXPLICIT (DEC-097-10). It reaches this module only inside a
 `HumanGateClaims`, which has no defaults. This module imports neither `os`,
@@ -93,6 +100,12 @@ failed on `ImmutableProjection` (slot assignment refused). Closed by a
 DEEP COPY — no live alias, every write path still closed after reload. The
 store serializes with `pickle_fallback=True`: a case with a projection cannot
 take the msgpack path (it carries a non-dataclass), so it is always pickled.
+DOCUMENTATION (OSS surface, fetched via context7 2026-09-04): docs.langchain.
+com/oss/python/langgraph/checkpointers "Serialization with pickle" —
+`JsonPlusSerializer(pickle_fallback=True)` is the documented way to persist
+state values the msgpack encoder does not support. That the projection is
+ALWAYS pickled, and that `__reduce__` is what makes it reconstructable, is
+pin-verified by probe only.
 
 FINDING 2 — a REJECTED resume value is REPLAYED (2026-09-03, verified on the
 pin). If the node raises AFTER `interrupt()` returned, the delivered resume
@@ -105,6 +118,11 @@ to the runtime. The in-node checks are the last line; they hold the same
 conditions on the same data and are unreachable through the recorder. WS7's
 fresh re-mediation on resume (ADR-067-D §4.5) must likewise land BEFORE
 delivery, in the recorder, or a diverged basis strands the case.
+DOCUMENTATION (OSS surface, fetched via context7 2026-09-04): NOT DOCUMENTED.
+The interrupts and graph-api pages describe only the successful resume (the
+resume value becomes `interrupt()`'s return); nothing on the OSS surface
+states what happens to a delivered resume value when the node then raises.
+FINDING 2 is PROBE-ONLY — warrant for 1.2.11, direction for any other pin.
 
 FINDING 3 — how a revalidated case is PERSISTED while the gate stays pending
 (WS7, 2026-09-03, verified on the pin). The node restarts from the checkpoint,
@@ -125,9 +143,44 @@ checkpointed first. Two mechanisms were probed:
     is `suspend_for_gate`'s own mechanism, factored into `_suspend()`; WS7
     adds NO runtime construct. Probe: `verify_lane2_runtime_pin.py` env,
     langgraph 1.2.11 / langgraph-checkpoint-sqlite 3.1.1 / Python 3.14.6.
-    The documented OSS surface describes resuming with `Command` and starting
-    new runs with input; the combination on a suspended thread is pin-verified
-    by executed probe only — warrant for 1.2.11, direction for any other.
+    DOCUMENTATION (OSS surface, fetched via context7 2026-09-04): docs.
+    langchain.com/oss/python/langgraph/graph-api "Input to invoke or stream"
+    — a plain input dict on an existing thread "restarts from __start__",
+    whereas `Command(update=...)` resumes from the latest checkpoint. That is
+    the half this mechanism relies on and it is documented. NOT documented:
+    doing so on a thread PAUSED AT AN INTERRUPT (the old interrupt is
+    superseded by the new run's interrupt; the old checkpoint stays readable)
+    — pin-verified by executed probe only, warrant for 1.2.11, direction for
+    any other.
+
+FINDING 4 — how a case is PERSISTED once it has progressed PAST its gate
+(WS8, 2026-09-04, verified on the pin). After the record the thread is at END:
+`get_state().next == ()`, no interrupt, no task. Convergence and the
+execution intent (E8) and the adapter's result (E9's input) are derived on
+the case in memory and must reach the store, or "kill the process, resume"
+(P12) loses them. A fresh-input `invoke` is WRONG here — it re-presents the
+GATE (the node's one act is to interrupt). `update_state(as_node=GATE_NODE)`
+ON A THREAD AT END was probed: it writes a NEW checkpoint carrying the
+progressed case, `next` stays `()`, no interrupt appears, the prior checkpoint
+stays readable, a fresh store reads the progression, and the gate can still
+be re-presented afterwards by the fresh-input invoke (WS10's reopening will
+need that). On a SUSPENDED thread the same call still DROPS the pending
+interrupt (FINDING 3 re-confirmed on the same probe) — so
+`CaseStore.persist_progression()` REFUSES while a gate is pending; the resume
+act persists a suspended case, nothing else does. That is the ONE
+`update_state` site in Lane 2, exercised by every `e3` progression past the
+gate. Pin: langgraph 1.2.11 / langgraph-checkpoint-sqlite 3.1.1 / Python
+3.14.6. DOCUMENTATION (OSS surface, fetched via context7 2026-09-04,
+ADR-067-B §2.3): docs.langchain.com/oss/python/langgraph/checkpointers
+("Update state": `update_state` creates a NEW checkpoint with the updated
+values WITHOUT modifying the original; values pass through reducers — the
+`case` channel has none, so the write replaces) and
+docs.langchain.com/oss/python/langgraph/use-time-travel ("From a specific
+node": with `as_node` the checkpoint records that node as the producer and
+execution resumes from its SUCCESSORS — for `gate` that is END, hence
+`next == ()`). NOT DOCUMENTED on that surface: the interaction with a
+PENDING interrupt (FINDING 3) — that half is pin-verified by executed probe
+ONLY (warrant for 1.2.11, direction otherwise).
 
 WHAT IS STRUCTURAL AND WHAT IS NOT (skill rule 7)
   * The human-only leaves cannot reach a record except via `HumanGateClaims`
@@ -142,11 +195,13 @@ WHAT IS STRUCTURAL AND WHAT IS NOT (skill rule 7)
     store, not by this module's tests — O-6).
 
 SMALLEST MECHANISM (oracle P11a-ii). One `StateGraph` with ONE node, one
-`interrupt()`, one `Command(resume=)`, `SqliteSaver` on one file, and reads
-of the saver's own tuples. No subgraph, no conditional edge, no reducer, no
-fork, no time travel. `CaseStore` is the thinnest PT-2 wrapper over those
-calls; every method is exercised by the `e3` gate: `pending` / `list_pending`
-(list-pending-gates), `latest` and `case_at` (binding + currency).
+`interrupt()`, one `Command(resume=)`, ONE `update_state` at END (WS8,
+FINDING 4), `SqliteSaver` on one file, and reads of the saver's own tuples.
+No subgraph, no conditional edge, no reducer, no fork, no time travel.
+`CaseStore` is the thinnest PT-2 wrapper over those calls; every method is
+exercised by `e3`: `pending` / `list_pending` (list-pending-gates), `latest`
+and `case_at` (binding + currency), `persist_progression` (convergence,
+intent, and the adapter's result).
 
 PLACEMENT (SEC C8). File-backed store under `lane2/.cases/` (git-ignored by
 WS11). Never truncated, compacted or deleted by this package. Not the PT-2
@@ -157,7 +212,9 @@ NO NEW DEPENDENCY (O-1). stdlib + the two pinned runtime packages.
 Companions invoked (F-5): verifying-external-behavior — four executed probes
 against the pin (serializability, in-node checkpoint id, node restart,
 rejected-resume replay) plus WS7's two (fresh-input invoke on a suspended
-thread; update_state x3, FINDING 3); testing-python-libraries — fixture design and
+thread; update_state x3, FINDING 3) plus WS8's one (update_state at END,
+FINDING 4, with the OSS documentation fetched via context7 and cited
+there); testing-python-libraries — fixture design and
 hand-rolled cases, runner rejected per O-2; building-python-clis — command
 structure only, Click/Typer and CliRunner rejected per O-1/O-3 (see cli.py).
 """
@@ -272,10 +329,24 @@ def pending_gate_payload(case: CaseState) -> dict[str, Any]:
 
 
 def derive_case_status(case: CaseState) -> CaseStatus:
-    """PURE rule for the derived `case_status`, as far as `e3` reaches by E6:
-    suspended while the gate recorder is eligible and no gate act exists;
-    `open` otherwise. Later workstreams extend the rule at the states they
-    reach (converged, executing, ...) — nothing here anticipates them."""
+    """PURE rule for the derived `case_status`, as far as `e3` reaches by E8
+    and the adapter's return path. Latest state first:
+      awaiting_post_build_proof  a result stands and no post-build proof yet
+                                 (WS9 extends from here: closed / reopened)
+      executing                  intent emitted, control handed to the pipeline
+      converged                  the predicate fired true (transient in `e3`:
+                                 intent is emitted in the same act)
+      suspended_for_human_gate   gate recorder eligible, no gate act yet
+      open                       otherwise
+    WS6 wrote the last two; WS8 added the first three. Nothing here reads an
+    execution STATUS: `execution_result.status` is post-build proof's input
+    (ADR-067-C §3.4), never a coordination state."""
+    if case.execution_result is not None and case.post_build_proof is None:
+        return "awaiting_post_build_proof"
+    if case.execution_intent is not None:
+        return "executing"
+    if case.convergence is not None and case.convergence.converged:
+        return "converged"
     v = _gate_recorder_verdict(case)
     if v is not None and v.status == "eligible" and not case.human_gate_decisions:
         return "suspended_for_human_gate"
@@ -305,8 +376,9 @@ class _GateState(TypedDict):
 class CaseStore:
     """One file-backed checkpoint store for the `e3` case, `thread_id ==
     case_id`. Opens the sqlite file, owns the compiled one-node graph, and
-    reads its own tuples. It has no update, delete, truncate or fork method:
-    non-destructiveness governs the store (ADR-067-B §2.6)."""
+    reads its own tuples. It has no delete, truncate, rewrite or fork method:
+    non-destructiveness governs the store (ADR-067-B §2.6).
+    `persist_progression` only ever APPENDS a checkpoint at END (FINDING 4)."""
 
     def __init__(self, path: pathlib.Path = DEFAULT_STORE, *, clock: Callable[[], str] | None = None) -> None:
         path = pathlib.Path(path)
@@ -344,7 +416,10 @@ class CaseStore:
 
     def case_at(self, case_id: str, checkpoint_id: str) -> CaseState:
         """The historical case inside the checkpoint a decision is bound to
-        (§C.4) — its `sgsl_projection` IS the decision's semantic basis."""
+        (§C.4) — its `sgsl_projection` IS the decision's semantic basis.
+        Documented read: `get_tuple(config)` with `configurable.checkpoint_id`
+        returns that checkpoint rather than the latest (docs.langchain.com/oss/
+        python/langgraph/add-memory, fetched via context7 2026-09-04)."""
         tup = self._saver.get_tuple(self._cfg(case_id, checkpoint_id))
         if tup is None or "case" not in tup.checkpoint["channel_values"]:
             raise HumanGateError(f"no checkpoint {checkpoint_id!r} for case {case_id!r}.")
@@ -360,6 +435,23 @@ class CaseStore:
             payload=st.interrupts[0].value,
             case=st.values["case"],
         )
+
+    def persist_progression(self, case: CaseState) -> str:
+        """Checkpoint a case that has progressed PAST its gate (WS8: convergence
+        and intent; the adapter's result) and return the new checkpoint id.
+        REFUSES while a gate is pending — `update_state` drops the interrupt
+        there (FINDING 3/4); a suspended case is persisted by the resume act
+        only. REFUSES a case with no thread — nothing progresses past a gate
+        it never reached. The prior checkpoint stays readable (§2.6)."""
+        if self.pending(case.case_id) is not None:
+            raise HumanGateError(
+                f"case {case.case_id!r} is suspended for a human gate: progression is persisted "
+                f"by the resume act, never written over a pending interrupt (FINDING 3)."
+            )
+        if self.latest(case.case_id) is None:
+            raise HumanGateError(f"case {case.case_id!r} has no thread: nothing has progressed past a gate.")
+        cfg = self._app.update_state(self._cfg(case.case_id), {"case": case}, as_node=GATE_NODE)
+        return cfg["configurable"]["checkpoint_id"]
 
     def list_pending(self) -> tuple[PendingGate, ...]:
         """Every suspended gate in the store, in the order the store lists
