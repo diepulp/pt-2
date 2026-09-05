@@ -53,7 +53,10 @@ else. `record_execution_result` refuses a result that does not answer the
 case's CURRENT intent: `intent_ref` names the checkpoint that persisted the
 intent, and the intent at that checkpoint must equal the case's current one
 — a report against a superseded intent is not evidence for this case. It
-refuses a second result while one stands. Then: `produce()` under
+refuses a second result while a CURRENT one stands — a result that reopening
+(WS10) marked superseded, because the intent it answered lost its grant,
+stays readable and is succeeded by the result answering the new intent. Then:
+`produce()` under
 BUILD_ADAPTER, `case_status` re-derived (`awaiting_post_build_proof`),
 eligibility recalculated (`post_build_proof` becomes eligible), and the
 progression checkpointed (FINDING 4). `status` is carried VERBATIM for
@@ -88,7 +91,7 @@ import pathlib
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol
 
-from lane2.contract import CaseState, ExecutionIntent, ExecutionResult
+from lane2.contract import CaseState, ExecutionIntent, ExecutionResult, execution_result_current
 from lane2.eligibility import write_eligibility
 from lane2.human_gate import CaseStore, derive_case_status
 from lane2.write_authority import BUILD_ADAPTER, derive, produce
@@ -206,8 +209,11 @@ def record_execution_result(store: CaseStore, case: CaseState, result: Execution
         raise BuildAdapterError("the return path carries ExecutionResult only.")
     if case.execution_intent is None:
         raise BuildAdapterError(f"case {case.case_id!r} has no execution intent; nothing to answer.")
-    if case.execution_result is not None:
-        raise BuildAdapterError(f"case {case.case_id!r} already carries a result; a second one is not an e3 path.")
+    if case.execution_result is not None and execution_result_current(case):
+        raise BuildAdapterError(
+            f"case {case.case_id!r} already carries a result answering its current intent; a second "
+            f"one is not an e3 path. Only a result reopening marked superseded (E10) may be succeeded."
+        )
     case_id, checkpoint_id = _parse_intent_ref(result.intent_ref)
     if case_id != case.case_id:
         raise BuildAdapterError(f"result answers {case_id!r}, not this case {case.case_id!r}.")

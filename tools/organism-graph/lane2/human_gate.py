@@ -182,6 +182,35 @@ execution resumes from its SUCCESSORS — for `gate` that is END, hence
 PENDING interrupt (FINDING 3) — that half is pin-verified by executed probe
 ONLY (warrant for 1.2.11, direction otherwise).
 
+FINDING 5 — the gate is RE-PRESENTED on a thread at END after repeated
+`update_state` (WS10, 2026-09-04, verified on the pin). A reopened case
+(E10) reaches the human again through `suspend_for_gate` — the SAME
+fresh-input invoke as E6 and FINDING 3, now on a thread that has been at END
+through four `update_state` writes (intent, result, proof, reopen). Probe
+(langgraph 1.2.11 / langgraph-checkpoint-sqlite 3.1.1 / Python 3.14.6): the
+invoke started a new run from `__start__`, the node interrupted with the
+payload of the REOPENED case (the progressed values were carried, nothing
+lost), a new checkpoint was written, `Command(resume=)` then ran the node
+ONCE and appended exactly one record (`append@B` once, `append@A` never
+again), a further `update_state` at END succeeded, every prior checkpoint
+(nine ids) stayed readable by id, and `get_state_history` listed them all
+newest-first in order — the superseded cycle's position readable at its own
+checkpoint. No runtime construct is added: reopening composes E6's mechanism.
+DOCUMENTATION (OSS surface, fetched via context7 2026-09-04, BEFORE this
+finding was written): docs.langchain.com/oss/python/langgraph/graph-api
+("Correctly resuming graph execution": a plain input dict "restarts from
+__start__", whereas `Command(update=)` resumes from the latest checkpoint);
+docs.langchain.com/oss/python/langgraph/checkpointers ("Update state":
+`update_state` "creates a new checkpoint with the updated values without
+modifying the original"); docs.langchain.com/oss/python/langgraph/
+use-time-travel ("Fork": it "does not roll back the original execution
+history, which remains intact"; "From a specific node": `as_node` resumes
+from the node's successors); docs.langchain.com/oss/python/langgraph/
+add-memory (`get_tuple(config)` with `checkpoint_id`; `get_state_history`).
+NOT documented on that surface: a fresh input on a thread that is at END
+after `update_state` writes — that composition is pin-verified by executed
+probe only (warrant for 1.2.11, direction for any other pin).
+
 WHAT IS STRUCTURAL AND WHAT IS NOT (skill rule 7)
   * The human-only leaves cannot reach a record except via `HumanGateClaims`
     (structural, WS3). The record is appended only through `append()` under
@@ -231,7 +260,16 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from lane2.contract import CaseState, CaseStatus, Eligibility, HumanGateDecision, HumanGateGranted
+from lane2.contract import (
+    CaseState,
+    CaseStatus,
+    Eligibility,
+    HumanGateDecision,
+    HumanGateGranted,
+    execution_intent_current,
+    execution_result_current,
+    post_build_proof_current,
+)
 from lane2.resume import revalidate_on_resume
 from lane2.semantic_boundary import SemanticBoundaryError
 from lane2.write_authority import (
@@ -324,6 +362,10 @@ def pending_gate_payload(case: CaseState) -> dict[str, Any]:
         "evidence": {
             "capability_findings": [asdict(f) for f in case.capability_findings],
             "contradiction_marks": [asdict(m) for m in case.contradiction_marks],
+            # WS10 (E10): on a re-presented gate the human sees WHICH findings, marks and
+            # prior decisions the proof or the moved basis invalidated. Additive record,
+            # case order; empty on a first gate. Nothing is filtered or summarized.
+            "invalidation_marks": [asdict(m) for m in case.invalidation_marks],
         },
         "prior_gate_decisions": len(case.human_gate_decisions),
     }
@@ -355,31 +397,37 @@ def governed_resolution(case: CaseState) -> bool:
 
 
 def derive_case_status(case: CaseState) -> CaseStatus:
-    """PURE rule for the derived `case_status`, as far as `e3` reaches by E9.
-    Latest state first:
-      closed                     a post-build proof stands AND the governed
-                                 resolution condition holds (WS9)
-      reopened                   a post-build proof stands and it does NOT —
-                                 the proof named what it invalidated, or an
+    """PURE rule for the derived `case_status`, as far as `e3` reaches by E10.
+    Latest state first, reading CURRENCY (contract.py, WS10) rather than
+    mere presence — a reopened case carries its superseded intent, result and
+    proof forward, readable, without their being its position:
+      closed                     a CURRENT post-build proof stands AND the
+                                 governed resolution condition holds (WS9)
+      reopened                   a CURRENT proof stands and it does NOT — the
+                                 proof named what it invalidated, or an
                                  obligation is unsatisfied on the
-                                 re-established basis; the marks are
-                                 additive and the lawful path stays readable
-                                 (ADR-067-B §2.6); reactivating only the
-                                 affected path is WS10's
-      awaiting_post_build_proof  a result stands and no post-build proof yet
-      executing                  intent emitted, control handed to the pipeline
+                                 re-established basis. Holds from the proof
+                                 through the reopen act and the re-presented
+                                 gate, until the human's re-decision (the next
+                                 fresh call) supersedes the proof by position
+                                 (WS10); the pending gate itself is a store
+                                 fact (`pending()` / list-pending-gates)
+      awaiting_post_build_proof  a CURRENT result stands (answers the current
+                                 intent; not the superseded cycle's)
+      executing                  a CURRENT intent stands (its grant current)
       converged                  the predicate fired true (transient in `e3`:
                                  intent is emitted in the same act)
       suspended_for_human_gate   gate recorder eligible, no gate act yet
       open                       otherwise
-    WS6 wrote the last two; WS8 added the middle three; WS9 the first two.
-    Nothing here reads an execution STATUS: `execution_result.status` is
-    post-build proof's input (ADR-067-C §3.4), never a coordination state."""
-    if case.post_build_proof is not None:
+    WS6 wrote the last two; WS8 added the middle three; WS9 the first two;
+    WS10 made the first four read currency. Nothing here reads an execution
+    STATUS: `execution_result.status` is post-build proof's input (ADR-067-C
+    §3.4), never a coordination state."""
+    if post_build_proof_current(case):
         return "closed" if governed_resolution(case) else "reopened"
-    if case.execution_result is not None and case.post_build_proof is None:
+    if execution_result_current(case):
         return "awaiting_post_build_proof"
-    if case.execution_intent is not None:
+    if execution_intent_current(case):
         return "executing"
     if case.convergence is not None and case.convergence.converged:
         return "converged"

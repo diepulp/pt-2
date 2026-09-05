@@ -439,7 +439,7 @@ def check_refusals_precede_any_write_and_a_failed_envelope_writes_nothing() -> l
             prove(s, c, recorded_at="t9")
             fails.append("prove before a result did not refuse")
         except PostBuildProofError as e:
-            if "blocked" not in str(e) or "execution_result_present" not in str(e):
+            if "blocked" not in str(e) or "execution_result_awaiting_proof" not in str(e):
                 fails.append(f"the refusal must name the unsatisfied predicate: {e}")
         if c.post_build_proof is not None or len(c.revalidation_log) != 1:
             fails.append("a refused proof wrote something")

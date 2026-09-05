@@ -51,6 +51,11 @@ __all__ = [
     "PostBuildProof",
     "CaseStatus",
     "CaseState",
+    "current_grants",
+    "execution_intent_current",
+    "execution_result_address",
+    "execution_result_current",
+    "post_build_proof_current",
 ]
 
 # --------------------------------------------------------------------------
@@ -681,3 +686,74 @@ FORBIDDEN_FIELDS: tuple[str, ...] = (
     "ranked_sites",
     "competing_site_order",
 )
+
+
+# --------------------------------------------------------------------------
+# CURRENCY — how a standing record is READ (WS10, PRD-096 E10; ADR-067-B §2.6)
+# --------------------------------------------------------------------------
+# Reopening never removes a record: a superseded grant, intent, result or
+# proof STAYS on the case, readable as evidence. What changes is whether it is
+# the case's CURRENT position. These four pure, monotonic lookups are that
+# reading; every module that must distinguish "stands" from "current" (the
+# eligibility predicates, the status rule, the emitter, the adapter's return
+# path, the proof) reads them from here and nowhere re-derives them.
+
+
+
+def current_grants(case: CaseState) -> tuple[int, ...]:
+    """Indexes of grant records not superseded by a `basis_divergence` mark
+    (§C.3, the mark limb). Case order; nothing is ranked. ONE rule, read by
+    the obligation `human_route_authorized` (WS8), the emitter, and the
+    intent-currency predicate below."""
+    superseded = {m.target for m in case.invalidation_marks if m.reason == "basis_divergence"}
+    return tuple(
+        i
+        for i, d in enumerate(case.human_gate_decisions)
+        if d.decision == "grant" and f"human_gate_decisions[{i}]" not in superseded
+    )
+
+
+def _grant_index(gate_decision_ref: str) -> int | None:
+    """`<case_id>#human_gate_decisions[i]` -> i (the form `route_authorization`
+    writes, human_gate.py). A lookup, not an interpretation; any other shape
+    names no grant and the intent carrying it is not current."""
+    head, sep, tail = gate_decision_ref.rpartition("#human_gate_decisions[")
+    if not sep or not tail.endswith("]") or not tail[:-1].isdigit():
+        return None
+    return int(tail[:-1])
+
+
+def execution_intent_current(case: CaseState) -> bool:
+    """An intent stands and the grant it carries is current. The standing
+    intent of a reopened case, authorized by a superseded grant, reads False
+    here while it REMAINS on the case (ADR-067-B §2.6)."""
+    intent = case.execution_intent
+    if intent is None:
+        return False
+    i = _grant_index(intent.route_authorization.gate_decision_ref)
+    return i is not None and i in current_grants(case)
+
+
+def execution_result_address(intent_ref: str) -> str:
+    """The address of THE result that answered `intent_ref` — the target form
+    of the supersession mark reopening appends (WS10). Addressed by the
+    intent it answered because that is the one reference the result carries
+    (`ExecutionResult.intent_ref`, §C.3); a later result answering a later
+    intent is a different address."""
+    return f"execution_result[{intent_ref}]"
+
+
+def execution_result_current(case: CaseState) -> bool:
+    """A result stands and no mark addresses it by the intent it answered."""
+    result = case.execution_result
+    if result is None:
+        return False
+    address = execution_result_address(result.intent_ref)
+    return not any(m.target == address for m in case.invalidation_marks)
+
+
+def post_build_proof_current(case: CaseState) -> bool:
+    """A proof stands and no fresh call has happened since the E9 act it
+    records: its `revalidation_act` is the last entry of `revalidation_log`."""
+    proof = case.post_build_proof
+    return proof is not None and proof.revalidation_act == len(case.revalidation_log) - 1

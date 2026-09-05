@@ -24,12 +24,48 @@ delegates the naming here). Six predicates, each a one-line pure read of the
 case, each exercised by an `e3` execution step (oracle P11a-ii — an
 unexercised predicate would be the finding):
 
-    semantic_basis_present    E3   intake has projected a basis
-    human_decision_required   E6   the projection says a human must decide
-    findings_joined           E6   the fan-out/join (E5) has run
-    converged                 E8   the convergence predicate fired true
-    execution_intent_present  E8   intent was emitted on convergence
-    execution_result_present  E9   the build adapter returned a result
+    semantic_basis_present         E3   intake has projected a basis
+    human_decision_required        E6   the projection says a human must decide
+    findings_joined                E6   the fan-out/join (E5) has run
+    converged                      E8   the convergence predicate fired true
+    execution_intent_current       E8   an intent stands AND the grant it carries
+                                        is still current (E10: a superseded
+                                        intent no longer presents)
+    execution_result_awaiting_proof E9  a result stands that answers a current
+                                        intent and no current proof consumed it
+                                        (E10: a superseded or proven result no
+                                        longer presents)
+
+CURRENCY (WS10, PRD-096 E10, ADR-067-B §2.5/§2.6). Reopening marks dependent
+state stale and never removes anything, so "present" is not enough for the
+two whole-field positions that a reopened case carries forward: the standing
+`execution_intent` and `execution_result` REMAIN (readable, ADR-067-B §2.6)
+while no longer being the case's CURRENT position. Three pure notions, each a
+lookup over the case and each MONOTONIC (a superseded thing never becomes
+current again, and a new thing is never confused with the old):
+    a grant is current    iff no `basis_divergence` mark targets it (§C.3's
+                          mark limb — `current_grants`, moved from WS8 so the
+                          predicate and the emitter read ONE rule)
+    an intent is current  iff the grant its `gate_decision_ref` names is
+                          current — a NEW intent under a NEW grant reads
+                          current while the old one, under the superseded
+                          grant, reads superseded; no per-cycle field needed
+    a result is current   iff no mark addresses it BY THE INTENT IT ANSWERED
+                          (`execution_result[<intent_ref>]`, see
+                          `execution_result_address`) — the mark reopening
+                          appends (WS10); a later result citing a new intent
+                          is a different address and reads current
+    a proof is current    iff its `revalidation_act` is the LAST entry of
+                          `revalidation_log` — the next fresh call (the human's
+                          re-decision on the reactivated path) supersedes it
+                          by position, with no field and no mark
+They live in `contract.py` (WS1) as readings of the typed record — WS6's
+guard forbids the gate module from importing this one, and the status rule
+needs them too. None of these reads the store: the E7/E9 fresh call and the
+reopen act leave everything they need in the case. Their store-dependent limbs (the projection
+at the bound checkpoint; a result citing the persisted intent) stay in the
+acts that already read the store (`route_authorization`,
+`record_execution_result`).
 
 THE `e3` CAPABILITY SET. Only the capabilities the coordinator ACTIVATES
 carry an eligibility verdict. The semantic boundary (WS2) and the case
@@ -42,8 +78,8 @@ always-true predicate would be unexercised generality.
     evidence_locator    [semantic_basis_present]                       E4
     gate_recorder       [semantic_basis_present,
                          human_decision_required, findings_joined]     E6
-    build_adapter       [converged, execution_intent_present]          E8
-    post_build_proof    [execution_result_present]                     E9
+    build_adapter       [converged, execution_intent_current]          E8
+    post_build_proof    [execution_result_awaiting_proof]              E9
 
 A `blocked` verdict names the FIRST unsatisfied predicate in the
 capability's declared order — deterministic naming, so two evaluations of
@@ -67,13 +103,24 @@ NO NEW DEPENDENCY (O-1). stdlib only.
 Companions invoked (F-5): testing-python-libraries — hand-rolled property
 cases over predicate order and purity, runner rejected per O-2;
 improving-python-code-quality — narrow `Predicate`/`CapabilityGate` shapes.
+WS10 (2026-09-04) replaced the two `*_present` predicates with the currency
+forms above and moved `current_grants` to contract.py from convergence.py; the set
+stays six, every member exercised (P11a-ii).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Callable
 
-from lane2.contract import CaseState, Eligibility
+from lane2.contract import (
+    CaseState,
+    Eligibility,
+    current_grants,
+    execution_intent_current,
+    execution_result_address,
+    execution_result_current,
+    post_build_proof_current,
+)
 from lane2.write_authority import derive
 
 __all__ = [
@@ -120,12 +167,8 @@ def _converged(case: CaseState) -> bool:
     return case.convergence is not None and case.convergence.converged is True
 
 
-def _execution_intent_present(case: CaseState) -> bool:
-    return case.execution_intent is not None
-
-
-def _execution_result_present(case: CaseState) -> bool:
-    return case.execution_result is not None
+def _execution_result_awaiting_proof(case: CaseState) -> bool:
+    return execution_result_current(case) and not post_build_proof_current(case)
 
 
 PREDICATES: tuple[Predicate, ...] = (
@@ -133,8 +176,8 @@ PREDICATES: tuple[Predicate, ...] = (
     Predicate("human_decision_required", _human_decision_required),
     Predicate("findings_joined", _findings_joined),
     Predicate("converged", _converged),
-    Predicate("execution_intent_present", _execution_intent_present),
-    Predicate("execution_result_present", _execution_result_present),
+    Predicate("execution_intent_current", execution_intent_current),
+    Predicate("execution_result_awaiting_proof", _execution_result_awaiting_proof),
 )
 
 _PREDICATE_BY_NAME: dict[str, Predicate] = {p.name: p for p in PREDICATES}
@@ -174,8 +217,8 @@ E3_CAPABILITY_SET: tuple[CapabilityGate, ...] = (
         "gate_recorder",
         ("semantic_basis_present", "human_decision_required", "findings_joined"),
     ),
-    CapabilityGate("build_adapter", ("converged", "execution_intent_present")),
-    CapabilityGate("post_build_proof", ("execution_result_present",)),
+    CapabilityGate("build_adapter", ("converged", "execution_intent_current")),
+    CapabilityGate("post_build_proof", ("execution_result_awaiting_proof",)),
 )
 
 

@@ -4,9 +4,9 @@
  "exec_spec": "docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md",
  "exec_spec_numbering_note": "EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md already exists and belongs to the directive-authored assembler arc closed 2026-09-02 (62bfaf22 / 55fbcdc8). PRD-096 and EXEC-096 are NOT a matched pair — independent counters that collided.",
  "created_at": "2026-09-03T07:49:00Z",
- "updated_at": "2026-09-05T00:10:00Z",
- "current_phase": 10,
- "status": "paused_after_phase_9_awaiting_phase_10",
+ "updated_at": "2026-09-05T06:56:07Z",
+ "current_phase": 11,
+ "status": "paused_after_phase_10_awaiting_phase_11",
  "gov010_check": "waived:human confirmed 2026-09-03 — 'No scaffold exists or is required. The ratified FIB, ADR-067-A/B/C/D, and PRD-096 Appendices A/B/C jointly discharge the scaffold's scope-shaping role. Creating one now would duplicate already-frozen authority rather than reduce implementation ambiguity.'",
  "gov010_srl_check": "not_applicable",
  "complexity_prescreen": "full",
@@ -43,11 +43,11 @@
   "WS6",
   "WS7",
   "WS8",
-  "WS9"
+  "WS9",
+  "WS10"
  ],
  "in_progress_workstreams": [],
  "pending_workstreams": [
-  "WS10",
   "WS12",
   "WS_EFFICACY"
  ],
@@ -90,7 +90,9 @@
   "Carried to WS12: P9's 'the existing pipeline consumed' — point /build at a lane2/.handoff/*.intent.json and record what came back via collect()/record_execution_result.",
   "Phases 0-8 committed. Nothing from this build is uncommitted as of 2026-09-04T23:00Z.",
   "Carried to WS10 (from WS9): a reopened case carries a standing post_build_proof, execution_intent and execution_result; prove() and emit_execution_intent() each refuse a second act — reopening must define the non-destructive path back. The proof marks the contradiction, never the grant.",
-  "Phases 0-9 committed. Nothing from this build is uncommitted as of 2026-09-05T00:10Z."
+  "Phases 0-9 committed. Nothing from this build is uncommitted as of 2026-09-05T00:10Z.",
+  "Carried to WS12 (from WS10): R10-1..R10-3 RULED by the user 2026-09-04 — apply as the authoritative interpretation, not as open questions.",
+  "Phases 0-10 committed. Nothing from this build is uncommitted as of 2026-09-05T06:56:07Z."
  ],
  "artifacts": {
   "WS0_BASELINE": [
@@ -135,15 +137,27 @@
   "WS5": [
    "tools/organism-graph/lane2/join.py (plan_fan_out / fan_out_and_join on langgraph Send / derive_contradiction_marks; e3 fan-out set = site_observer per competing site + evidence_locator per Lane 1 finding, both repo-reading)",
    "tools/organism-graph/test_lane2_join.py (9 checks, arc convention; real fan-out/join on the pin; AC-15 compared against an INDEPENDENT real Lane 1 call)"
+  ],
+  "WS10": [
+   "tools/organism-graph/lane2/reopening.py (NEW, 323 lines: ReopeningError, Reopening report, affected_path [pure], derive_supersession_marks [pure, additive], reopen [E10 entry point])",
+   "tools/organism-graph/test_lane2_reopening.py (NEW, 691 lines, 7 checks, --child mode)",
+   "tools/organism-graph/lane2/contract.py (WS1 file: NEW currency section — current_grants [moved from convergence.py], execution_intent_current, execution_result_address, execution_result_current, post_build_proof_current; 17 fields unchanged, 22 assignments unchanged)",
+   "tools/organism-graph/lane2/eligibility.py (WS4 file: predicates execution_intent_present -> execution_intent_current, execution_result_present -> execution_result_awaiting_proof; set stays 6; gates build_adapter/post_build_proof updated)",
+   "tools/organism-graph/lane2/human_gate.py (WS6 file: derive_case_status reads currency for closed/reopened/awaiting/executing; pending_gate_payload.evidence.invalidation_marks; FINDING 5 with context7 citations)",
+   "tools/organism-graph/lane2/convergence.py (WS8 file: emit refuses only a CURRENT intent; current_grants imported from contract)",
+   "tools/organism-graph/lane2/build_adapter.py (WS8 file: record refuses only a CURRENT result)",
+   "tools/organism-graph/lane2/post_build_proof.py (WS9 file: prove refuses only a CURRENT proof)",
+   "tests touched: test_lane2_eligibility.py (renamed predicates; progressed fixture carries a real grant + real gate_decision_ref form), test_lane2_convergence.py (gate name), test_lane2_post_build_proof.py (refusal name)"
   ]
  },
  "gates_pending": [
-  "Phase 10 — WS10 selective non-destructive reopening, depends_on [WS9] per EXEC-097; then WS12, WS_EFFICACY"
+  "Phase 11 — WS12 oracle proof run (14 checks read DIRECTLY), depends_on [WS5, WS10, WS11]; then Phase 12 WS_EFFICACY"
  ],
  "head_gate_dispositions": {
   "GOV-010": "WAIVED — human, 2026-09-03",
   "GATE_R6": "PASS: SELECTION SURVIVES. DEC-097-3 determination stands (E3-R6 not load-bearing; ADR-067-B §2.8 fired). Comparative re-examination concluded in the selection's favour on a NARROWED rationale no longer resting on E3-R6: LangGraph remains the narrowest embedded OSS mechanism satisfying R3 fan-out/join, R4 durable human interruption and R5 checkpoint/restart while PT-2 retains ownership of R1/R2/R7/R8 semantics. §2.8 satisfied — it did not silently persist.",
-  "GATE_L2_H1": "PASS. HG-1 decision, HG-2 granted_by, HG-3 rationale, HG-4 selected_route each ratified INDIVIDUALLY as human-only against ADR-067-A §1.3. GC-1 granted_at / GC-2 bound_checkpoint_id confirmed outside the ask. HG-2 carries a recorded attribution-not-non-repudiation limitation and an explicit reclassification trigger -> DEC-097-10."
+  "GATE_L2_H1": "PASS. HG-1 decision, HG-2 granted_by, HG-3 rationale, HG-4 selected_route each ratified INDIVIDUALLY as human-only against ADR-067-A §1.3. GC-1 granted_at / GC-2 bound_checkpoint_id confirmed outside the ask. HG-2 carries a recorded attribution-not-non-repudiation limitation and an explicit reclassification trigger -> DEC-097-10.",
+  "PHASE_10_RULINGS": "HUMAN RULING 2026-09-04 (scope authority), binding on WS12 as THE AUTHORITATIVE INTERPRETATION to test against the FROZEN oracle (oracle text UNCHANGED — not narrowed, not widened): (R10-1) Whole-field succession of execution_intent / execution_result / post_build_proof on the reactivated path is NOT 'overwriting the prior lawful path' under P10. The lawful path is what GATE_R6 §2 enumerates — the append-only collections plus additive marks — and the single checkpoint lineage keeps every prior position readable by id, denoted from the current case. WS12 tests P10 against THIS reading; a finding that the reading is wrong routes to an Appendix C amendment, never to a Lane 2 act. (R10-2) The two reopened shapes with no superseded grant — evidence vanished on an unchanged basis; pipeline failure under a still-current grant — have NO reactivation path in e3 and are refused by name; the case stays `reopened`, marks readable, for a human to rule outside Lane 2. WS12 records them as surfaced-not-built (P11a-ii), not as defects. (R10-3) Status `reopened` holds while the gate is re-presented (through re-suspension) until the human's re-decision supersedes the proof by position; the pending gate is a store fact read via pending()/list-pending-gates. WS12 does not read this as a status defect."
  },
  "candidate_pins": {
   "langgraph": "1.2.11 (published 2026-08-11) — CONFIRMED current latest on index 2026-09-03",
@@ -198,7 +212,7 @@
   "sgsl-regression": "exit 0 all five modules (system python, by design)"
  },
  "resume_brief": {
-  "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-9 COMPLETE and COMMITTED (Phase 9 = WS9 post-build proof + invalidation mapping, aa420d13; 8/8; 24/24 mutations; gate approved 2026-09-04). Next: /build --resume -> Phase 10 = WS10 selective non-destructive reopening (DEC-097-6, P2/P10). HARD REQUIREMENT: context7 fetch on the OSS surface for every runtime claim. READ phase_9_result + NEXT_Phase_10 BEFORE WS10.",
+  "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-10 COMPLETE and COMMITTED (Phase 10 = WS10 selective non-destructive reopening; 7/7; 24/24 mutations; gate approved 2026-09-04 with rulings R10-1..R10-3). Next: /build --resume -> Phase 11 = WS12 oracle proof run (14 checks read DIRECTLY; P9 external via /build on a handoff document; P11b negative case on the persisted case; P2/P10 under R10-1..R10-3). HARD REQUIREMENT: context7 for every runtime claim. READ phase_10_result + head_gate_dispositions.PHASE_10_RULINGS + NEXT_Phase_11 BEFORE WS12.",
   "numbering_trap": "The EXEC is EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md is a DIFFERENT, already-closed arc. PRD and EXEC numbers collided; they are independent counters.",
   "read_first_in_this_order": [
    "1. .claude/skills/build-pipeline/checkpoints/PRD-096.json  (this file — start here)",
@@ -211,7 +225,8 @@
    "5. docs/00-vision/agentic-loop/SGSL/LANE-2/30-reference/  — exec-097-audit.md (3 rounds, all applied), LANE-2-SKILL-ROUTING-MATRIX.md (adopted)",
    "1e. phase_7_result + NEXT_Phase_8 in this file — FINDING 3 (update_state drops the pending interrupt; fresh-input invoke re-presents), the record binds to the REVALIDATION checkpoint not the shown one, and the post-decision persistence gap carried to WS8/WS9.",
    "1f. phase_8_result + NEXT_Phase_9 in this file — FINDING 4 (update_state at END is the one persistence path past the gate; refuses while pending), the e3 obligation set + dependency map (a contradiction blocks until a current grant adjudicates it), the adapter = a handoff document to the existing /build pipeline, intent_ref/basis_ref formats, and the WS6/WS7 guard re-scoping.",
-   "1g. phase_9_result + NEXT_Phase_10 in this file — the resolution condition (governed_resolution), the three named kinds and their e3 detectors, the pure map's dependency walk, what a reopened case carries into WS10, and the repeated-update_state-at-END probe."
+   "1g. phase_9_result + NEXT_Phase_10 in this file — the resolution condition (governed_resolution), the three named kinds and their e3 detectors, the pure map's dependency walk, what a reopened case carries into WS10, and the repeated-update_state-at-END probe.",
+   "1h. phase_10_result + NEXT_Phase_11 in this file — supersession is READ (four monotonic currency lookups in contract.py), reopen re-derives only the affected derived state, the walkable path is the human gate on a moved basis, FINDING 5 (gate re-presented at END after update_state), the P10 whole-field-succession reading for WS12 to rule on."
   ],
   "VERIFY_SKILL_CLAIMS_FIRST": "delt-python-harness references were CORRECTED 2026-09-03 after carrying a REJECTED argument and a KNOWN FALSE-GREEN command. They are implementation authority now. Still: verify any skill claim against the ratified EXEC/PRD/ADR before acting on it.",
   "exact_gate_commands": {
@@ -224,9 +239,9 @@
    "spec_validation": "python3 .claude/skills/build-pipeline/scripts/validate-execution-spec.py docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md",
    "why_two_interpreters": "Lane 2 needs ./.venv/bin/python (has langgraph). Lane 1 regression uses SYSTEM python3 ON PURPOSE — running it under the venv would HIDE a Lane 2 dependency leaking into Lane 1."
   },
-  "all_gates_green_at_pause": "o2-guard 0 | script-test 0 (boundary, contract, convergence 9/9, eligibility, human_gate, join, post_build_proof 8/8, resume, write_authority) | requirements-delta 0 | runtime-pin 0 | containment 0 | sgsl-regression 0 (8/8 governance) | EXEC-097 validation PASS",
+  "all_gates_green_at_pause": "o2-guard 0 | script-test 0 (boundary, contract, convergence 9/9, eligibility 8/8, human_gate 10/10, join, post_build_proof 8/8, reopening 7/7, resume, write_authority) | requirements-delta 0 | runtime-pin 0 | containment 0 | sgsl-regression 0 (system python3, all five) | EXEC-097 validation PASS",
   "environment": "venv at tools/organism-graph/.venv (untracked). Python 3.14.6, langgraph 1.2.11, langgraph-checkpoint-sqlite 3.1.1, PLUS networkx 3.6.1 / PyYAML 6.0.3 / jsonschema 4.26.0 installed from the UNCHANGED requirements.txt (Phase 4 fix — Lane 2 imports sgsl.assembler, which needs them).",
-  "nothing_committed": "Phases 0-9 all COMMITTED on feat/org-graph (Phase 9 = aa420d13, carries this checkpoint). Working tree clean apart from docs/issues/pre-tool-use-hardneing.md (untracked, not this build)."
+  "nothing_committed": "Phases 0-10 all COMMITTED on feat/org-graph. Working tree clean apart from docs/issues/pre-tool-use-hardneing.md (untracked, not this build)."
  },
  "carried_constraints_easy_to_lose": [
   "DEC-097-2 — WS2 MUST capture the SemanticMediationResult returned at the §C.5 boundary as the AC-3(i) fidelity referent. NO LATER REMEDY: without it, oracle P5 is undischargeable and the proof run would be checking the persisted projection against itself.",
@@ -682,5 +697,49 @@
    "Carried: adjudication revisit when a claim the human saw is invalidated; a mark produced after a grant on an unchanged basis."
   ],
   "after_phase_10": "Phase 11 WS12 oracle proof run (14 checks read DIRECTLY; P9 external: point /build at a lane2/.handoff/*.intent.json; P11b: negative case on the persisted case) + Phase 12 WS_EFFICACY."
+ },
+ "phase_10_dispatch": {
+  "resumed_at": "2026-09-05T06:04:54Z",
+  "baseline_regates_at_resume": "o2-guard 0; nine test_lane2 modules 0; requirements-delta 0; runtime-pin 0; containment 0 (HEAD 1c1a53d8)",
+  "executor": "delt-python-harness via Skill"
+ },
+ "phase_10_result": {
+  "gate": "script-test PASS — o2-guard 0; test_lane2_reopening.py 0 (7/7); every prior module 0 (boundary, contract, convergence 9/9, eligibility, human_gate, join, post_build_proof 8/8, resume, write_authority). requirements-delta 0; runtime-pin 0; containment 0; sgsl-regression (system python3) 0 all five; EXEC-097 validation PASS. Gate APPROVED by the user 2026-09-04 ('approve Phase 10 on those rulings'). COMMITTED on feat/org-graph (see phase_10_commit).",
+  "context7_fetches_F5": "context7 /websites/langchain_oss_python_langgraph, 2026-09-04, BEFORE any runtime sentence was written: graph-api 'Correctly resuming graph execution' (plain input dict restarts from __start__; Command(update=) resumes from latest checkpoint); checkpointers 'Update state' (update_state creates a NEW checkpoint without modifying the original); use-time-travel 'Fork' (history remains intact) + 'From a specific node' (as_node -> successors); add-memory get_tuple(config) with checkpoint_id + get_state_history/list. Cited in human_gate.py FINDING 5 and reopening.py RUNTIME block + F-5 line.",
+  "probe_on_the_pin": "FINDING 5 (recorded in human_gate.py): on a thread at END after FOUR update_state writes (intent, result, proof, reopen), a fresh-input invoke re-presented the gate at a new checkpoint carrying the progressed values; Command(resume=) ran the node ONCE and appended exactly one record (append@B once, append@A never again); a further update_state at END succeeded; nine checkpoint ids all readable by id; get_state_history newest-first in order; the cycle-1 position readable at its own checkpoint. langgraph 1.2.11 / langgraph-checkpoint-sqlite 3.1.1 / Python 3.14.6. Composition on a thread at END after update_state is PROBE-ONLY (surface documents each half separately). No new runtime construct.",
+  "mutation_tested": "24/24 injected defects FAIL the suite, files restored byte-identical (sha-verified): reopen makes a fresh call; reopen recomputes contradiction marks (recompute-everything-derived, the P2 falsifier — caught by IDENTITY); marks replace not extend (WS3 refuses); no supersession mark; convergence not re-derived; eligibility not re-derived; any status accepted; no-superseded-grant shape accepted (invents a path); intent DISCARDED (P10 falsifier); not persisted; supersession mark by field name not by intent answered (cycle confusion); intent currency ignores grant; proof currency <=; result currency ignores marks; current_grants ignores marks; status rule reads presence (old rule); payload hides marks; emit/record/prove refuse any second act (no succession, x3); record/prove accept a second act while CURRENT (x2); post_build_proof predicate ignores the standing proof; malformed gate ref defaults to grant 0. FIRST run 23/24 — M24 survived because the malformed-ref check ran after grant 0 was already marked (test blind spot, not a module defect); check sharpened to run WHILE grant 0 is current over four malformed forms; re-run CAUGHT.",
+  "design_decisions_within_the_workstream": [
+   "SUPERSESSION IS READ, NEVER RECORDED OR REMOVED. No CaseState field, no reason added to InvalidationMark, no record deleted. Four pure MONOTONIC lookups in contract.py: a grant is current iff no basis_divergence mark targets it (WS8's mark limb, moved to contract.py so the obligation, the emitter and the predicate read ONE rule); an intent is current iff the grant its gate_decision_ref names is current (a lookup on the reference form human_gate.route_authorization writes; malformed/absent -> not current); a result is current iff no mark addresses it BY THE INTENT IT ANSWERED (execution_result[<intent_ref>]); a proof is current iff its revalidation_act is the LAST log entry (the reactivated path's fresh call supersedes it by position). A second cycle's records read current while the first cycle's read superseded — the cycle-indistinguishability that field-name marks cannot resolve is resolved by addressing.",
+   "REOPEN = mark the ONE unnamed dependent record + re-derive ONLY the affected derived state + persist. derive(invalidation_marks, derive_supersession_marks) [additive: execution_result[<ref>] reason post_build_proof, the proof's consequence walked one step along WS8's chain]; write_obligations; derive(convergence) [reads NOT converged naming human_route_authorized]; write_eligibility [THE reactivation: gate_recorder eligible, build_adapter blocked{converged}, post_build_proof blocked{execution_result_awaiting_proof}]; derive(case_status); persist_progression. AST-asserted: exactly those derive targets; no produce/append/project; no join/semantic_boundary/resume/sgsl/langgraph import. The findings/contradiction_marks/decisions/log tuples are the SAME OBJECTS before and after (identity, not equality) and a spy counts zero fan-out/_execute/semantic_mediation calls (DEC-097-6).",
+   "THE WALKABLE PATH IS THE HUMAN GATE ON A MOVED BASIS. reopen REFUSES BY NAME when the affected path holds no superseded grant (evidence vanished on an unchanged basis; pipeline failure under a current grant): reactivating those would re-invoke a capability (DEC-097-6) and re-issue a keyed finding (§C.1), or retry/re-decide under a still-current grant (Lane 2 does not order between live grants; retry is Lane 3's). The case stays reopened, marks readable, for a human to rule — surfaced, not built (P11a-ii).",
+   "THE SECOND CYCLE WALKS ON THE EXISTING ACTS, UNCHANGED IN SHAPE. suspend_for_gate re-presents the gate (FINDING 5); record_gate_decision's resume precondition appends the entry that supersedes the proof by position and appends the new grant; emit/record/prove each refuse only a CURRENT prior act. Real e3 walk to CLOSED verified: intake, grant#1(ADR), intent#1, result#1, proof#1 FAILED (basis moved) -> reopened -> reopen -> re-presented gate shows invalidation_marks -> grant#2(investigation) -> status open -> intent#2 (new basis_ref) executing -> hand-off -> result citing intent#1 REFUSED -> result#2 awaiting -> proof#2 CONFORMANT -> closed. 5 revalidation acts.",
+   "P10 READING, STATED FOR THE HUMAN TO RULE ON: whole-field succession (intent#2 replaces intent#1 on the case; likewise result, proof) is NOT overwriting the lawful path under GATE_R6 §2's own enumeration — the collections that CARRY a superseded lawful path are the append-only ones, and the single checkpoint lineage keeps every prior position readable by id, denoted from the current case (intent_ref on the superseded result; the supersession mark's address; the proof's revalidation_act). Test reads intent#1 at its intent_ref checkpoint, result#1 at its checkpoint, proof#1 at the reopen checkpoint, and all four ids in get_state_history. If WS12 reads oracle P10's 'overwrote' against this, it is a finding on the reading, and the alternative (append-only intent/result/proof tuples) is an Appendix C amendment, not a Lane 2 act.",
+   "STATUS `reopened` HOLDS THROUGH THE RE-PRESENTED GATE until the human's re-decision (the next fresh call) supersedes the proof by position; the pending gate is a store fact (pending()/list-pending-gates). Deriving `suspended_for_human_gate` at re-suspension would require the rule to distinguish reopen-time from suspend-time on identical case content — impossible for a pure rule; documented in derive_case_status. After grant#2 the status reads `open`, as cycle 1 did after grant#1.",
+   "pending_gate_payload.evidence.invalidation_marks ADDED (WS6 file): the human re-deciding sees which findings, contradiction marks and prior decisions were invalidated — expose verb, pure, case order, nothing filtered. Mutation-tested (M17).",
+   "PREDICATE SET STAYS SIX (P11a-ii): execution_intent_present -> execution_intent_current; execution_result_present -> execution_result_awaiting_proof (= result current AND no current proof consumed it — closes the WS9 wart where post_build_proof read eligible on a just-proven case). Renamed rather than added: a present-but-not-current predicate would never be first-unsatisfied.",
+   "CURRENCY HELPERS LIVE IN contract.py, NOT eligibility.py: WS6's test forbids human_gate.py importing lane2.eligibility (the gate reads verdicts, never re-derives); the status rule needs the reads; contract.py sits beneath every module. Readings of the typed record, beside CASE_STATE_FIELDS/assert_exemplar_scope.",
+   "CARRIED (a) DISPOSED: adjudication is NOT revisited by Lane 2 when a claim is invalidated on an UNCHANGED semantic basis — currency is §C.3's semantic basis; widening it to evidentiary currency would reinterpret §C.3 (forbidden verb). On a moved basis the human re-decides anyway, marks in view. CARRIED (b) CLOSED BY CONSTRUCTION for e3: no contradiction mark can arise after a grant because capabilities are never re-invoked and keyed findings never re-issued.",
+   "Reopening returns a frozen `Reopening` REPORT (affected, retained, superseded_grants, reactivated, blocked, checkpoint_id) — not a CaseState field (O-5). No CLI subcommand (coordinator act; COMMANDS still the three)."
+  ],
+  "NOT_verified": [
+   "P2/P10 external discharge (WS12): compare the PERSISTED case's derivation record before/after reopen from outside the build; read the superseded path from the lineage from outside. A second reopen is idempotent in-process (verified); WS12 may re-read.",
+   "P10's word 'overwrote' vs whole-field succession — a HUMAN reading at WS12 (see design decision 5). The build did not narrow the oracle; it recorded the reading and where the alternative would have to be ratified.",
+   "The two refused shapes (evidence vanished on unchanged basis; pipeline failure under a current grant) have NO reactivation path in e3 — the case stays reopened. A human must rule; not a Lane 2 act. If the scope authority wants a path, it is a route re-decision under a superseded-by-ruling grant (needs a ratified rule for superseding a grant on an unchanged basis) — expansion, not implementation.",
+   "Status `reopened` while the gate is re-presented — the store shows the pending gate; a reviewer wanting `suspended_for_human_gate` there is asking for act-time state the pure rule cannot see.",
+   "Concurrency (two coordinators reopening at once) not exercised. A second reopen is idempotent, not concurrent-safe.",
+   "The probe composition (fresh input on a thread at END after update_state) is PROBE-ONLY; any pin bump must re-probe it alongside the four PIN-CHANGE RULE behaviours."
+  ],
+  "exec_amendment_needed": "NONE. EXEC-097 unchanged; validator PASS. WS10 outputs match the spec's two named outputs plus minimal edits to WS1/WS4/WS6/WS8/WS9 files (currency reads; renamed predicates; status rule; payload; succession refusals), each recorded above."
+ },
+ "NEXT_Phase_11": {
+  "dispatch": "WS12 alone (depends_on [WS5, WS10, WS11]). Executor delt-python-harness (CORE); support writing-defect-reports (primary), verifying-external-behavior, testing-python-libraries. Overrides O-1, O-2, O-6. Gates: artifact-review, containment-comparison, requirements-delta, sgsl-regression.",
+  "binding": [
+   "HUMAN RULINGS R10-1..R10-3 (head_gate_dispositions.PHASE_10_RULINGS) are the AUTHORITATIVE INTERPRETATION for P2/P10/P11a-ii on reopening. Test the frozen oracle text against them; do not re-litigate them in the proof run. The oracle itself stays as frozen.",
+   "Read LANE-2-E3-PROOF-ORACLE.md DIRECTLY; 14 checks; every check names an artifact/observation OUTSIDE the Lane 2 build; a passing Lane 2 test is inadmissible as discharge (O-6). P11a-i, P11a-ii, P11b NON-DISCRETIONARY. The oracle may be WIDENED, never narrowed (rule 3).",
+   "P2/P10 via WS10: run reopen on the PERSISTED real case from outside; compare derivation records; read superseded intent/result/proof from the lineage by id. Rule explicitly on the whole-field-succession reading (phase_10_result design decision 5) — a finding either way, never a silent pass.",
+   "P9 external: point /build at a lane2/.handoff/*.intent.json and record what came back via collect()/record_execution_result. P11b: negative case against the PERSISTED case from outside (WS9 left it).",
+   "context7 HARD REQUIREMENT stands for any runtime sentence WS12 writes (proof-run harness); 'probe-only' where silent; name context7 in F-5.",
+   "Per DEC-097-9 every cited test result specifies the runner (./.venv/bin/python for Lane 2; system python3 for Lane 1) and its EXIT CODE."
+  ]
  }
 }

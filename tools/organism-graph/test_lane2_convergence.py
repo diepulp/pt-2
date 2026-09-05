@@ -637,7 +637,7 @@ def check_smallness_purity_and_import_surface() -> list[str]:
             fails.append(f"{o.obligation_id} is not deterministic")
     # the build_adapter capability gate is the one WS4 declared; nothing here re-declared a capability set
     gate = next(g for g in E3_CAPABILITY_SET if g.capability_id == "build_adapter")
-    if gate.requires != ("converged", "execution_intent_present"):
+    if gate.requires != ("converged", "execution_intent_current"):
         fails.append(f"build_adapter gate changed: {gate.requires}")
     if hasattr(cv, "E3_CAPABILITY_SET") or hasattr(ba, "E3_CAPABILITY_SET"):
         fails.append("a second capability set")

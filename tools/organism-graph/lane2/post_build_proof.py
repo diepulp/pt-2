@@ -16,8 +16,11 @@ nothing, ratifies nothing, reinterprets nothing.
 WHAT ONE PROOF DOES, IN ORDER (`prove`)
   0. refuse   — unless `case.eligibility` says `post_build_proof` is ELIGIBLE
                 (the verdict is READ, never re-derived: E3 precedes E9); unless
-                a result stands; if a proof already stands (a second proof is
-                reopening's path, WS10, not this one). Every refusal precedes
+                a result stands; if a CURRENT proof already stands (WS10: a
+                proof is superseded by position once the reactivated path's
+                fresh call appended a later revalidation entry — then, and only
+                then, a second proof of the NEW position is lawful; the first
+                stays readable). Every refusal precedes
                 the first write. A pending gate is NOT checked here — no `e3`
                 path reaches a result with a gate pending, and the store's
                 `persist_progression` refuses that state structurally
@@ -182,6 +185,7 @@ from lane2.contract import (
     InvalidationMark,
     PostBuildProof,
     RevalidationLogEntry,
+    post_build_proof_current,
 )
 from lane2.convergence import E3_OBLIGATIONS, write_obligations
 from lane2.eligibility import write_eligibility
@@ -350,9 +354,11 @@ def prove(
         raise PostBuildProofError("eligibility has not been derived for this case (E3 precedes E9).")
     if v.status != "eligible":
         raise PostBuildProofError(f"post_build_proof is blocked: unsatisfied predicate {v.unsatisfied_predicate!r} (AC-4).")
-    if case.post_build_proof is not None:
+    if case.post_build_proof is not None and post_build_proof_current(case):
         raise PostBuildProofError(
-            f"case {case.case_id!r} already carries a post-build proof; a second proof is reopening's path (WS10), not this one."
+            f"case {case.case_id!r} already carries a CURRENT post-build proof; a second proof of the same "
+            f"position is not an e3 path. A proof is succeeded only after the reactivated path's fresh "
+            f"call superseded it (WS10, E10)."
         )
     result = case.execution_result
     if result is None:  # unreachable when eligible; kept so the seam never proves without a result

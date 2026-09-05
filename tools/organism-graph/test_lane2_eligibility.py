@@ -30,6 +30,7 @@ from lane2.contract import (
     Eligibility,
     ExecutionIntent,
     ExecutionResult,
+    HumanGateDecision,
     HumanGateGranted,
     SealedCaseStateError,
 )
@@ -46,6 +47,7 @@ from lane2.semantic_boundary import mediate, reset_fidelity_referents
 from lane2.write_authority import (
     BUILD_ADAPTER,
     CASE_OPENER,
+    GATE_RECORDER,
     UnauthorizedWriteError,
     Writer,
     append,
@@ -172,15 +174,15 @@ def check_verdicts_progress_with_state_on_the_real_e3_case() -> list[str]:
         fails.append(f"after intake gate_recorder should be blocked{{findings_joined}}, got {v['gate_recorder']}")
     if v["build_adapter"] != ("blocked", "converged"):
         fails.append(f"build_adapter should be blocked{{converged}}, got {v['build_adapter']}")
-    if v["post_build_proof"] != ("blocked", "execution_result_present"):
-        fails.append(f"post_build_proof should be blocked{{execution_result_present}}, got {v['post_build_proof']}")
+    if v["post_build_proof"] != ("blocked", "execution_result_awaiting_proof"):
+        fails.append(f"post_build_proof should be blocked{{execution_result_awaiting_proof}}, got {v['post_build_proof']}")
     # human_decision_required is read off the REAL projection (e3 projects true)
     if c.sgsl_projection.human_decision_requirement.required is not True:
         fails.append("e3 projection does not carry human_decision_requirement.required=True; test premise broken")
     # convergence true but no intent -> names the SECOND predicate, deterministically
     derive(c, "convergence", lambda _c: Convergence(converged=True))
-    if _verdicts(c)["build_adapter"] != ("blocked", "execution_intent_present"):
-        fails.append(f"build_adapter with convergence but no intent should name execution_intent_present, got {_verdicts(c)['build_adapter']}")
+    if _verdicts(c)["build_adapter"] != ("blocked", "execution_intent_current"):
+        fails.append(f"build_adapter with convergence but no intent should name execution_intent_current, got {_verdicts(c)['build_adapter']}")
     produce(c, BUILD_ADAPTER, "execution_result", ExecutionResult(intent_ref="i", status="success"))
     if _verdicts(c)["post_build_proof"] != ("eligible", None):
         fails.append(f"post_build_proof should be eligible once a result exists, got {_verdicts(c)['post_build_proof']}")
@@ -244,10 +246,20 @@ def _progressed() -> CaseState:
     c = _intaken()
     append(c, Writer("capX"), "capability_findings", CapabilityFinding("capX", "f1", "x"))
     derive(c, "convergence", lambda _c: Convergence(converged=True))
+    # WS10: an intent presents only while the grant it carries is CURRENT, so the
+    # progressed fixture carries a real grant record and the real reference form.
+    append(
+        c,
+        GATE_RECORDER,
+        "human_gate_decisions",
+        HumanGateDecision("grant", "operator-1", "fixture", "ADR", "t", "ckpt-0", c.case_id),
+    )
     derive(
         c,
         "execution_intent",
-        lambda _c: ExecutionIntent(_c.case_id, "basis", HumanGateGranted("ADR", "g0"), "scope", ()),
+        lambda _c: ExecutionIntent(
+            _c.case_id, "basis", HumanGateGranted("ADR", f"{_c.case_id}#human_gate_decisions[0]"), "scope", ()
+        ),
     )
     produce(c, BUILD_ADAPTER, "execution_result", ExecutionResult(intent_ref="i", status="success"))
     return c

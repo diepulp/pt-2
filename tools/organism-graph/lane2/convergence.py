@@ -91,6 +91,15 @@ obligations_at_convergence}`:
                        The route bounds the artifact kind and travels inside
                        route_authorization, never as a free field
   obligations_at_convergence  the obligation vector the predicate fired on
+RE-EMISSION ON THE REACTIVATED PATH (WS10, E10). `emit_execution_intent`
+refuses a second emission only while the standing intent is CURRENT
+(`eligibility.execution_intent_current`: the grant it carries is not
+superseded). On a reopened case whose grant was superseded by the E9 fresh
+call, the standing intent is not removed — it stays readable at its own
+checkpoint and the result that answered it still cites it — and the next
+convergence, under the human's NEW grant, succeeds it. Two current grants is
+still refused by count.
+
 `execution_intent` is DERIVED (Appendix C) and written through
 `write_authority.derive()` with a rule that rebuilds the intent from the
 case. The rule closes over the `HumanGateGranted` that `route_authorization`
@@ -145,7 +154,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable
 
-from lane2.contract import CaseState, Convergence, ExecutionIntent, HumanGateGranted, Obligation
+from lane2.contract import (
+    CaseState,
+    Convergence,
+    ExecutionIntent,
+    HumanGateGranted,
+    Obligation,
+    current_grants,
+    execution_intent_current,
+)
 from lane2.eligibility import write_eligibility
 from lane2.human_gate import CaseStore, derive_case_status, route_authorization
 from lane2.write_authority import derive
@@ -190,19 +207,13 @@ class ObligationRule:
     depends_on: tuple[str, ...]
 
 
-def _current_grants(case: CaseState) -> tuple[int, ...]:
-    """Indexes of grant records not superseded by a `basis_divergence` mark
-    (§C.3, the mark limb). Case order; nothing is ranked."""
-    superseded = {m.target for m in case.invalidation_marks if m.reason == "basis_divergence"}
-    return tuple(
-        i
-        for i, d in enumerate(case.human_gate_decisions)
-        if d.decision == "grant" and f"human_gate_decisions[{i}]" not in superseded
-    )
+# `current_grants` (§C.3, the mark limb) lives in contract.py since WS10 so
+# that the obligation below, the emitter, and the intent-currency predicate
+# read ONE rule. Case order; nothing is ranked.
 
 
 def _human_route_authorized(case: CaseState) -> bool:
-    return len(_current_grants(case)) >= 1
+    return len(current_grants(case)) >= 1
 
 
 def _contradictions_adjudicated(case: CaseState) -> bool:
@@ -303,18 +314,23 @@ def emit_execution_intent(store: CaseStore, case: CaseState) -> tuple[ExecutionI
     `execution_intent`, recalculate status and eligibility, persist, and
     return the intent with the reference a result must cite. Every refusal
     precedes the first durable write."""
-    if case.execution_intent is not None:
+    if case.execution_intent is not None and execution_intent_current(case):
         raise ConvergenceError(
-            f"case {case.case_id!r} already carries an execution intent; a second emission would hand "
-            f"the pipeline the same case twice. Re-emission is reopening's path (WS10), not this one."
+            f"case {case.case_id!r} already carries a CURRENT execution intent; a second emission would "
+            f"hand the pipeline the same case twice. Only an intent whose grant is superseded may be "
+            f"succeeded (WS10 reopening, E10)."
         )
+    # A standing intent whose grant is SUPERSEDED (E10) is not refused: it stays on the case, readable
+    # at the checkpoint that persisted it (its `intent_ref`), and the derivation below SUCCEEDS it
+    # under the new current grant — the reactivated path (ADR-067-B §2.5/§2.6; GATE_R6 §2: the
+    # lawful path lives in the append-only collections and the single checkpoint lineage).
     conv = evaluate_convergence(case)
     if not conv.converged:
         raise NotConverged(
             f"case {case.case_id!r} has not converged: unsatisfied obligation(s) "
             f"{', '.join(conv.unsatisfied_obligations)} (ADR-067-C §3.1)."
         )
-    grants = _current_grants(case)
+    grants = current_grants(case)
     if len(grants) != 1:
         raise ConvergenceError(
             f"{len(grants)} current grants on case {case.case_id!r}; exactly one is an e3 path. "
