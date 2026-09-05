@@ -109,6 +109,7 @@ __all__ = [
     "plan_fan_out",
     "fan_out_and_join",
     "derive_contradiction_marks",
+    "locate_evidence",
     "REPO_ROOT",
 ]
 
@@ -197,9 +198,11 @@ def _plain(value: Any) -> Any:
 # --------------------------------------------------------------------------
 
 
-def _locate(path: str | None, anchor: str | None) -> tuple[str, bool]:
+def locate_evidence(path: str | None, anchor: str | None) -> tuple[str, bool]:
     """Resolve one cited evidence item against the repo. Returns
-    (reference, present). A file that exists but whose numeric anchor is out
+    (reference, present). Public since WS9: post-build proof re-locates every
+    prior evidence dependency through THIS function, so "resolves" means the
+    same thing before and after the build. A file that exists but whose numeric anchor is out
     of range is NOT present — the citation does not resolve."""
     ref = f"{path}#{anchor}" if anchor else str(path)
     if not path:
@@ -218,7 +221,7 @@ def _locate(path: str | None, anchor: str | None) -> tuple[str, bool]:
 
 def _site_observer(unit: dict[str, Any]) -> CapabilityFinding:
     site = unit["site"]
-    ref, present = _locate(unit.get("evidence_path"), unit.get("evidence_anchor"))
+    ref, present = locate_evidence(unit.get("evidence_path"), unit.get("evidence_anchor"))
     return CapabilityFinding(
         capability_id=f"site_observer@{site}",
         finding_id="theo_computation_site",
@@ -233,10 +236,10 @@ def _evidence_locator(unit: dict[str, Any]) -> CapabilityFinding:
     refs: list[str] = []
     for item in items:
         if isinstance(item, dict):
-            ref, present = _locate(item.get("path"), item.get("anchor"))
+            ref, present = locate_evidence(item.get("path"), item.get("anchor"))
         else:
             path, _, anchor = str(item).partition("#")
-            ref, present = _locate(path, anchor or None)
+            ref, present = locate_evidence(path, anchor or None)
         parts.append(f"{'present' if present else 'missing'}: {ref}")
         if present:
             refs.append(ref)

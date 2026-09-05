@@ -47,6 +47,8 @@ __all__ = [
     "InvalidationMark",
     "ExecutionIntent",
     "ExecutionResult",
+    "Invalidation",
+    "PostBuildProof",
     "CaseStatus",
     "CaseState",
 ]
@@ -518,6 +520,46 @@ class ExecutionResult:
     evidence: tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class Invalidation:
+    """ONE thing a failed post-build proof NAMES (PRD-096 E9, Appendix A item 3;
+    ADR-067-C §3.3): a prior CLAIM, an EVIDENCE DEPENDENCY a claim rested on,
+    or the REMEDIATION ASSUMPTION the execution intent carried. `subject` is a
+    reference INTO the case (`capability_findings[i]`,
+    `capability_findings[i].evidence_refs[k]`, `execution_intent`) — the same
+    address form `InvalidationMark.target` uses, so the pure map from naming
+    to marks (WS9) is a lookup, not an interpretation."""
+
+    kind: Literal["claim", "evidence_dependency", "remediation_assumption"]
+    subject: str
+    detail: str
+
+
+@dataclass(frozen=True)
+class PostBuildProof:
+    """CAPABILITY-PRODUCED — written ONLY by the post-build proof capability
+    (WS9). The typed result E9 emits: `conformant`, or `failed` with every
+    invalidation NAMED. `revalidation_act` indexes the E9 re-evaluation entry
+    in `revalidation_log` (the fresh call through the ONE boundary, §C.5).
+
+    Deliberately NOT here: any execution status. `closed` requires the
+    post-build governed resolution condition (`human_gate.governed_resolution`),
+    never `execution_result.status` (ADR-067-C §3.4 as amended; oracle P11b).
+    The proof CONSUMES that status; it does not re-state it."""
+
+    verdict: Literal["conformant", "failed"]
+    invalidated: tuple[Invalidation, ...]
+    revalidation_act: int
+    recorded_at: str
+
+    def __post_init__(self) -> None:
+        if (self.verdict == "failed") != bool(self.invalidated):
+            raise ValueError(
+                "a failed proof NAMES what it invalidated and a conformant proof names nothing "
+                "(PRD-096 E9): a bare `failed` is a defect, and so is a `conformant` with names."
+            )
+
+
 CaseStatus = Literal[
     "open",
     "suspended_for_human_gate",
@@ -592,7 +634,7 @@ class CaseState:
     execution_intent: ExecutionIntent | None = None
     # capability-produced
     execution_result: ExecutionResult | None = None
-    post_build_proof: dict[str, Any] | None = None
+    post_build_proof: PostBuildProof | None = None
 
     def __post_init__(self) -> None:
         assert_exemplar_scope(self.seam_id)

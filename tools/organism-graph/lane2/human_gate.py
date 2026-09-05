@@ -255,6 +255,7 @@ __all__ = [
     "PendingGate",
     "CaseStore",
     "pending_gate_payload",
+    "governed_resolution",
     "derive_case_status",
     "suspend_for_gate",
     "record_gate_decision",
@@ -328,19 +329,54 @@ def pending_gate_payload(case: CaseState) -> dict[str, Any]:
     }
 
 
+def governed_resolution(case: CaseState) -> bool:
+    """THE POST-BUILD GOVERNED RESOLUTION CONDITION (WS9; PRD-096 Appendix C
+    `case_status` row; ADR-067-C §3.4 as amended; FIB §J item 2(f); oracle
+    P11b). PURE over the case. A governed case is RESOLVED iff
+      1. a post-build proof STANDS and its verdict is `conformant` — every
+         prior claim, evidence dependency and remediation assumption survived
+         the proof's re-evaluation (E9), AND
+      2. EVERY coordination obligation is `satisfied` NOW — over the basis the
+         proof's own fresh call (§C.5) re-established, not the vector the
+         case converged on. AC-12: a successful `ExecutionResult` beside an
+         unsatisfied obligation does NOT resolve.
+    It reads NO execution status. `execution_result.status` is an input the
+    proof CONSUMED (it fails the proof by name — `execution_intent` as the
+    invalidated remediation assumption); it is never a term of resolution.
+    "closed NEVER follows execution status" is this function's shape, and
+    `test_lane2_post_build_proof.py` runs the negative case against it."""
+    proof = case.post_build_proof
+    return (
+        proof is not None
+        and proof.verdict == "conformant"
+        and bool(case.obligations)
+        and all(o.status == "satisfied" for o in case.obligations)
+    )
+
+
 def derive_case_status(case: CaseState) -> CaseStatus:
-    """PURE rule for the derived `case_status`, as far as `e3` reaches by E8
-    and the adapter's return path. Latest state first:
+    """PURE rule for the derived `case_status`, as far as `e3` reaches by E9.
+    Latest state first:
+      closed                     a post-build proof stands AND the governed
+                                 resolution condition holds (WS9)
+      reopened                   a post-build proof stands and it does NOT —
+                                 the proof named what it invalidated, or an
+                                 obligation is unsatisfied on the
+                                 re-established basis; the marks are
+                                 additive and the lawful path stays readable
+                                 (ADR-067-B §2.6); reactivating only the
+                                 affected path is WS10's
       awaiting_post_build_proof  a result stands and no post-build proof yet
-                                 (WS9 extends from here: closed / reopened)
       executing                  intent emitted, control handed to the pipeline
       converged                  the predicate fired true (transient in `e3`:
                                  intent is emitted in the same act)
       suspended_for_human_gate   gate recorder eligible, no gate act yet
       open                       otherwise
-    WS6 wrote the last two; WS8 added the first three. Nothing here reads an
-    execution STATUS: `execution_result.status` is post-build proof's input
-    (ADR-067-C §3.4), never a coordination state."""
+    WS6 wrote the last two; WS8 added the middle three; WS9 the first two.
+    Nothing here reads an execution STATUS: `execution_result.status` is
+    post-build proof's input (ADR-067-C §3.4), never a coordination state."""
+    if case.post_build_proof is not None:
+        return "closed" if governed_resolution(case) else "reopened"
     if case.execution_result is not None and case.post_build_proof is None:
         return "awaiting_post_build_proof"
     if case.execution_intent is not None:
