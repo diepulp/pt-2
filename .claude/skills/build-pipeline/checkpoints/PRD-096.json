@@ -4,9 +4,9 @@
  "exec_spec": "docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md",
  "exec_spec_numbering_note": "EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md already exists and belongs to the directive-authored assembler arc closed 2026-09-02 (62bfaf22 / 55fbcdc8). PRD-096 and EXEC-096 are NOT a matched pair — independent counters that collided.",
  "created_at": "2026-09-03T07:49:00Z",
- "updated_at": "2026-09-04T23:59:00Z",
- "current_phase": 9,
- "status": "phase_9_complete_awaiting_gate_approval_and_commit",
+ "updated_at": "2026-09-05T00:10:00Z",
+ "current_phase": 10,
+ "status": "paused_after_phase_9_awaiting_phase_10",
  "gov010_check": "waived:human confirmed 2026-09-03 — 'No scaffold exists or is required. The ratified FIB, ADR-067-A/B/C/D, and PRD-096 Appendices A/B/C jointly discharge the scaffold's scope-shaping role. Creating one now would duplicate already-frozen authority rather than reduce implementation ambiguity.'",
  "gov010_srl_check": "not_applicable",
  "complexity_prescreen": "full",
@@ -90,7 +90,7 @@
   "Carried to WS12: P9's 'the existing pipeline consumed' — point /build at a lane2/.handoff/*.intent.json and record what came back via collect()/record_execution_result.",
   "Phases 0-8 committed. Nothing from this build is uncommitted as of 2026-09-04T23:00Z.",
   "Carried to WS10 (from WS9): a reopened case carries a standing post_build_proof, execution_intent and execution_result; prove() and emit_execution_intent() each refuse a second act — reopening must define the non-destructive path back. The proof marks the contradiction, never the grant.",
-  "Phase 9 built 2026-09-04, UNCOMMITTED pending the gate ruling."
+  "Phases 0-9 committed. Nothing from this build is uncommitted as of 2026-09-05T00:10Z."
  ],
  "artifacts": {
   "WS0_BASELINE": [
@@ -138,8 +138,7 @@
   ]
  },
  "gates_pending": [
-  "Phase 9 gate (script-test) — RUN GREEN, awaiting human approval + commit",
-  "Phase 10 — WS10 selective non-destructive reopening, depends_on [WS9]"
+  "Phase 10 — WS10 selective non-destructive reopening, depends_on [WS9] per EXEC-097; then WS12, WS_EFFICACY"
  ],
  "head_gate_dispositions": {
   "GOV-010": "WAIVED — human, 2026-09-03",
@@ -199,7 +198,7 @@
   "sgsl-regression": "exit 0 all five modules (system python, by design)"
  },
  "resume_brief": {
-  "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-8 COMMITTED. Phase 9 (WS9 post-build proof + invalidation mapping) BUILT and GATE-GREEN 2026-09-04 (8/8; 24/24 mutations; context7 fetched BEFORE writing; probe on the pin) — UNCOMMITTED, awaiting the human gate ruling. Next: approve+commit Phase 9, then /build --resume -> Phase 10 WS10 selective non-destructive reopening. READ phase_9_result + NEXT_Phase_10 BEFORE WS10.",
+  "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-9 COMPLETE and COMMITTED (Phase 9 = WS9 post-build proof + invalidation mapping, aa420d13; 8/8; 24/24 mutations; gate approved 2026-09-04). Next: /build --resume -> Phase 10 = WS10 selective non-destructive reopening (DEC-097-6, P2/P10). HARD REQUIREMENT: context7 fetch on the OSS surface for every runtime claim. READ phase_9_result + NEXT_Phase_10 BEFORE WS10.",
   "numbering_trap": "The EXEC is EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md is a DIFFERENT, already-closed arc. PRD and EXEC numbers collided; they are independent counters.",
   "read_first_in_this_order": [
    "1. .claude/skills/build-pipeline/checkpoints/PRD-096.json  (this file — start here)",
@@ -227,7 +226,7 @@
   },
   "all_gates_green_at_pause": "o2-guard 0 | script-test 0 (boundary, contract, convergence 9/9, eligibility, human_gate, join, post_build_proof 8/8, resume, write_authority) | requirements-delta 0 | runtime-pin 0 | containment 0 | sgsl-regression 0 (8/8 governance) | EXEC-097 validation PASS",
   "environment": "venv at tools/organism-graph/.venv (untracked). Python 3.14.6, langgraph 1.2.11, langgraph-checkpoint-sqlite 3.1.1, PLUS networkx 3.6.1 / PyYAML 6.0.3 / jsonschema 4.26.0 installed from the UNCHANGED requirements.txt (Phase 4 fix — Lane 2 imports sgsl.assembler, which needs them).",
-  "nothing_committed": "Phases 0-8 COMMITTED. Phase 9 UNCOMMITTED as of 2026-09-04T23:59Z: lane2/post_build_proof.py, test_lane2_post_build_proof.py (new); lane2/contract.py, lane2/human_gate.py, lane2/join.py (edited); this checkpoint. Plus docs/issues/pre-tool-use-hardneing.md (untracked, not this build)."
+  "nothing_committed": "Phases 0-9 all COMMITTED on feat/org-graph (Phase 9 = aa420d13, carries this checkpoint). Working tree clean apart from docs/issues/pre-tool-use-hardneing.md (untracked, not this build)."
  },
  "carried_constraints_easy_to_lose": [
   "DEC-097-2 — WS2 MUST capture the SemanticMediationResult returned at the §C.5 boundary as the AC-3(i) fidelity referent. NO LATER REMEDY: without it, oracle P5 is undischargeable and the proof run would be checking the persisted projection against itself.",
@@ -642,7 +641,7 @@
  },
  "context7_hard_requirement_2026_09_04": "Ratified by the user at the Phase 8 gate: 'make sure context7 is a hard requirement moving forward'. Encoded in delt-python-harness SKILL.md + references/LANGGRAPH-BOUNDARY.md (committed with Phase 8), NEXT_Phase_9.binding[0], and carried_constraints_easy_to_lose. Applies to WS9, WS10, WS12 and any future Lane 2 work.",
  "phase_9_result": {
-  "gate": "script-test PASS — o2-guard 0; test_lane2_post_build_proof.py 0 (8/8); every prior module 0 (boundary, contract, convergence 9/9, eligibility, human_gate, join, resume, write_authority). requirements-delta 0; runtime-pin 0; containment 0; sgsl-regression (system python3) 0, 8/8 governance; EXEC-097 validation PASS. UNCOMMITTED — awaiting the Phase 9 gate ruling.",
+  "gate": "script-test PASS — o2-guard 0; test_lane2_post_build_proof.py 0 (8/8); every prior module 0 (boundary, contract, convergence 9/9, eligibility, human_gate, join, resume, write_authority). requirements-delta 0; runtime-pin 0; containment 0; sgsl-regression (system python3) 0, 8/8 governance; EXEC-097 validation PASS. Gate APPROVED by the user 2026-09-04 ('commit Phase 9'). COMMITTED on feat/org-graph as aa420d13.",
   "outputs": [
    "tools/organism-graph/lane2/post_build_proof.py (NEW, ~300 lines: PostBuildProofError, finding_ref/evidence_ref, _invalidations [PRODUCED: reads fresh envelope + result + repository], derive_proof_marks [PURE map, Q8], prove [E9 entry point])",
    "tools/organism-graph/test_lane2_post_build_proof.py (NEW, 8 checks, --child mode)",
