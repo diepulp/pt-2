@@ -4,9 +4,9 @@
  "exec_spec": "docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md",
  "exec_spec_numbering_note": "EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md already exists and belongs to the directive-authored assembler arc closed 2026-09-02 (62bfaf22 / 55fbcdc8). PRD-096 and EXEC-096 are NOT a matched pair — independent counters that collided.",
  "created_at": "2026-09-03T07:49:00Z",
- "updated_at": "2026-09-05T06:56:07Z",
- "current_phase": 11,
- "status": "paused_after_phase_10_awaiting_phase_11",
+ "updated_at": "2026-09-05T09:20:00Z",
+ "current_phase": 12,
+ "status": "paused_after_phase_11_awaiting_phase_12",
  "gov010_check": "waived:human confirmed 2026-09-03 — 'No scaffold exists or is required. The ratified FIB, ADR-067-A/B/C/D, and PRD-096 Appendices A/B/C jointly discharge the scaffold's scope-shaping role. Creating one now would duplicate already-frozen authority rather than reduce implementation ambiguity.'",
  "gov010_srl_check": "not_applicable",
  "complexity_prescreen": "full",
@@ -44,11 +44,11 @@
   "WS7",
   "WS8",
   "WS9",
-  "WS10"
+  "WS10",
+  "WS12"
  ],
  "in_progress_workstreams": [],
  "pending_workstreams": [
-  "WS12",
   "WS_EFFICACY"
  ],
  "dormant_workstreams": [],
@@ -92,7 +92,8 @@
   "Carried to WS10 (from WS9): a reopened case carries a standing post_build_proof, execution_intent and execution_result; prove() and emit_execution_intent() each refuse a second act — reopening must define the non-destructive path back. The proof marks the contradiction, never the grant.",
   "Phases 0-9 committed. Nothing from this build is uncommitted as of 2026-09-05T00:10Z.",
   "Carried to WS12 (from WS10): R10-1..R10-3 RULED by the user 2026-09-04 — apply as the authoritative interpretation, not as open questions.",
-  "Phases 0-10 committed. Nothing from this build is uncommitted as of 2026-09-05T06:56:07Z."
+  "Phases 0-10 committed. Nothing from this build is uncommitted as of 2026-09-05T06:56:07Z.",
+  "Phases 0-11 committed as of 2026-09-05. Persisted proof store is git-ignored (lane2/.cases/, lane2/.handoff/) — this machine only."
  ],
  "artifacts": {
   "WS0_BASELINE": [
@@ -151,13 +152,14 @@
   ]
  },
  "gates_pending": [
-  "Phase 11 — WS12 oracle proof run (14 checks read DIRECTLY), depends_on [WS5, WS10, WS11]; then Phase 12 WS_EFFICACY"
+  "Phase 12 WS_EFFICACY (decision-approved, HUMAN)"
  ],
  "head_gate_dispositions": {
   "GOV-010": "WAIVED — human, 2026-09-03",
   "GATE_R6": "PASS: SELECTION SURVIVES. DEC-097-3 determination stands (E3-R6 not load-bearing; ADR-067-B §2.8 fired). Comparative re-examination concluded in the selection's favour on a NARROWED rationale no longer resting on E3-R6: LangGraph remains the narrowest embedded OSS mechanism satisfying R3 fan-out/join, R4 durable human interruption and R5 checkpoint/restart while PT-2 retains ownership of R1/R2/R7/R8 semantics. §2.8 satisfied — it did not silently persist.",
   "GATE_L2_H1": "PASS. HG-1 decision, HG-2 granted_by, HG-3 rationale, HG-4 selected_route each ratified INDIVIDUALLY as human-only against ADR-067-A §1.3. GC-1 granted_at / GC-2 bound_checkpoint_id confirmed outside the ask. HG-2 carries a recorded attribution-not-non-repudiation limitation and an explicit reclassification trigger -> DEC-097-10.",
-  "PHASE_10_RULINGS": "HUMAN RULING 2026-09-04 (scope authority), binding on WS12 as THE AUTHORITATIVE INTERPRETATION to test against the FROZEN oracle (oracle text UNCHANGED — not narrowed, not widened): (R10-1) Whole-field succession of execution_intent / execution_result / post_build_proof on the reactivated path is NOT 'overwriting the prior lawful path' under P10. The lawful path is what GATE_R6 §2 enumerates — the append-only collections plus additive marks — and the single checkpoint lineage keeps every prior position readable by id, denoted from the current case. WS12 tests P10 against THIS reading; a finding that the reading is wrong routes to an Appendix C amendment, never to a Lane 2 act. (R10-2) The two reopened shapes with no superseded grant — evidence vanished on an unchanged basis; pipeline failure under a still-current grant — have NO reactivation path in e3 and are refused by name; the case stays `reopened`, marks readable, for a human to rule outside Lane 2. WS12 records them as surfaced-not-built (P11a-ii), not as defects. (R10-3) Status `reopened` holds while the gate is re-presented (through re-suspension) until the human's re-decision supersedes the proof by position; the pending gate is a store fact read via pending()/list-pending-gates. WS12 does not read this as a status defect."
+  "PHASE_10_RULINGS": "HUMAN RULING 2026-09-04 (scope authority), binding on WS12 as THE AUTHORITATIVE INTERPRETATION to test against the FROZEN oracle (oracle text UNCHANGED — not narrowed, not widened): (R10-1) Whole-field succession of execution_intent / execution_result / post_build_proof on the reactivated path is NOT 'overwriting the prior lawful path' under P10. The lawful path is what GATE_R6 §2 enumerates — the append-only collections plus additive marks — and the single checkpoint lineage keeps every prior position readable by id, denoted from the current case. WS12 tests P10 against THIS reading; a finding that the reading is wrong routes to an Appendix C amendment, never to a Lane 2 act. (R10-2) The two reopened shapes with no superseded grant — evidence vanished on an unchanged basis; pipeline failure under a still-current grant — have NO reactivation path in e3 and are refused by name; the case stays `reopened`, marks readable, for a human to rule outside Lane 2. WS12 records them as surfaced-not-built (P11a-ii), not as defects. (R10-3) Status `reopened` holds while the gate is re-presented (through re-suspension) until the human's re-decision supersedes the proof by position; the pending gate is a store fact read via pending()/list-pending-gates. WS12 does not read this as a status defect.",
+  "PHASE_11_ARTIFACT_REVIEW": "APPROVED by the user 2026-09-05 ('commit'). F-1 and F-2 carried to WS_EFFICACY for ruling."
  },
  "candidate_pins": {
   "langgraph": "1.2.11 (published 2026-08-11) — CONFIRMED current latest on index 2026-09-03",
@@ -212,7 +214,7 @@
   "sgsl-regression": "exit 0 all five modules (system python, by design)"
  },
  "resume_brief": {
-  "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-10 COMPLETE and COMMITTED (Phase 10 = WS10 selective non-destructive reopening; 7/7; 24/24 mutations; gate approved 2026-09-04 with rulings R10-1..R10-3). Next: /build --resume -> Phase 11 = WS12 oracle proof run (14 checks read DIRECTLY; P9 external via /build on a handoff document; P11b negative case on the persisted case; P2/P10 under R10-1..R10-3). HARD REQUIREMENT: context7 for every runtime claim. READ phase_10_result + head_gate_dispositions.PHASE_10_RULINGS + NEXT_Phase_11 BEFORE WS12.",
+  "one_line": "EXEC-097 (Lane 2 coordination plane, e3 exemplar). Phases 0-11 COMPLETE and COMMITTED (Phase 11 = WS12 oracle proof run: 14/14, non-discretionary 3/3, oracle not narrowed; F-1/F-2 carried). Next: /build --resume -> Phase 12 WS_EFFICACY (agentic-harness-authority PREPARER; HUMAN passes decision-approved; rules on F-1/F-2; confirms oracle not narrowed).",
   "numbering_trap": "The EXEC is EXEC-097, NOT EXEC-096. docs/21-exec-spec/EXEC-096-sgsl-post-lane1-assembler.md is a DIFFERENT, already-closed arc. PRD and EXEC numbers collided; they are independent counters.",
   "read_first_in_this_order": [
    "1. .claude/skills/build-pipeline/checkpoints/PRD-096.json  (this file — start here)",
@@ -741,5 +743,51 @@
    "context7 HARD REQUIREMENT stands for any runtime sentence WS12 writes (proof-run harness); 'probe-only' where silent; name context7 in F-5.",
    "Per DEC-097-9 every cited test result specifies the runner (./.venv/bin/python for Lane 2; system python3 for Lane 1) and its EXIT CODE."
   ]
- }
+ },
+ "phase_11_dispatch": {
+  "resumed_at": "2026-09-05T08:30:00Z",
+  "baseline_regates_at_resume": "o2-guard 0; ten test_lane2 modules 0; requirements-delta 0; runtime-pin 0; containment 0; sgsl-regression 5/5 (HEAD b0420d46)",
+  "executor": "delt-python-harness via Skill (loaded into the turn)"
+ },
+ "phase_11_result": {
+  "verdict": "14/14 oracle checks discharged: 12 PASS, 2 PASS-WITH-FINDINGS (P10, P11a-ii), 0 FAIL. All three NON-DISCRETIONARY (P11a-i, P11a-ii, P11b) PASS. AC-20 PASS. Oracle NOT narrowed (amendment log still ends at PF-1).",
+  "gate": "script-test PASS (POSIX loop) — o2-guard 0; test_lane2_oracle_proof.py 0 (15/15 = 14 oracle + AC-20); every prior module 0. containment-comparison 0; requirements-delta 0; runtime-pin 0; sgsl-regression (system python3) 0 x5; EXEC-097 validation PASS. artifact-review APPROVED by the user 2026-09-05 ('commit'). COMMITTED on feat/org-graph (see phase_11_commit).",
+  "outputs": [
+   "tools/organism-graph/test_lane2_oracle_proof.py (1179 lines; parent = pure reader; every act in a child interpreter; SIGKILL before grant; first grants via `python -m lane2.cli` subprocess; --await-pipeline/--resume for external consumption; --checks-only re-reads the persisted store; no-arg mode uses a stand-in consumer for the gate loop)",
+   "docs/00-vision/agentic-loop/SGSL/LANE-2/90-status/LANE-2-E3-ORACLE-PROOF-RUN.md"
+  ],
+  "persisted_evidence": "tools/organism-graph/lane2/.cases/oracle-proof-20260905-build/ (git-ignored): cases.sqlite (3 cases), run-state.json, oracle-proof-results.json, referent-{A,B,C}-intake.json, two alternate sidecars, 20 trace files. lane2/.handoff/ holds the 3 intent + 3 result documents (/build wrote the results).",
+  "method_decisions": [
+   "MOVED BASIS = a REAL Lane 1 call over a REAL alternate sidecar (child redirects load_graph.SIDECAR_PATH to a version-bumped or site-dropped copy). No Lane 1 or Lane 2 FUNCTION replaced anywhere — narrower injection than the WS9/WS10 tests' patch of semantic_mediation.",
+   "P9 consumer = THIS /build session: read 3 intent docs, wrote 3 result docs (A,B success citing the proof-run doc; C failure by design = the R10-2 pipeline-failure shape).",
+   "Case A: full walk twice round to CLOSED (grant ADR on 0.1.0 -> proof fails on 0.2.0 -> reopen -> re-grant investigation on 0.2.0 -> cycle 2 on a SUBSTITUTED adapter -> conformant -> closed; 5 acts). Case B: dropped site -> 2 claims + 1 contradiction on the affected path, 7 of 9 retained; stops at the re-presented gate (R10-3). Case C: failure result under a current grant -> reopen REFUSED BY NAME, nothing persisted (R10-2).",
+   "P11a-ii enumeration is MECHANICAL: sys.setprofile trace over lane2/*.py in every acting child, unioned (210 entries), diffed against 125 defined functions/methods -> 112 exercised, 13 unexercised, all classified by name in the doc (F-2). Only real item: write_authority.Assignment.field is a DEAD ACCESSOR (referenced nowhere, package or tests). Not a falsifier; disposition for WS_EFFICACY."
+  ],
+  "findings_for_human": {
+   "F-1": "P10 'overwrote' vs whole-field succession of intent/result/proof — tested against R10-1 as bound; PASS-WITH-FINDINGS. Alternative (append-only tuples) = Appendix C WIDENING, not a Lane 2 act.",
+   "F-2": "P11a-ii 13 unexercised constructs classified: 4 write-path closers (entered only by refusal), 2 dunders, 3 Protocol stubs, 1 oracle-read affordance, 1 test affordance, evidence_ref (live path not staged — needs a withheld repo file), Assignment.field (DEAD — delete in follow-up)."
+  },
+  "mutation_tested": "9 injected defects: M1 caught UPSTREAM by WS3 _check_table (package refuses to import); M1b (field + authority row) -> P6 FAIL; M2 aliased import `as _sm` SURVIVED first run -> P4 hardened (aliases resolved; assembler importers must be exactly {semantic_boundary.py}) -> re-caught; M2b module-alias -> P4 FAIL; M3 -> P9; M4 dispatch_table -> P11a-ii FAIL; M5 -> AC-20; M6 sidecar sites swapped -> P7 (+P5, +AC-20 via Lane 1's own regression); M7 referent -> P5; M8 ruling YAML -> P11a-i. All files restored byte-identical (sha256).",
+  "self_found_harness_defects": "P7 key path (KeyError, loud); AC-20 python-sort vs shell-glob order (now runs the gate's own shell form); CLI pretty-printed JSON parser; killed suspender never flushed its trace (now flushed before blocking — would have under-counted P11a-ii); __start__ checkpoint has no case channel.",
+  "context7_fetches_F5": "2026-09-05 BEFORE any runtime sentence: add-memory (get_tuple with checkpoint_id; list checkpoints), checkpointers (get_tuple/aget_tuple; list/alist newest-first), graph-api 'Resuming a graph after an interrupt' + interrupts (Command(resume=)), persistence (MemorySaver lost on restart; SqliteSaver file-backed). PROBE-ONLY: cross-process resume through one sqlite file (re-observed 4x incl. after SIGKILL); per-write commit in langgraph-checkpoint-sqlite (read in pinned source).",
+  "NOT_verified": [
+   "moved basis is an injection at Lane 1's LOADER PATH (real loader, real validator, alternate file) — not a naturally evolved graph",
+   "evidence-vanished-on-unchanged-basis shape not staged (would mutate the working tree)",
+   "concurrency",
+   "no-arg mode's consumer is a stand-in (records itself as a P9 finding so runs are never confused)",
+   "git hash-object glob order is locale-dependent — gate hazard recorded, belongs to EXEC-097 not WS12"
+  ],
+  "exec_amendment_needed": "NONE. WS12 outputs match the spec's two named outputs. No lane2/*.py or Lane 1 file touched."
+ },
+ "NEXT_Phase_12": {
+  "dispatch": "WS_EFFICACY — executor agentic-harness-authority as PREPARER ONLY (human_authority: true; only a HUMAN passes decision-approved, ADR-067-A §1.5). Support writing-defect-reports (prep only). Output docs/00-vision/agentic-loop/SGSL/LANE-2/90-status/LANE-2-E3-EFFICACY-REVIEW.md.",
+  "binding": [
+   "The reviewer rules on F-1 (P10 succession under R10-1: accept, or route an Appendix C WIDENING) and F-2 (dead accessor Assignment.field: delete in follow-up or leave).",
+   "Confirm explicitly the oracle was NOT narrowed: amendment log ends at PF-1; no predicate text changed.",
+   "Evidence = LANE-2-E3-ORACLE-PROOF-RUN.md + the persisted store (re-readable via --checks-only). Standard = the frozen oracle itself, read directly.",
+   "Mirrors EXEC-095 WS_EFFICACY and the base-arc / PRD-094 terminal reviews."
+  ],
+  "after_phase_12": "Phase 4 completion + DoD; PRD-096 §8 DoD; mark complete. Lane 2 e3 exemplar arc closes behind the SGSL FIB §13 gate — anything further (second seam, Lane 3) is expansion."
+ },
+ "phase_11_commit": "feat/org-graph commit titled \"feat(lane2): WS12 oracle proof run — EXEC-097 Phase 11\" (child of b0420d46). Hash not recorded inline: the amend that records it rewrites it (Phase 7 lesson) — read it from git log."
 }
