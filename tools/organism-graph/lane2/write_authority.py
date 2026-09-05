@@ -137,10 +137,6 @@ class Assignment:
     append_only: bool = False
     write_once: bool = False
 
-    @property
-    def field(self) -> str:
-        return self.path.split("[")[0]
-
 
 _D = AuthorityClass.DERIVED
 _P = AuthorityClass.CAPABILITY_PRODUCED
