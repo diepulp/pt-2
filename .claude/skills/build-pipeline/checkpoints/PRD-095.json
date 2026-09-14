@@ -1,215 +1,62 @@
 {
-  "prd": "PRD-095",
-  "prd_title": "Software Governance Semantic Layer — Lane 1 v0 Exemplar (e3)",
-  "exec_spec": "docs/21-exec-spec/EXEC-095-sgsl-e3-exemplar.md",
-  "current_phase": 10,
+  "id": "PRD-095",
+  "prd_path": "docs/10-prd/PRD-095-browser-iframe-receipt-printing.md",
+  "exec_spec_path": "docs/21-exec-spec/EXEC-095-browser-iframe-receipt-printing.md",
   "status": "complete",
-  "completed_workstreams": ["WS0", "WS1", "WS2", "WS3", "WS4", "WS5", "WS6", "WS7", "WS8", "GATE_H9", "WS_EFFICACY"],
-  "in_progress_workstreams": [],
-  "pending_workstreams": [],
-  "dormant_workstreams": [],
-  "out_of_scope_observations": [
-    "docs/00-vision/agentic-loop/SGSL/00-authority/LANE-2/AGENTIC-HARNESS-LANE-2-COORDINATION-PLANE-REVISED.md appeared untracked during WS7's run window (mtime 2026-08-31T17:41 PDT, between WS7's other output mtimes). Not created by WS7 or this pipeline — content is unrelated Lane-2 coordination-plane design work, clearly a concurrent process/session in this shared worktree. Left untouched (pure addition, not a deletion of tracked work, and outside PRD-095/EXEC-095 scope entirely). Flagged to human; no action taken by the pipeline."
-  ],
-  "artifacts": {
-    "WS0": [
-      "docs/00-vision/agentic-loop/SGSL/90-status/PRD-095-baseline-hashes.sha",
-      "docs/00-vision/agentic-loop/SGSL/90-status/PRD-095-baseline-hashes.md"
-    ],
-    "WS1": [
-      "tools/organism-graph/sgsl/__init__.py",
-      "tools/organism-graph/sgsl/contract.py",
-      "tools/organism-graph/sgsl/service.py"
-    ],
-    "WS2": [
-      "tools/organism-graph/sgsl/contract.py (extended: ConstraintFinding, EvaluateSeamResult)",
-      "tools/organism-graph/sgsl/service.py (extended: evaluate_seam)"
-    ],
-    "WS3": [
-      "tools/organism-graph/sgsl/evidence.py",
-      "tools/organism-graph/sgsl/contract.py (extended: ClaimType, EvidenceItem, GetEvidenceResult)"
-    ],
-    "WS4": [
-      "tools/organism-graph/sgsl/derivation.py",
-      "tools/organism-graph/sgsl/contract.py (extended: DerivationRecord)"
-    ],
-    "WS5": [
-      "tools/organism-graph/sgsl/contract.py (extended: Finding, QueryGovernanceResult.findings retyped, EvaluateSeamResult.findings added)",
-      "tools/organism-graph/sgsl/service.py (extended: _assemble_findings + 3 source helpers)"
-    ],
-    "WS6": [
-      "tools/organism-graph/sgsl/contract.py (extended: GovernedState Literal[7], Finding.status/QueryGovernanceResult.status/EvaluateSeamResult.status retyped)",
-      "tools/organism-graph/sgsl/service.py (extended: invalid_request/unsupported_scope/internal_failure ordering, _promote_envelope_status)"
-    ],
-    "WS7": [
-      "tools/organism-graph/sgsl/contract.py (extended: SemanticMediationResult 19 fields, GovernanceAxis, AdmissibilityDecision)",
-      "docs/00-vision/agentic-loop/SGSL/40-deliverables/candidate/SEMANTIC-MEDIATION-SCHEMA-v0.candidate.yaml",
-      "docs/00-vision/agentic-loop/SGSL/40-deliverables/examples/semantic-mediation-e3-contested.yaml",
-      "docs/00-vision/agentic-loop/SGSL/40-deliverables/examples/semantic-mediation-e3-settled.yaml"
-    ],
-    "WS8": [
-      "tools/organism-graph/test_sgsl_parity.py (9/9 checks: AC-1,2,3,5,6,7,8,9 + P0-2 schema-instance validation)"
-    ],
-    "GATE_H9": [
-      "docs/00-vision/agentic-loop/SGSL/40-deliverables/SEMANTIC-MEDIATION-SCHEMA-v0.yaml (canonical, byte-identical copy from candidate, diff exit 0)",
-      "docs/00-vision/agentic-loop/SGSL/00-authority/SEMANTIC-MEDIATION-SCHEMA-RATIFICATION-RECORD.md"
-    ]
-  },
-  "gate_h9_decision": {
-    "decided_at": "2026-09-01T01:30:00Z",
-    "decision": "APPROVED",
-    "adjudicated_against": "4 user-framed questions: (1) faithful SGSL boundary representation, (2) acceptability as v0 authoritative contract, (3) ADR-066 preservation, (4) v0-not-permanent framing. All 4 answered affirmatively with cited evidence (schema key-path search, ADR-066/FIB/PRD text, independent re-verification of WS8's AC-8 field introspection).",
-    "load_bearing_caveat": "SemanticMediationResult has NO live constructor/call site anywhere in service.py (grep-confirmed) — the two example instances were built by an uncommitted WS7 scratchpad script, not a production path. Ratification freezes the CONTRACT SHAPE, not evidence of a served runtime API. Recorded in the ratification record and MUST be carried into WS_EFFICACY so the efficacy review does not overclaim 'fully exposed' beyond what PRD-095's actual DoD requires (checked: no DoD item requires a live constructor)."
-  },
-  "gates_pending": [
-    "script-test (WS4)",
-    "script-test (WS5)",
-    "script-test (WS6)",
-    "artifact-review (WS7)",
-    "test-pass (WS8)",
-    "decision-approved (GATE_H9)",
-    "decision-approved (WS_EFFICACY)"
-  ],
-  "gov010_check": "waived:ADR-066 + PRD Appendix A absorbed scaffold/RFC role; narrow single-seam wrapper, no new mechanism decision left open",
+  "created_at": "2026-07-08T04:57:00Z",
+  "updated_at": "2026-07-08T05:45:00Z",
+  "approval": "APPROVE_WITH_PATCHES — reviewer verdict; P1-1/P1-2/P2-1/P2-2 patches applied to EXEC-095 and re-validated (PASS)",
+  "review_patches_applied": ["DEC-CONFIG1 closed-enum flag", "WS3 enum acceptance", "WS4 negative surface test", "WS4 static no-authoring import proof", "DoD residual-acceptance artifact"],
+  "gov010_check": "waived:frontmatter-shape only; authorizing ADR-064 exists on disk and ratifies transport; no scaffold expected for FIB-H->PRD pilot slice",
   "gov010_srl_check": "not_applicable",
-  "complexity_prescreen": "full",
+  "complexity_prescreen": "streamlined",
+  "fib_h_ref": "docs/00-vision/iframe-print/FIB-H-POS-BROWSER-IFRAME-PRINTING-001.md",
   "fib_s_loaded": false,
   "write_path_classification": "none",
   "gate_b_classification": "none",
   "gate_b_presence": "not_applicable",
-  "gate_a_fidelity": "pass",
   "srl_preflight": "skipped",
-  "design_authority_routing_deviation": "agentic-harness-authority (not lead-architect), per PRD-095 frontmatter + FIB §16 routing table, identical to EXEC-094 precedent",
-  "executor_deviation_warning": "validate-execution-spec.py emits DEPRECATED-executor_type warnings for executor_type: task-agent (all 11 workstreams incl. WS0). No VALID_SKILLS entry fits pure-Python governance tooling with zero SRM-owned tables/routes/RLS/React surfaces (same gap EXEC-094 hit). Recorded as DEC-095-4 in EXEC-095; flagged to human at approval gate, not silently overridden.",
-  "audit_pass": {
-    "source": "docs/21-exec-spec/exec-095-audit.md",
-    "pass_1_applied_at": "2026-08-31T23:46:00Z",
-    "p0_fixes": [
-      "P0-1: script-test gate command fixed to PYTHONPATH=tools/organism-graph (dotted tools.organism_graph import confirmed to fail — hyphenated dir, no __init__.py)",
-      "P0-2: WS7 split into contract.py (runtime model) + genuine JSON-Schema candidate file + separate examples/ instances; WS8 now validates instances against the schema via jsonschema.Draft202012Validator before GATE_H9 ratifies it",
-      "P0-3: added WS0 (baseline capture) + wired existing-module-containment/no-new-dependencies into Phase 0 and Phase 8 execution_phases (were previously orphaned gate definitions)"
-    ],
-    "c_fixes": [
-      "C1: trace_authority (WS-Opt-A) omitted from v0 entirely; if ever added must be inserted before WS7 and WS8 fully rerun",
-      "C2: get_evidence gained a separate typed claim_type field (DEC-095-5) instead of one namespaced claim_id string",
-      "C3: execution_phases made fully sequential (one workstream per phase), matching DEC-095-1's own text; removed the WS3+WS4/WS5+WS6 parallel pairing that contradicted it",
-      "C5: GATE_H9 and WS_EFFICACY gained human_gate: true"
-    ],
-    "refuted": [
-      "C4: audit claimed AC-1a does not exist in PRD-095 — verified false against the ratified PRD (line 47 AC table row + Appendix D v0.3 changelog entry); AC-1a citations in WS2/WS7 left unchanged, recorded as DEC-095-7"
-    ],
-    "pass_2_applied_at": "2026-08-31T23:52:39Z",
-    "pass_2_p0_fix": "Phase 0's baseline was declared in prose but its gate command only printed hashes to stdout, and Phase 8's gate compared against git HEAD, not against anything Phase 0 recorded. Replaced existing-module-containment/no-new-dependencies with containment-baseline (WS0: redirects git hash-object over 5 core modules + requirements.txt to a .sha sidecar) and containment-comparison (WS8: recomputes and pipes into `diff -` against that sidecar; non-zero exit fails the gate). DEC-095-8.",
-    "pass_2_nits_applied": [
-      "DEC-095-3's 'no schema re-freeze' line disambiguated to specify it means the EXISTING STEWARD-RULING-SCHEMA-v0.yaml, not Gate H9's new semantic_mediation schema",
-      "AC-12 human-review-only enforcement confirmed acceptable by the audit (no parser needed) — no change made"
-    ]
+  "gate_a_fidelity": "pass",
+  "temporal_drift": false,
+  "current_phase": 3,
+  "pending_workstreams": [],
+  "completed_workstreams": ["WS1", "WS2", "WS3", "WS4"],
+  "dormant_workstreams": [],
+  "dod": {
+    "type_check": "PASS (exit 0, 0 errors)",
+    "lint": "PASS (all WS4 touched/new files clean, exit 0)",
+    "test_pass": "PASS (106/107 in scope; the single failure — components/loyalty/__tests__/issue-reward-drawer.test.tsx — is PRE-EXISTING and out of scope: reproduced identically with WS3 panel reverted, fails at the confirm/mutation step upstream of any print surface)",
+    "gate_a_fidelity": "pass (no *.int.test.ts touched — browser-only slice, no integration tests)",
+    "gate_b_presence": "not_applicable (gate_b_classification=none)",
+    "e2e_mandate": "not_applicable (write_path_classification=none; browser path authors no fact)"
   },
-  "approval": {
-    "approved": true,
-    "approved_at": "2026-08-31T23:58:00Z",
-    "basis": "Two devils-advocate audit passes applied and re-validated GREEN (structural + governance, 11 pre-existing task-agent-deprecation warnings only, no temporal drift). User then directed the design-chain work to be committed and implementation continued on a fresh branch — treated as the Phase-2 execution-plan approval; a fresh session resuming this checkpoint should proceed directly to dispatching WS0, not re-prompt for approval."
-  },
-  "branch_continuity": {
-    "worktree": "/home/diepulp/projects/pt-2/trees/feat/org-graph",
-    "branch": "feat/sgsl-e3-exemplar",
-    "branched_from": "feat/org-graph",
-    "base_commit": "16499d49ae1547bd4307ce53c9a733d56d3d23e9",
-    "base_commit_subject": "feat(sgsl): PRD-095 intake through EXEC-095 generation — Lane 1 v0 exemplar (e3)",
-    "note": "feat/org-graph carries the completed PRD-094/EXEC-094 arc plus this design-chain commit (FIB, ADR-066, PRD-095, EXEC-095). All PRD-095 implementation work (WS0 onward) happens on feat/sgsl-e3-exemplar, not feat/org-graph."
-  },
-  "da_review_post_code": {
-    "run_at": "2026-09-01T02:00:00Z",
-    "run_via": "Skill(devils-advocate) — inline, NOT agentic-harness-authority (that skill is the teacher/router for this arc, explicitly does not drive builds/reviews per its own SKILL.md; devils-advocate's own scope explicitly covers API contracts / ADR review, matching PRD-095 DoD item 10's own vocabulary for a single adversarial pass)",
-    "scope": "tools/organism-graph/sgsl/{__init__,contract,service,evidence,derivation}.py, test_sgsl_parity.py, the ratified canonical schema + both example instances, checked against ADR-066 and PRD-095 AC-1..AC-12",
-    "verdict": "Ship w/ gates — no P0s (zero DB writes, zero RLS surface, in-process read-only over Git-versioned YAML)",
-    "findings": [
-      {
-        "id": "Finding A",
-        "severity": "P1 (user-adjudicated: MUST FIX before WS_EFFICACY closes, not a v0 deferral)",
-        "summary": "build_derivation_record (derivation.py) has ZERO call sites in service.py. DerivationRecord (FIB §6.4's 3 required facts: capability, deterministic rule id, rule/graph version) only appears on SemanticMediationResult, which is itself never constructed. query_governance/evaluate_seam — the only 2 live callable operations — populate the OLDER DerivationProvenance block instead, which has NO field for the deterministic rule identifier (DEC-094-4) at all. Result: FIB §6.4 is satisfied by the type system but not by the queryable interface — the exact distinction Lane 1's success condition (governed substance available THROUGH the live machine interface, not merely present in the codebase) cannot tolerate.",
-        "user_disposition": "VALID, fix before WS_EFFICACY (provisional but directive). Confirmed by user: this reinforces the SemanticMediationResult/no-constructor caveat — efficacy review's real question is 'what can an actual caller obtain today', and this is the same class of gap.",
-        "status": "FIXED — see remediation_executed below. All 8 plan steps completed, all 6 gates re-verified GREEN."
-      },
-      {
-        "id": "Finding B",
-        "severity": "P2",
-        "summary": "_promote_envelope_status's branch 5 (fallback: human_decision_required=True, authority_status != contested, has_constraint_errors=False -> non_conformant) is real code, explicitly commented as unreached by real e3 data, and CONFIRMED via direct inspection of test_sgsl_parity.py:703-724 that WS8's non_conformant coverage exercises branch 3 (has_constraint_errors=True) only, never branch 5. An untested branch making a real governance-classification decision.",
-        "user_disposition": "User delegated disposition to the pipeline ('make a decision that fits best this scenario'). Chose 'Add test coverage now', matching the precedent that every OTHER branch of _promote_envelope_status already has a fixture-backed test (contested/insufficient_evidence/non_conformant-via-branch-3), and this closes the one asymmetric gap cheaply, before the terminal efficacy review rather than after.",
-        "status": "FIXED — new test_da_finding_b_fallback_branch_reachable() added to test_sgsl_parity.py (wired as 'DA-B'), reaches branch 5 via the REAL evaluate_seam (not the private helper in isolation), gate-verified GREEN on first attempt (fixture design predictions confirmed correct: authority_status='ratified' + lifecycle='proposed'+posture='bypassed' fires ONLY frozen_decision_conflict; valid ratified_by structural stand-in — same ADR-002 pattern as fixtures/state4 — clears AC-3; zero control_gaps clears AC-4). _synthetic_binding gained a lifecycle='accepted' default kwarg (non-breaking) to make the fixture constructible."
-      },
-      {
-        "id": "Finding C",
-        "severity": "P3",
-        "summary": "3 of 5 get_evidence claim_type categories (finding/rule/control) are WS3-invented labels over differently-named existing fields (site/decision_id/posture — grep-confirmed no literal rule_id/finding_id/control_id field exists anywhere in steward_report.py/queries.py), but contract.py/evidence.py docstrings claim these are 'existing semantic identifiers... whichever the underlying finding already carries', overstating naming continuity.",
-        "user_disposition": "User chose 'Fix docstring wording' — documentation-only, no behavior change.",
-        "status": "FIXED — evidence.py's module docstring and contract.py's ClaimType comment + GetEvidenceResult docstring corrected: now explicitly states only invariant_id/edge_id are pre-existing field names, while finding_id/rule_id/control_id are WS3-introduced labels over site/decision_id/posture respectively (with the exact per-namespace mapping cited). Grepped for other stale copies of the overstated wording — none found."
-      }
-    ],
-    "ambiguity_2": "GetEvidenceResult.status stays plain str (2 ad-hoc values: ok/unsupported_scope), never retyped to WS6's GovernedState taxonomy — WS6 explicitly declined to fix as out-of-touch-scope; never re-raised as a decision. Still open."
-  },
-  "approved_remediation_plan": {
-    "approved_at": "2026-09-01T02:10:00Z",
-    "approved_by": "user, explicit 'Yes' — to be executed in a NEW context window/session, this checkpoint carries the full plan forward",
-    "target": "Finding A only (B and C remain open questions, not yet actioned — re-raise with user before or during this fix if convenient, but not blocking it)",
-    "h9_impact": "NONE — confirmed the ratified SEMANTIC-MEDIATION-SCHEMA-v0.yaml governs ONLY SemanticMediationResult's shape. QueryGovernanceResult/EvaluateSeamResult (the WS1/WS2 types the 2 live callers actually return) were NEVER schema-ratified — plain dataclasses, no frozen shape, no H9 constraint on them. Adding a field to them is pure addition, not a contract revision. GATE_H9 does NOT need to be reopened or re-run.",
-    "steps": [
-      "1. tools/organism-graph/sgsl/contract.py: add `derivation_record: DerivationRecord | None = None` field to BOTH QueryGovernanceResult and EvaluateSeamResult dataclasses. Reuse the EXACT DerivationRecord type WS4 already built (already imported/used by SemanticMediationResult) and the EXACT field name the ratified schema already uses for it on SemanticMediationResult — no new vocabulary, no divergent shape. DerivationRecord itself needs no changes.",
-      "2. tools/organism-graph/sgsl/service.py: add `from sgsl.derivation import build_derivation_record` import.",
-      "3. In query_governance's SUCCESS path only (not the invalid_request/unsupported_scope/internal_failure early returns — consistent with how governance_state/authority_state/findings already behave, populated only on real results): call `build_derivation_record(capability_invoked=\"query_governance\", graph_version=ruling.get(\"graph_version\"))` — reuses the graph_version ALREADY in hand from the ruling dict, avoiding a second load_graph() call. This exact reuse path is literally anticipated in derivation.py's own existing docstring ('A caller that already loaded a graph or already holds a ruling dict ... should pass it explicitly') — nobody wired it until now. Assign result to the new derivation_record= kwarg on the returned QueryGovernanceResult.",
-      "4. In evaluate_seam's SUCCESS path only: call `build_derivation_record(capability_invoked=\"evaluate_seam\", graph_version=graph.graph.get(\"graph_version\"))` — using the `graph` object ALREADY loaded and in scope in that function (avoid a second load_graph() call). Assign to the new derivation_record= kwarg on the returned EvaluateSeamResult.",
-      "5. tools/organism-graph/test_sgsl_parity.py: add the acceptance assertion — on the real e3 path, `query_governance(DEFAULT_REQUEST).derivation_record.derivation_rule_id` and `evaluate_seam(CURATED_SEAM_ID).derivation_record.derivation_rule_id` are both non-null and equal to the pinned DEC-094-4 rule id (steward_report/derivation.py's _DERIVATION_RULE_ID constant, not a re-typed literal). Add to an existing test function (test_ac9 or a small new one) rather than inventing a new numbered AC — this isn't a new acceptance criterion, it's closing Finding A.",
-      "6. Independently re-run ALL 6 gates myself after the fix: test_sgsl_parity.py, run_golden.py, test_steward_report.py, test_validate_regression.py, test_governance_binding.py (all must exit 0), PLUS containment-comparison (git hash-object over the 6 baseline files | diff - against WS0's sidecar, must still exit 0 — this fix touches ONLY contract.py/service.py/test_sgsl_parity.py, never the containment-baseline files).",
-      "7. Update docs/00-vision/agentic-loop/SGSL/00-authority/SEMANTIC-MEDIATION-SCHEMA-RATIFICATION-RECORD.md's caveat section: note that the derivation-provenance gap (previously only affecting the unconstructed SemanticMediationResult) is now ALSO closed on the two live operations, OR — if this note predates the SemanticMediationResult caveat and is a separate concern — add a new dated addendum rather than editing the original ratification text (the record should read as an append-only history, not a rewritten one).",
-      "8. Update this checkpoint: mark Finding A status 'FIXED', re-verify git status is clean of unexpected changes (same discipline as every prior workstream — WS2's accidental deletion incident still applies), then proceed to actually dispatching/preparing WS_EFFICACY's review packet with the corrected posture."
-    ],
-    "not_in_scope_for_this_fix": "Findings B and C remain OPEN — re-raise with user for disposition before treating WS_EFFICACY as unblocked on ALL DA findings, but do not silently fix or silently skip them without asking."
-  },
-  "remediation_executed": {
-    "executed_at": "2026-09-01T02:35:00Z",
-    "steps_completed": [
-      "1. contract.py: derivation_record: DerivationRecord | None = None added to QueryGovernanceResult and EvaluateSeamResult",
-      "2. service.py: from sgsl.derivation import build_derivation_record added",
-      "3. query_governance success path: derivation_record=build_derivation_record('query_governance', graph_version=ruling.get('graph_version')) — reuses ruling dict already in hand",
-      "4. evaluate_seam success path: derivation_record=build_derivation_record('evaluate_seam', graph_version=graph.graph.get('graph_version')) — reuses graph object already loaded",
-      "5. test_sgsl_parity.py: new test_da_finding_a_derivation_record_wired() added (real e3 data, no monkeypatching), wired into main()'s results list as 'DA-A'",
-      "5b. (unplanned, discovered during gate re-run) AC-8's field-snapshot assertion + import allowlist needed updating for the new field/import — legitimate, not a violation: derivation_record matches no forbidden route-selection substring; sgsl.derivation is the same internal package sgsl.contract already lives in",
-      "6. All 6 gates independently re-run GREEN: test_sgsl_parity.py (10/10, incl. new DA-A check), run_golden.py (12/12), test_steward_report.py (7/7), test_validate_regression.py (2/2), test_governance_binding.py (8/8), containment-comparison (diff exit 0, zero drift on the 6 frozen baseline files)",
-      "7. SEMANTIC-MEDIATION-SCHEMA-RATIFICATION-RECORD.md: append-only dated addendum added (original text untouched) — clarifies this is a separate, narrower gap from the existing SemanticMediationResult-no-constructor caveat, and confirms GATE_H9 was not reopened (the ratified schema governs only SemanticMediationResult's shape, never QueryGovernanceResult/EvaluateSeamResult)",
-      "8. This checkpoint updated; git status re-verified clean of unexpected changes (same untracked footprint as before, including the pre-flagged concurrent LANE-2/ directory, untouched)"
-    ],
-    "gate_results": "6/6 GREEN — no waivers needed",
-    "not_yet_done": "Findings B and C (both P2/P3, both still OPEN) have NOT been re-raised with the user yet. WS_EFFICACY review packet has NOT been prepared yet. Both are the immediate next steps."
-  },
-  "efficacy_review_oracle_congruence_check": {
-    "performed_at": "2026-09-01T03:15:00Z",
-    "trigger": "User asked how to 'accept' exemplars, guessed correctly it should mean independent congruence verification against the pre-Lane-1 steward_ruling oracles, not trusting the mechanical tests' self-report.",
-    "method": "Read both oracle files (steward-ruling-loyalty-accrual-governance-v0.yaml, -final-v0.yaml) and both SGSL example instances directly, field-by-field, cross-checked against what WS8's own AC-1/AC-2 tests actually assert (not just what the PRD's AC-1/AC-2 text promises).",
-    "confirmed_congruent": "authority_status, obligation_status, temporal_posture, failure_visibility, recovery_owner, governing_decisions, control_coverage (all 3 invariants), authority_site_facts, known_fractures, observed_sibling_hazards, human_decision_required + 3 triggers, permitted_sdlc_routes, admissibility_decision, required_sdlc_artifact, selected_route_reason (full prose verbatim) — all byte-identical to the oracles.",
-    "gap_found": "affected_organs/affected_edges/affected_meanings/implicated_invariants had NO typed field anywhere in the contract despite PRD AC-1/AC-2 explicitly requiring them; only recoverable by parsing the evidence[] traversal-string prose. WS8's own AC-2 test never checked any of these 4 facts despite the PRD text listing them.",
-    "user_disposition": "Elevated to P1/efficacy-blocking. Directed: add typed fields, extend WS8, rerun gates, re-ratify the amended schema before closing Lane 1.",
-    "blast_radius_check": "Performed before executing (user explicitly asked): ~7 files (contract.py, service.py, test_sgsl_parity.py, candidate+canonical schema, 2 example YAMLs, ratification record), zero risk to frozen containment baseline, zero risk to evaluate_seam/EvaluateSeamResult/AC-8, linear dependency chain (schema shape -> dataclass fields -> service wiring -> examples -> validation -> gates -> human re-ratification) with no parallelizable seam. Assessed as single-agent scope, comparable to the Finding A fix; recommended against spawning a multi-agent team, user proceeded on that basis.",
-    "concurrent_session_artifact_flagged": "docs/00-vision/agentic-loop/SGSL/00-authority/POST-LANE-1-SGSL-SEMANTIC-MEDIATION-ASSEMBLER-DIRECTIVE.md appeared mid-task (mtime ~9min before discovery), not created by this session. User confirmed: their own parallel session. Directly relevant — it's the governance directive for the NEXT phase after WS_EFFICACY closes (a live SemanticMediationResult constructor), explicitly separate/later work, not part of WS_EFFICACY itself. Not acted upon; flagged and left untouched per this build's established discipline (same as the earlier LANE-2/ observation)."
-  },
-  "gate_h9_reratification": {
-    "decided_at": "2026-09-01T03:35:00Z",
-    "decision": "APPROVED — user: 'Approve, promote to canonical'",
-    "what_changed": "4 new required properties added to SEMANTIC-MEDIATION-SCHEMA-v0.yaml (affected_organs, affected_edges via new $defs/affected_edge, affected_meanings via new $defs/affected_meaning, implicated_invariants) and to sgsl.contract.QueryGovernanceResult/SemanticMediationResult. query_governance's success path populates them from ruling.get(...) (pure expose, ruling dict already had all 4 facts via build_ruling — zero new mechanism). evaluate_seam untouched.",
-    "promotion": "cp candidate -> canonical, diff exit 0, confirmed byte-identical",
-    "gate_results_post_amendment": "11/11 test_sgsl_parity.py (AC-1/AC-2 extended to assert all 4 new facts against both oracles), 12/12 run_golden.py, 7/7 test_steward_report.py, 2/2 test_validate_regression.py, 8/8 test_governance_binding.py, containment-comparison diff exit 0 — all re-run GREEN, zero drift on frozen baseline",
-    "ratification_record_updated": "Addendum 2 added (append-only, originals untouched)"
-  },
-  "ws_efficacy_decision": {
-    "decided_at": "2026-09-01T03:40:00Z",
-    "decision": "ACCEPTED — user: 'Yes, accept both exemplars and close WS_EFFICACY'",
-    "basis": "Both exemplars (contested-authority, settled-admission) accepted against P1-P6 after independent oracle-congruence verification (not merely trusting mechanical test self-reports) surfaced and closed one real gap (4 untyped facts) in addition to the 3 DA findings already resolved. All PRD-095 §8 DoD items 1-10 checked off.",
-    "carried_forward_caveat": "SemanticMediationResult still has no live constructor (unchanged since original Gate H9) — explicitly out of scope for this build; anticipated as separate follow-on work by the user's own POST-LANE-1-SGSL-SEMANTIC-MEDIATION-ASSEMBLER-DIRECTIVE.md (flagged, not acted upon, concurrent-session artifact)."
-  },
-  "build_complete": {
-    "completed_at": "2026-09-01T03:40:00Z",
-    "note": "PRD-095/EXEC-095 (SGSL Lane 1 v0 exemplar, e3) build COMPLETE. All 9 workstreams + GATE_H9 + WS_EFFICACY done. PRD-095 DoD items 1-10 all checked off. Anything beyond this point (the flagged POST-LANE-1 assembler directive, or any other Lane-1 expansion) is a NEW directive requiring a new PRD/build, per FIB §13 and this arc's own established convention (matches PRD-094/EXEC-094 precedent: 'arc STOPS behind the FIB §13 gate — do not resume' without a fresh directive).",
-    "session_summary": "This session resumed from a checkpoint mid-remediation (DA Finding A approved-not-yet-executed), then: fixed Finding A (derivation_record wiring), fixed Finding B (untested governance branch, new fixture-backed test), fixed Finding C (docstring correction), independently verified exemplar-oracle congruence (user's own request) which surfaced a 4th gap (untyped affected_organs/edges/meanings/implicated_invariants), fixed it with a Gate H9 re-ratification, and closed WS_EFFICACY. All 6 gates GREEN throughout every step; git status clean of surprises throughout; one concurrent-session artifact flagged and correctly left untouched."
-  },
-  "created_at": "2026-08-31T23:32:47Z",
-  "updated_at": "2026-09-01T03:40:00Z"
+  "artifacts": {
+    "validation": "structural+governance PASSED, 0 warnings",
+    "phase3": {
+      "ws4_gate_test_pass": "PASS — 15/15 in-scope suites green (106 tests). Sole out-of-scope FAIL is pre-existing issue-reward-drawer.test.tsx (1 failed, unrelated to PRD-095, confirmed via WS3-panel-revert isolation).",
+      "ws4_stale_rewrites": "iframe-print.test.ts, iframe-print-ssr.test.ts, use-print-reward.test.ts, print-reward.test.ts — migrated off deleted vocabulary (result.success -> invocation; state 'success' -> print_dialog_opened; dropped deleted _mode/PrintInvocationMode arg).",
+      "ws4_new_tests": "transport-config.test.ts (DEC-CONFIG1 closed-enum fallback table: exact-match only, all garbage -> controlled, call-time read); browser-print-badge.test.tsx (print_unavailable diagnostic render + BINV-1 copy-scan /printed|sent|success|complete|done/ = 0 both states); issuance-result-panel.print.test.tsx (D2 happy path: REAL iframe.contentWindow.print() invoked under browser_iframe_pilot via appendChild-time defineProperty spy + synchronous rAF flatten; asserts print_dialog_opened + Reprint affordance); issuance-result-panel.controlled.test.tsx (P1-2 negative: flag off routes controlled, usePrintReward/iframePrint never called, no BrowserPrintBadge); no-authoring-imports.test.ts (P2-1/BINV-2 AST value-import ban over lib/print/** + browser-print-badge.tsx, ignores import type/export type incl types.ts type-only dtos re-export, positive+negative controls); template-xss.test.ts (D7 real buildCompSlipHtml/buildCouponHtml escape script/img payloads in reward_name/player_name/validation_number).",
+      "ws4_guardrail": "WS2 transport-isolation.test.ts still green (E2/E4 import-ban + zero-arg browser .print() scan intact).",
+      "ws4_no_source_changes": "No WS1-WS3 production source modified by WS4 (test-only slice); no defects surfaced.",
+      "ws4_typecheck": "npm run type-check PASS (exit 0, 0 errors, whole project)."
+    },
+    "phase2": {
+      "ws3_gate_type_check": "PASS (exit 0)",
+      "ws3_files": "lib/print/transport-config.ts (NEW), components/loyalty/browser-print-badge.tsx (NEW), components/loyalty/issuance-result-panel.tsx (dual-branch fork)",
+      "ws3_transport_config": "getPrintTransport()/isBrowserIframePilot(); closed enum NEXT_PUBLIC_LOYALTY_PRINT_TRANSPORT; ONLY exact 'browser_iframe_pilot' activates browser; all else incl missing/invalid -> 'controlled'; read at call time (testable); framework-agnostic",
+      "ws3_dual_branch": "PrintActions dispatcher -> BrowserPrintActions (usePrintReward, bare print(payload)) or ControlledPrintActions (unchanged). Each sub-component owns one hook at top level (no conditional hooks). Browser branch: no member .print() (WS2 lint clean), no mutation (BINV-2), manual reprint = re-call print(payload) (BINV-5), BrowserPrintBadge distinct namespace (BINV-4).",
+      "ws3_binv1_copyscan": "0 banned words (/printed|sent|success|complete|done/) anywhere in browser-print-badge.tsx source (rendered + comments); copy worded around ban ('came out of the printer').",
+      "ws3_regression": "components/loyalty/__tests__/issuance-result-panel.test.tsx 6/6 PASS (controlled default unchanged, FR-9/G5)",
+      "ws3_surface_print_ban": "0 member .print() in code on components/loyalty/** (only bare print(payload) identifier calls); WS2 lint exit 0 on touched files"
+    },
+    "phase1": {
+      "ws1_gate_type_check": "PASS (exit 0)",
+      "ws2_gate_lint": "PASS (touched files lint+prettier clean; route.ts exit 0; config exit 0)",
+      "ws2_guardrail_test": "PASS 5/5 (__tests__/loyalty/printing/transport-isolation.test.ts), scope expanded to app/api/v1/loyalty/printing/**",
+      "ws2_selector_resolution": "USER-DIRECTED REVISION (revisit_ws2_before_ws3): RESTORED the literal broad selector MemberExpression[property.name='print'] (alias-proof, strongest form). Did NOT weaken selector; instead NARROWED the file set — excluded only app/api/v1/loyalty/printing/route.ts (the one legitimate controlled-service printing.print(input) call; server-side, browser print structurally impossible). Compensating controls: (a) import ban services/loyalty/printing/** + use-controlled-print.ts !-> lib/print; (b) guardrail test EXPANDED to scan app/api/v1/loyalty/printing/** for zero-arg browser .print() and lib/print imports. Proven via --stdin: window.print(), aliased p.print(), AND non-call member ref `const x=w.print` all error on operator surface; route.ts controlled call passes (exit 0).",
+      "ws2_boundary_guarantee": "TRUE — on components/loyalty/** + hooks/loyalty/** (operator surface) NO browser print can be introduced directly: window.print(), iframe.contentWindow.print(), iframeWin.print(), alias.print() all rejected. Only server route.ts excluded (test-compensated). WS3 can rely on this boundary.",
+      "ws1_printstate": "idle | printing | print_dialog_opened | print_unavailable; PrintResult={invocation,error}; PrintInvocationMode deleted",
+      "preexisting_env_note": "5 CRLF prettier nits in untouched services/loyalty/printing/agent/* surface only on cold-cache lint on this Windows checkout (git autocrlf). Not a WS2 regression; CI (Linux/LF) clean."
+    }
+  }
 }

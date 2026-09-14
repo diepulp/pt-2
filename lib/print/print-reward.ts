@@ -21,7 +21,7 @@ export function printReward(payload: FulfillmentPayload): PrintJob {
       const _exhaustive: never = payload;
       return {
         promise: Promise.resolve({
-          success: false,
+          invocation: 'print_unavailable',
           error: `Unknown reward family: ${(_exhaustive as { family: string }).family}`,
         }),
         cleanup: () => {},

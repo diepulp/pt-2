@@ -5,20 +5,19 @@
 import { useState, useRef, useEffect } from 'react';
 
 import { printReward } from '../print-reward';
-import type {
-  FulfillmentPayload,
-  PrintInvocationMode,
-  PrintState,
-} from '../types';
+import type { FulfillmentPayload, PrintState } from '../types';
 
 interface UsePrintRewardReturn {
-  print: (payload: FulfillmentPayload, mode?: PrintInvocationMode) => void;
+  print: (payload: FulfillmentPayload) => void;
   state: PrintState;
   error: string | null;
   reset: () => void;
 }
 
-/** Hook that manages print lifecycle with idle/printing/success/error states.
+/** Hook that manages the browser print lifecycle with invocation-only states
+ *  (idle | printing | print_dialog_opened | print_unavailable). It surfaces
+ *  only whether the native print dialog was invoked — never a completion claim
+ *  (BINV-1/BINV-4).
  *
  *  - Inserts a 2x rAF yield before the blocking print() call so the
  *    "Printing..." spinner can paint.
@@ -37,7 +36,7 @@ export function usePrintReward(): UsePrintRewardReturn {
     };
   }, []);
 
-  const print = (payload: FulfillmentPayload, _mode?: PrintInvocationMode) => {
+  const print = (payload: FulfillmentPayload) => {
     // Clean up any previous print job
     cleanupRef.current?.();
     cleanupRef.current = null;
@@ -46,18 +45,18 @@ export function usePrintReward(): UsePrintRewardReturn {
     setError(null);
 
     // Yield to the browser so React can paint the "Printing..." state
-    // before the blocking window.print() dialog appears
+    // before the blocking print() dialog appears
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         const job = printReward(payload);
         cleanupRef.current = job.cleanup;
 
         job.promise.then((result) => {
-          if (result.success) {
-            setState('success');
+          if (result.invocation === 'print_dialog_opened') {
+            setState('print_dialog_opened');
           } else {
-            setState('error');
-            setError(result.error ?? 'Print failed');
+            setState('print_unavailable');
+            setError(result.error ?? 'Print unavailable');
           }
         });
       });

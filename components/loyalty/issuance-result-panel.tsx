@@ -5,13 +5,25 @@
  * Fires onFulfillmentReady on fresh issuance (notification only — NOT printing).
  *
  * Printing is MANUAL-FIRST (PRD-092 DEC-004): the operator must click Print; no
- * print fires on issuance. The print path routes through the controlled action
- * `POST /api/v1/loyalty/printing` via useControlledPrint (GATE-UX-1) — the legacy
- * window.print()/usePrintReward path is retired for the loyalty redemption flow.
+ * print fires on issuance.
+ *
+ * PRD-095 pilot — the print action is a DUAL-BRANCH fork chosen at build time by
+ * the closed-enum transport flag (`getPrintTransport()`, DEC-CONFIG1/2), NOT a
+ * runtime fallback (BINV-3):
+ *   - `controlled` (DEFAULT) — routes through the controlled action
+ *     `POST /api/v1/loyalty/printing` via `useControlledPrint` (GATE-UX-1),
+ *     unchanged from PRD-092.
+ *   - `browser_iframe_pilot` — routes through the browser iframe pilot transport
+ *     via `usePrintReward` (lib/print). Invocation-only: the system records that
+ *     a print dialog was INVOKED; it makes NO claim that paper printed (BINV-1).
+ *     Writes nothing (BINV-2); reprint is manual only (BINV-5).
+ * The two hooks have incompatible contracts, so this is a component fork (two
+ * sub-components each owning one hook), not a hook swap.
  *
  * @see PRD-052 WS4 — Issuance UI
  * @see PRD-053 — Reward Instrument Fulfillment
  * @see PRD-092 / EXEC-092 WS7 — controlled print + terminal retry semantics
+ * @see PRD-095 / EXEC-095 WS3 — browser iframe pilot transport (dual-branch)
  */
 
 'use client';
@@ -26,6 +38,7 @@ import {
 } from 'lucide-react';
 import { useRef } from 'react';
 
+import { BrowserPrintBadge } from '@/components/loyalty/browser-print-badge';
 import { PrintOutcomeBadge } from '@/components/loyalty/print-outcome-badge';
 import {
   AlertDialog,
@@ -40,6 +53,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { useControlledPrint } from '@/hooks/loyalty/use-controlled-print';
+import { usePrintReward } from '@/lib/print/hooks/use-print-reward';
+import { getPrintTransport } from '@/lib/print/transport-config';
 import type {
   CompIssuanceResult,
   EntitlementIssuanceResult,
@@ -170,10 +185,33 @@ function assemblePayload(
     : assembleEntitlementFulfillment(result, context);
 }
 
-// === Controlled Print Actions ===
+// === Print Actions (dual-branch transport fork) ===
 
 /**
- * Manual-first controlled print actions (PRD-092 WS7).
+ * Transport dispatcher (PRD-095 WS3). Picks the print branch from the build-time
+ * closed-enum flag. `NEXT_PUBLIC_*` is inlined at build (DEC-CONFIG2), so the
+ * transport is constant for every client of this deployment — the branch never
+ * changes at runtime and there is no fallback between transports (BINV-3). Each
+ * branch is its own component so its hook is called unconditionally at that
+ * component's top level.
+ */
+function PrintActions({
+  payload,
+  onClose,
+}: {
+  payload: FulfillmentPayload;
+  onClose: () => void;
+}) {
+  return getPrintTransport() === 'browser_iframe_pilot' ? (
+    <BrowserPrintActions payload={payload} onClose={onClose} />
+  ) : (
+    <ControlledPrintActions payload={payload} onClose={onClose} />
+  );
+}
+
+/**
+ * Manual-first controlled print actions (PRD-092 WS7). Behaviorally unchanged by
+ * PRD-095 — this is the DEFAULT branch when the pilot flag is off (FR-9/G5).
  *
  * - DEC-004: nothing prints until the operator clicks Print.
  * - DEC-008: `failed`/`unknown` are terminal+immutable — there is NO re-drive
@@ -181,7 +219,7 @@ function assemblePayload(
  *   (forks a new attempt lineage). An `unknown` reprint is gated behind a
  *   duplicate-risk acknowledgement (the slip MAY already have printed).
  */
-function PrintActions({
+function ControlledPrintActions({
   payload,
   onClose,
 }: {
@@ -286,6 +324,66 @@ function PrintActions({
             Reprint
           </Button>
         )}
+        <Button className="flex-1" onClick={onClose}>
+          Done
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Browser iframe pilot print actions (PRD-095 WS3) — the branch active only when
+ * `NEXT_PUBLIC_LOYALTY_PRINT_TRANSPORT === 'browser_iframe_pilot'`.
+ *
+ * Invocation-only: it drives `usePrintReward().print(payload)` (which routes
+ * through the sanctioned lib/print entrypoint — never a member `.print()` on
+ * this surface, WS2 boundary) and renders the invocation-only `BrowserPrintBadge`
+ * (distinct namespace from `PrintOutcomeBadge`, BINV-4). It writes nothing
+ * (BINV-2) — no server action / mutation / RPC. Reprint is simply re-calling
+ * `print(payload)`: manual, always available, no auto-retry (BINV-5). It never
+ * claims physical print (BINV-1).
+ */
+function BrowserPrintActions({
+  payload,
+  onClose,
+}: {
+  payload: FulfillmentPayload;
+  onClose: () => void;
+}) {
+  const { print, state, error } = usePrintReward();
+
+  const isPrinting = state === 'printing';
+  const hasInvocation =
+    state === 'print_dialog_opened' || state === 'print_unavailable';
+
+  return (
+    <div className="space-y-3">
+      {hasInvocation && <BrowserPrintBadge state={state} error={error} />}
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          className="flex-1"
+          onClick={() => print(payload)}
+          disabled={isPrinting}
+        >
+          {isPrinting ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+              Opening…
+            </>
+          ) : hasInvocation ? (
+            <>
+              <RotateCw className="h-4 w-4 mr-1.5" />
+              Reprint
+            </>
+          ) : (
+            <>
+              <Printer className="h-4 w-4 mr-1.5" />
+              Print
+            </>
+          )}
+        </Button>
         <Button className="flex-1" onClick={onClose}>
           Done
         </Button>
