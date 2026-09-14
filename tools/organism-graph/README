@@ -1,7 +1,37 @@
-# tools/organism-graph — run interpreter (PRD-H-P4 NFR-6)
+# tools/organism-graph — run interpreter
 
-Canonical run interpreter: system `python3` with dependencies installed via
-`pip install --user -r tools/organism-graph/requirements.txt` (that file is the
-single source of truth for deps — pyyaml, jsonschema, networkx; loose-pinned).
-Packages are NOT worktree-scoped: no per-worktree `.venv` exists or is required.
-Every tool here fails closed with the install hint if a dependency is missing.
+## Lane 1 tooling (steward_report, sgsl, validators) — PRD-H-P4 NFR-6
+
+Original policy: system `python3` with dependencies installed via
+`pip install --user -r tools/organism-graph/requirements.txt`. The loose-pinned
+deps (pyyaml, jsonschema, networkx) still work that way, and every Lane 1 tool
+fails closed with the install hint if a dependency is missing.
+
+## Lane 2 runtime (lane2/, test_lane2_*.py) — EXEC-097 WS11, PRD-096 AC-18
+
+Lane 2 requires the EXACT pins in `requirements.txt` (`langgraph==1.2.11`,
+`langgraph-checkpoint-sqlite==3.1.1`). Those pins are an evidentiary baseline:
+any bump must re-probe the four probe-only behaviours recorded in the EXEC-097
+checkpoint. To keep the pin isolated per worktree, the runtime lives in a
+git-ignored virtualenv at `tools/organism-graph/.venv` — NOT in user
+site-packages. The venv does not travel with the branch; every new worktree
+(including workstreams branched off `feat/org-graph`) must recreate it:
+
+```bash
+cd tools/organism-graph
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python verify_lane2_runtime_pin.py     # must print ALL CHECKS PASSED
+```
+
+Then run every Lane 2 gate and test with the venv interpreter:
+
+```bash
+.venv/bin/python test_lane2_<name>.py
+.venv/bin/python run_golden.py
+```
+
+Bare `python3 test_lane2_*.py` fails at import (`No module named 'langgraph'`)
+unless langgraph has also been installed into system/user site-packages, which
+is NOT the canonical setup for Lane 2. `requirements.txt` remains the single
+source of truth for both lanes.
