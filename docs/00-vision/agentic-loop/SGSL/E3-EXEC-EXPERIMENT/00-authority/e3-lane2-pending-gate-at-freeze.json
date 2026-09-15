@@ -1,0 +1,117 @@
+[
+  {
+    "case_id": "case-e3-2026-09-15T01:36:27+00:00",
+    "seam_id": "e3",
+    "sgsl_basis": {
+      "graph_version": "0.1.0",
+      "ruling_schema_version": "0.1.0"
+    },
+    "human_decision_required": true,
+    "permitted_sdlc_routes": ["ADR", "investigation"],
+    "required_human_claims": [
+      "decision",
+      "granted_by",
+      "rationale",
+      "selected_route"
+    ],
+    "evidence": {
+      "capability_findings": [
+        {
+          "capability_id": "site_observer@rpc_close_rating_slip",
+          "finding_id": "theo_computation_site",
+          "body": "rpc_close_rating_slip: Computes theo at close and materializes it to computed_theo_cents",
+          "evidence_refs": [
+            "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql#114-124"
+          ]
+        },
+        {
+          "capability_id": "site_observer@mint_points_rpc",
+          "finding_id": "theo_computation_site",
+          "body": "mint_points_rpc: Recomputes theo from the snapshot instead of consuming the materialized value",
+          "evidence_refs": [
+            "supabase/migrations/20260318131945_snapshot_rounding_policy.sql#270-276"
+          ]
+        },
+        {
+          "capability_id": "evidence_locator",
+          "finding_id": "control_coverage/inv-one-theo-authority",
+          "body": "no evidence cited",
+          "evidence_refs": []
+        },
+        {
+          "capability_id": "evidence_locator",
+          "finding_id": "control_coverage/inv-durable-close-to-accrual-obligation",
+          "body": "no evidence cited",
+          "evidence_refs": []
+        },
+        {
+          "capability_id": "evidence_locator",
+          "finding_id": "control_coverage/inv-ledger-balance-conservation",
+          "body": "present: docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix \u2014 Baseline (append-only ledger RLS, 20251213003000:224-236)",
+          "evidence_refs": [
+            "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix \u2014 Baseline (append-only ledger RLS, 20251213003000:224-236)"
+          ]
+        },
+        {
+          "capability_id": "evidence_locator",
+          "finding_id": "implementation_posture/implemented",
+          "body": "present: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql#114-124",
+          "evidence_refs": [
+            "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql#114-124"
+          ]
+        },
+        {
+          "capability_id": "evidence_locator",
+          "finding_id": "implementation_posture/bypassed",
+          "body": "present: supabase/migrations/20260318131945_snapshot_rounding_policy.sql#270-276",
+          "evidence_refs": [
+            "supabase/migrations/20260318131945_snapshot_rounding_policy.sql#270-276"
+          ]
+        },
+        {
+          "capability_id": "evidence_locator",
+          "finding_id": "observed_competing_sites/rpc_close_rating_slip",
+          "body": "present: supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql#114-124",
+          "evidence_refs": [
+            "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql#114-124"
+          ]
+        },
+        {
+          "capability_id": "evidence_locator",
+          "finding_id": "observed_competing_sites/mint_points_rpc",
+          "body": "present: supabase/migrations/20260318131945_snapshot_rounding_policy.sql#270-276",
+          "evidence_refs": [
+            "supabase/migrations/20260318131945_snapshot_rounding_policy.sql#270-276"
+          ]
+        }
+      ],
+      "contradiction_marks": [
+        {
+          "finding_keys": [
+            ["site_observer@rpc_close_rating_slip", "theo_computation_site"],
+            ["site_observer@mint_points_rpc", "theo_computation_site"]
+          ],
+          "description": "2 capabilities report 'theo_computation_site' differently: site_observer@rpc_close_rating_slip: 'rpc_close_rating_slip: Computes theo at close and materializes it to computed_theo_cents'; site_observer@mint_points_rpc: 'mint_points_rpc: Recomputes theo from the snapshot instead of consuming the materialized value'"
+        }
+      ],
+      "invalidation_marks": []
+    },
+    "prior_gate_decisions": 0,
+    "bound_checkpoint_id": "1f1b0a5d-eab6-61e0-8000-099ffc85d0cb",
+    "case_status": "suspended_for_human_gate",
+    "human_gate_decisions": [],
+    "semantic_basis": {
+      "case_id": "case-e3-2026-09-15T01:36:27+00:00",
+      "seam_id": "e3",
+      "basis": {
+        "graph_version": "0.1.0",
+        "ruling_schema_version": "0.1.0"
+      },
+      "established_by_act": 0,
+      "established_at": "2026-09-15T01:36:27+00:00",
+      "revalidation_acts": 1,
+      "divergence_at_last_act": false,
+      "gate_decisions": []
+    }
+  }
+]

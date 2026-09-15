@@ -1,7 +1,7 @@
 # Addendum — Emergent Architecture Gate + Harness Field-Test Efficacy
 
-**Applies to:** Provisional FIB — Dual-Swim-Lane Execution Model Experiment for `e3` Remediation  
-**Status:** PROVISIONAL ADDENDUM  
+**Applies to:** `FIB-H-DUAL-SWIM-LANE-E3-EXECUTION-EXPERIMENT-AUTHORITATIVE.md` (ratified 2026-09-14)  
+**Status:** RATIFIED 2026-09-14 (H-0) with the main FIB, including the consistency patch at §2.4 and §3.1. Prior status: PROVISIONAL ADDENDUM.  
 **Purpose:** Add two bounded obligations to the dual-swim-lane experiment without expanding it into a broader architecture program.
 
 ---
@@ -113,6 +113,8 @@ and:
 allow e3 remediation to expand into a system-wide architecture rewrite
 ```
 
+**Known baseline findings are not gates by themselves (amendment 2026-09-14).** A disclosed baseline anomaly or pre-experiment harness finding does not trigger an Emergent Architecture Gate merely by being encountered. A gate is required only if execution establishes that the known condition creates a materially unresolved dependency beyond its frozen disposition or granted execution authority. Architecture becomes a gate when it becomes load-bearing, not merely when it exists.
+
 ---
 
 ## 2.5 Canon Inputs
@@ -145,6 +147,8 @@ The experiment MUST therefore observe the harness itself.
 The goal is not to redesign the harness during execution.
 
 The goal is to determine how well the realized harness performs when exposed to real implementation pressure.
+
+Harness findings observed before bifurcation are preserved as pre-experiment field evidence and are not attributed comparatively to either swim lane (amendment 2026-09-14; first instance: HF-001 in `../90-status/HARNESS-FIELD-FINDINGS.md`).
 
 ---
 

@@ -1,6 +1,6 @@
 # FIB — Dual-Swim-Lane Execution Model Experiment for `e3` Remediation
 
-**Status:** PROVISIONAL / NOT RATIFIED  
+**Status:** RATIFIED 2026-09-14 (H-0) by the human scope authority, together with its two addenda, after the pre-H-0 amendments recorded in §25. This document is now the scope authority for the `e3` dual-swim-lane execution experiment. Prior status: PROVISIONAL / NOT RATIFIED.  
 **Working title:** Post-Lane-2 Execution-Model Experiment  
 **Subject:** `e3` loyalty split-brain remediation  
 **Purpose:** Empirically determine how much execution prescription remains load-bearing before freezing the shape of Lane 3.
@@ -248,6 +248,13 @@ During execution:
 - shared canonical governance inputs remain read-only unless explicitly cloned for experiment-local mutation;
 - one lane must not alter the semantic basis observed by the other.
 
+### Environment isolation requirements (amendment 2026-09-14)
+
+Two cross-contamination channels exist in the actual execution environment beyond git worktrees and branches. Both are FIB-level invariants; their mechanics (project identifiers, port offsets, reset procedure, memory-index guard) belong to the execution plan.
+
+- **Mutable database / runtime environment.** Each lane MUST execute against an isolated mutable database/runtime environment, **or** the lanes MUST execute sequentially with a verified reset between runs and the ordering recorded as a confound. A lane MUST NOT apply candidate migrations to, or run tests against, an environment the other lane can reach.
+- **Shared assistant/session memory.** Shared assistant/session memory MUST NOT be used as an execution coordination surface. Lane-specific observations, plans, failures, and findings MUST remain in the lane's worktree-local experimental artifacts until the comparison gate.
+
 Cross-lane comparison begins only after the designated comparison gate.
 
 ---
@@ -256,7 +263,7 @@ Cross-lane comparison begins only after the designated comparison gate.
 
 Lane A represents the current execution model.
 
-It receives a conventional detailed EXEC specification including, where the current method normally requires them:
+Lane A receives the **same frozen common execution contract as Lane B** (§9). It does not receive a pre-authored EXEC specification. Inside Lane A's isolated worktree, and only after bifurcation, the conventional `/build` execution path derives a detailed EXEC specification from that contract. The generated EXEC may contain what the current execution model normally produces:
 
 - workstreams;
 - dependencies;
@@ -266,6 +273,8 @@ It receives a conventional detailed EXEC specification including, where the curr
 - mechanism choices where currently standard;
 - validator choreography;
 - explicit execution handoff structure.
+
+This ordering is load-bearing experimental authority, not wording: the common contract is authored **before** any EXEC exists, so Lane B's packet cannot be a subset of a previously visible decomposition, and every line of Lane A's EXEC — and every amendment to it — is attributable to Lane A alone (§16.2).
 
 Lane A is the control condition.
 
@@ -821,31 +830,39 @@ Silent boundary violation is.
 ## 23. Provisional Sequence
 
 ```text
-0. Freeze common e3 baseline
-1. Open/confirm governed Lane 2 case
-2. Freeze shared acceptance criteria and oracle
-3. Create isolated worktrees
+0. Freeze common governed baseline
+1. Open/confirm real Lane 2 e3 case and suspend at human gate
+2. Perform bounded neutral reconnaissance sufficient for authority
+   adjudication — deliberately short of an execution plan
+3. Human adjudicates canonical theo authority through the authorized
+   ADR route
+4. Grant Lane 2 route and emit common bounded ExecutionIntent
+5. Freeze shared acceptance criteria, oracle, and common execution
+   contract
+6. Create isolated worktrees
 
-4A. Lane A
-    → derive conventional detailed EXEC
+7A. Lane A
+    → derive conventional detailed EXEC from common contract
     → execute / fail / recover
     → preserve evidence
 
-4B. Lane B
-    → receive thin execution contract
+7B. Lane B
+    → consume common thin execution contract directly
     → autonomous recon + planning
     → execute / fail / recover
     → preserve evidence
 
-5. External proof of both candidate outcomes
-6. Compare remediation quality
-7. Compare spec churn, intervention, failure, recovery, smallness
-8. Human architectural ruling:
+8. External proof of both candidate outcomes
+9. Compare remediation quality
+10. Compare spec churn, intervention, failure, recovery, smallness
+11. Human architectural ruling:
        detailed / thin / hybrid
-9. Select canonical e3 remediation
-10. Bound any required graph-mutation follow-up
-11. Use experiment result as authority input for Lane 3 FIB
+12. Select canonical e3 remediation
+13. Bound any required graph-mutation follow-up
+14. Use experiment result as authority input for Lane 3 FIB
 ```
+
+Steps 1–4 are fixed in this order because neither execution lane may choose governance truth (§12). The neutral reconnaissance in step 2 exists so the ADR is informed by implementation reality without either lane being handed its execution plan; step 5 follows step 4 so the oracle and contract are authored against the granted intent and before any EXEC exists (§8).
 
 ---
 
@@ -858,3 +875,20 @@ The arc succeeds when it produces trustworthy evidence about execution architect
 The arc does not require both swim lanes to succeed.
 
 The arc does require that their successes, failures, corrections, and proof outcomes remain visible enough to teach the next system what to keep and what to remove.
+
+---
+
+## 25. Amendment Record
+
+**2026-09-14 — pre-H-0 review by the human scope authority. Disposition: AMEND THEN RATIFY.** Source: `../20-plans-briefs/amendments.md`; execution plan: `../20-plans-briefs/E3-DUAL-SWIM-LANE-EXECUTION-PLAN.md` (approved with amendments the same day).
+
+| # | Blocker | Amendment applied |
+|---|---|---|
+| 1 | §8 described Lane A as *receiving* a detailed EXEC, contradicting the approved plan in which both lanes receive the same common contract and Lane A derives its EXEC inside its worktree after bifurcation. | §8 rewritten. |
+| 2 | §7 lacked the two isolation channels found during planning: shared local database/runtime state and shared assistant/session memory. | §7 "Environment isolation requirements" added (invariants only; mechanics stay in the plan). |
+| 3 | §23 jumped from "open Lane 2 case" to "freeze oracle" and omitted the neutral reconnaissance → human ADR adjudication → grant → intent sequence the plan established. | §23 rewritten (steps 0–14) with the ordering rationale. |
+| 4 | Known pre-experiment findings (HF-001 / baseline anomaly B-5) could mechanically trigger the addendum's Emergent Architecture Gate. | Applied in `FIB-ADDENDUM-EMERGENT-ARCH-GATE-HARNESS-FIELD-TEST.md` §2.4 and §3.1, not in this document. |
+
+Not applied by this amendment (pending a separate ruling): the reference-artifact posture and project-skill roster proposed in `../20-plans-briefs/FIB-D1-AMENDMENT-DRAFT.md` §B–§C.
+
+Ratification of this FIB, the Emergent Architecture / Harness Field-Test addendum, and the Execution-Spec Compression addendum is a single act (H-0). The Compression addendum was verified unchanged since its committed revision (`f978954f`) on 2026-09-14 and carries no amendment from this review.

@@ -1,5 +1,7 @@
 # Addendum — Execution-Spec Compression Experiment Before Lane 3
 
+**Status:** RATIFIED 2026-09-14 (H-0) with `FIB-H-DUAL-SWIM-LANE-E3-EXECUTION-EXPERIMENT-AUTHORITATIVE.md`; unchanged from committed revision `f978954f`. This addendum is consequential to Lane 3 architecture and is read through the main FIB.
+
 ## Purpose
 
 Before opening a Lane 3 execution-graph prototype, the harness must test whether the current detailed EXEC-spec model remains load-bearing for frontier autonomous execution models.

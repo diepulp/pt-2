@@ -1,0 +1,330 @@
+{
+  "admissibility_decision": null,
+  "affected_edges": [
+    {
+      "arrow_convention": "consumes = consumer->producer; data flows producer->consumer (RatingSlip->Loyalty)",
+      "constitutional": true,
+      "from": "loyalty-service",
+      "id": "e3",
+      "to": "rating-slip-service",
+      "type": "consumes"
+    }
+  ],
+  "affected_meanings": [
+    {
+      "authors": ["loyalty-service", "rating-slip-service"],
+      "classification": "split_brain_fracture",
+      "contested": true,
+      "id": "meaning-accrual-basis"
+    }
+  ],
+  "affected_organs": ["rating-slip-service", "loyalty-service"],
+  "authority_state": {
+    "authoritative_site": null,
+    "authority_site_facts": {
+      "authoritative_site": null,
+      "authority_scope": "loyalty-accrual-theo-basis",
+      "authority_status": "contested",
+      "meaning": "meaning-accrual-basis",
+      "observation_status": "ratified",
+      "observed_competing_sites": [
+        {
+          "behavior": "Computes theo at close and materializes it to computed_theo_cents",
+          "evidence_anchor": "114-124",
+          "evidence_path": "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql",
+          "site": "rpc_close_rating_slip"
+        },
+        {
+          "behavior": "Recomputes theo from the snapshot instead of consuming the materialized value",
+          "evidence_anchor": "270-276",
+          "evidence_path": "supabase/migrations/20260318131945_snapshot_rounding_policy.sql",
+          "site": "mint_points_rpc"
+        }
+      ],
+      "provenance": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a75 (root cause) / \u00a77 (missing-control class)",
+      "ratified_by": null,
+      "superseded_by": null
+    },
+    "authority_status": "contested",
+    "observation_status": "ratified"
+  },
+  "boundary_limitations": {
+    "known_fractures": ["f-1", "f-2"],
+    "observed_sibling_hazards": ["e7", "e10", "e13", "e17", "e18"]
+  },
+  "constraint_findings": [
+    {
+      "channel": "note",
+      "message": "authoritative_site is null \u2014 authority unresolved, as ADR-065 expects",
+      "source": "ac3_authority_pin"
+    }
+  ],
+  "control_coverage": [
+    {
+      "bound_evidence": [],
+      "control_gaps": [
+        "No owner is declared for theo; the close RPC and the mint RPC each compute it independently",
+        "No shared golden vectors bind lib/theo.ts to calculate_theo_from_snapshot"
+      ],
+      "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a77 \u2014 The missing control class (items 1, 2)",
+      "invariant_id": "inv-one-theo-authority",
+      "required_controls": [
+        "A single named owner declared for the theo derived fact, AND subordinated \u2014 new sites consume the owner, never recompute (RCA \u00a77.1)",
+        "Shared golden theo vectors across the TS and SQL implementations, so the two computation surfaces cannot silently diverge (RCA \u00a77.2)"
+      ],
+      "statement": "One theo owner: theo is computed by a single named owner, and every other site consumes that owner's value rather than recomputing it."
+    },
+    {
+      "bound_evidence": [],
+      "control_gaps": [
+        "No reconciliation test binds materialized theo to minted points",
+        "No sweep detects closed-unaccrued slips",
+        "No settlement_state column exists; a failed settlement is on-disk-identical to success",
+        "ADR-039 wrote the discrepancy query as a COMMENT at 20260307114918:124 and never built it as a gate \u2014 the control was articulated and not implemented"
+      ],
+      "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a77 \u2014 The missing control class (items 1, 2, 3)",
+      "invariant_id": "inv-durable-close-to-accrual-obligation",
+      "required_controls": [
+        "close-and-accrue declared as ONE obligation rather than two independently-failing steps (RCA \u00a77.1)",
+        "A reconciliation test asserting computed_theo_cents <=> minted points (RCA \u00a77.2)",
+        "A recurring sweep for closed-but-unaccrued slips (RCA \u00a77.2)",
+        "A settlement_state representation making a failed settlement distinguishable on disk from a successful one (RCA \u00a77.3)"
+      ],
+      "statement": "Close-and-accrue is one durable obligation: a closed slip either produces its accrual or produces a visible failure \u2014 never a silent nothing."
+    },
+    {
+      "bound_evidence": [
+        "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix \u2014 Baseline (append-only ledger RLS, 20251213003000:224-236)"
+      ],
+      "control_gaps": [
+        "The append-only RLS protects ledger IMMUTABILITY, not balance CONSERVATION \u2014 a cached balance may still diverge without violating it",
+        "No generated column, trigger, or fitness function enforces balance = SUM(ledger); the invariant exists only as prose"
+      ],
+      "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a75 (missing-control substrate) / \u00a77 (items 1, 2)",
+      "invariant_id": "inv-ledger-balance-conservation",
+      "required_controls": [
+        "The ledger declared the sole balance authority (RCA \u00a77.1)",
+        "A generated column or trigger enforcing balance = SUM(ledger) (RCA \u00a77.2)"
+      ],
+      "statement": "balance = SUM(ledger): the ledger is the sole balance authority, and any cached or derived balance must be conserved against it."
+    }
+  ],
+  "derivation_provenance": {
+    "capability": "query_governance",
+    "graph_version": "0.1.0",
+    "request_mapping": "curated_v0",
+    "ruling_schema_version": "0.1.0"
+  },
+  "derivation_record": {
+    "capability_invoked": "semantic_mediation",
+    "derivation_rule_id": "DEC-094-4",
+    "graph_version": "0.1.0",
+    "rule_version": "0.1.0"
+  },
+  "evidence": [
+    "loyalty-service -[consumes]-> rating-slip-service (e3)",
+    "loyalty-service -[authors]-> meaning-accrual-basis (loyalty-service--authors-->meaning-accrual-basis)",
+    "rating-slip-service -[authors]-> meaning-accrual-basis (rating-slip-service--authors-->meaning-accrual-basis)",
+    "edge:e3 -[fractures]-> f-1",
+    "f-1 -[violates]-> inv-01 (f-1--violates-->inv-01)",
+    "f-1 -[violates]-> inv-09 (f-1--violates-->inv-09)",
+    "node:loyalty-service -[fractures]-> f-1",
+    "node:loyalty-service -[fractures]-> f-2",
+    "loyalty-service -[deferred_to]-> deferred-balance-projection (loyalty-service--deferred_to-->deferred-balance-projection)",
+    "loyalty-service -[deferred_to]-> deferred-issuance (loyalty-service--deferred_to-->deferred-issuance)",
+    "loyalty-service -[deferred_to]-> deferred-liability (loyalty-service--deferred_to-->deferred-liability)"
+  ],
+  "findings": [
+    {
+      "bound_evidence": [],
+      "detail": {
+        "bound_evidence": [],
+        "control_gaps": [
+          "No owner is declared for theo; the close RPC and the mint RPC each compute it independently",
+          "No shared golden vectors bind lib/theo.ts to calculate_theo_from_snapshot"
+        ],
+        "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a77 \u2014 The missing control class (items 1, 2)",
+        "invariant_id": "inv-one-theo-authority",
+        "required_controls": [
+          "A single named owner declared for the theo derived fact, AND subordinated \u2014 new sites consume the owner, never recompute (RCA \u00a77.1)",
+          "Shared golden theo vectors across the TS and SQL implementations, so the two computation surfaces cannot silently diverge (RCA \u00a77.2)"
+        ],
+        "statement": "One theo owner: theo is computed by a single named owner, and every other site consumes that owner's value rather than recomputing it."
+      },
+      "focus_ref": "inv-one-theo-authority",
+      "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a77 \u2014 The missing control class (items 1, 2)",
+      "source": "control_coverage",
+      "status": "insufficient_evidence"
+    },
+    {
+      "bound_evidence": [],
+      "detail": {
+        "bound_evidence": [],
+        "control_gaps": [
+          "No reconciliation test binds materialized theo to minted points",
+          "No sweep detects closed-unaccrued slips",
+          "No settlement_state column exists; a failed settlement is on-disk-identical to success",
+          "ADR-039 wrote the discrepancy query as a COMMENT at 20260307114918:124 and never built it as a gate \u2014 the control was articulated and not implemented"
+        ],
+        "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a77 \u2014 The missing control class (items 1, 2, 3)",
+        "invariant_id": "inv-durable-close-to-accrual-obligation",
+        "required_controls": [
+          "close-and-accrue declared as ONE obligation rather than two independently-failing steps (RCA \u00a77.1)",
+          "A reconciliation test asserting computed_theo_cents <=> minted points (RCA \u00a77.2)",
+          "A recurring sweep for closed-but-unaccrued slips (RCA \u00a77.2)",
+          "A settlement_state representation making a failed settlement distinguishable on disk from a successful one (RCA \u00a77.3)"
+        ],
+        "statement": "Close-and-accrue is one durable obligation: a closed slip either produces its accrual or produces a visible failure \u2014 never a silent nothing."
+      },
+      "focus_ref": "inv-durable-close-to-accrual-obligation",
+      "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a77 \u2014 The missing control class (items 1, 2, 3)",
+      "source": "control_coverage",
+      "status": "insufficient_evidence"
+    },
+    {
+      "bound_evidence": [
+        "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix \u2014 Baseline (append-only ledger RLS, 20251213003000:224-236)"
+      ],
+      "detail": {
+        "bound_evidence": [
+          "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#Appendix \u2014 Baseline (append-only ledger RLS, 20251213003000:224-236)"
+        ],
+        "control_gaps": [
+          "The append-only RLS protects ledger IMMUTABILITY, not balance CONSERVATION \u2014 a cached balance may still diverge without violating it",
+          "No generated column, trigger, or fitness function enforces balance = SUM(ledger); the invariant exists only as prose"
+        ],
+        "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a75 (missing-control substrate) / \u00a77 (items 1, 2)",
+        "invariant_id": "inv-ledger-balance-conservation",
+        "required_controls": [
+          "The ledger declared the sole balance authority (RCA \u00a77.1)",
+          "A generated column or trigger enforcing balance = SUM(ledger) (RCA \u00a77.2)"
+        ],
+        "statement": "balance = SUM(ledger): the ledger is the sole balance authority, and any cached or derived balance must be conserved against it."
+      },
+      "focus_ref": "inv-ledger-balance-conservation",
+      "gap_source": "docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md#\u00a75 (missing-control substrate) / \u00a77 (items 1, 2)",
+      "source": "control_coverage",
+      "status": "non_conformant"
+    },
+    {
+      "bound_evidence": [
+        {
+          "anchor": "114-124",
+          "path": "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql"
+        }
+      ],
+      "detail": {
+        "evidence_anchor": "114-124",
+        "evidence_path": "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql",
+        "observation_status": "ratified",
+        "posture": "implemented"
+      },
+      "focus_ref": "implemented",
+      "gap_source": null,
+      "source": "implementation_posture",
+      "status": "conformant"
+    },
+    {
+      "bound_evidence": [
+        {
+          "anchor": "270-276",
+          "path": "supabase/migrations/20260318131945_snapshot_rounding_policy.sql"
+        }
+      ],
+      "detail": {
+        "evidence_anchor": "270-276",
+        "evidence_path": "supabase/migrations/20260318131945_snapshot_rounding_policy.sql",
+        "observation_status": "ratified",
+        "posture": "bypassed"
+      },
+      "focus_ref": "bypassed",
+      "gap_source": null,
+      "source": "implementation_posture",
+      "status": "non_conformant"
+    },
+    {
+      "bound_evidence": [
+        {
+          "anchor": "114-124",
+          "path": "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql"
+        }
+      ],
+      "detail": {
+        "behavior": "Computes theo at close and materializes it to computed_theo_cents",
+        "evidence_anchor": "114-124",
+        "evidence_path": "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql",
+        "site": "rpc_close_rating_slip"
+      },
+      "focus_ref": "rpc_close_rating_slip",
+      "gap_source": null,
+      "source": "observed_competing_sites",
+      "status": "conformant"
+    },
+    {
+      "bound_evidence": [
+        {
+          "anchor": "270-276",
+          "path": "supabase/migrations/20260318131945_snapshot_rounding_policy.sql"
+        }
+      ],
+      "detail": {
+        "behavior": "Recomputes theo from the snapshot instead of consuming the materialized value",
+        "evidence_anchor": "270-276",
+        "evidence_path": "supabase/migrations/20260318131945_snapshot_rounding_policy.sql",
+        "site": "mint_points_rpc"
+      },
+      "focus_ref": "mint_points_rpc",
+      "gap_source": null,
+      "source": "observed_competing_sites",
+      "status": "conformant"
+    }
+  ],
+  "governance_axis": null,
+  "governance_state": {
+    "failure_visibility": "incomplete",
+    "governing_decisions": [
+      {
+        "anchor": "\u00a7D3 \u2014 computed_theo_cents Materialized at Slip Close",
+        "decision_id": "ADR-039",
+        "implementation_posture": [
+          {
+            "evidence_anchor": "114-124",
+            "evidence_path": "supabase/migrations/20260307114918_adr039_close_slip_materialize_theo.sql",
+            "observation_status": "ratified",
+            "posture": "implemented"
+          },
+          {
+            "evidence_anchor": "270-276",
+            "evidence_path": "supabase/migrations/20260318131945_snapshot_rounding_policy.sql",
+            "observation_status": "ratified",
+            "posture": "bypassed"
+          }
+        ],
+        "lifecycle": "approved_conditional",
+        "lifecycle_verbatim": "Approved (conditional \u2014 see Approval Conditions)",
+        "normalized_effect": "theo_materialized_at_close",
+        "path": "docs/80-adrs/ADR-039-measurement-layer.md"
+      }
+    ],
+    "obligation_status": "absent",
+    "recovery_owner": null,
+    "temporal_posture": "live estimate -> settled movement"
+  },
+  "human_decision_requirement": {
+    "reason": "requires_skill_judgment",
+    "required": true,
+    "triggers": [
+      "contested_or_unratified_authority",
+      "frozen_decision_conflict",
+      "ownership_or_semantics_unestablished"
+    ]
+  },
+  "implicated_invariants": ["inv-01", "inv-09"],
+  "next_capability": null,
+  "permitted_sdlc_routes": ["ADR", "investigation"],
+  "required_sdlc_artifact": null,
+  "seam_id": "e3",
+  "selected_route_reason": null,
+  "status": "contested",
+  "subject": "stabilize loyalty accrual"
+}
