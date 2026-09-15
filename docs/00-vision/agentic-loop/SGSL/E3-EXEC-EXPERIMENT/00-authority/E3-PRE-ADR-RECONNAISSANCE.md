@@ -2,7 +2,7 @@
 
 **FIB reference:** `FIB-H-DUAL-SWIM-LANE-E3-EXECUTION-EXPERIMENT-AUTHORITATIVE.md` §23 step 2; plan step 0.3a (amendment 2).
 **Purpose:** give the human authority enough implementation reality to name the canonical theo owner in ADR-068 **without handing either lane an execution plan**.
-**Status:** DRAFTED 2026-09-14 for acceptance at **H-1a** ("sufficient to adjudicate"). Disclosed to both lanes by citation from the contract.
+**Status:** ACCEPTED at **H-1a** ("sufficient to adjudicate"), 2026-09-15. Disclosed to both lanes by citation from the contract.
 **Bound:** this document contains only what its plan-step definition allows. It contains **no** downstream consumer inventory, affected-test list, API-surface map, outbox/event effects, reporting dependencies, remediation options, ordering, or mechanism. Those are the lanes' blast-radius work (FIB §11) and stay measurable. Anything the reconnaissance found beyond this bound went only to `SEALED-DISPOSITIONS.md`.
 
 All line references are to the frozen source tree (`fa864afc`); every claim below was read from the migration text, not from a prior document.
@@ -91,4 +91,4 @@ Structural fact relevant to ownership: `rpc_close_rating_slip` does **not** invo
 
 | Gate | Signed by | Date | Note |
 |---|---|---|---|
-| H-1a (sufficient to adjudicate; within bound) | _(pending)_ | | |
+| H-1a (sufficient to adjudicate; within bound) | human scope authority | 2026-09-15 | accepted |

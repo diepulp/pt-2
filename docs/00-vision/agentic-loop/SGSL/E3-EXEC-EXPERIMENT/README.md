@@ -26,16 +26,17 @@ Lane 1 + Lane 2 harness. Folder taxonomy inherited from `../` and `../LANE-2/`.
 | **00-authority/** | What you MUST obey | ratified FIB + addenda; `E3-BASELINE-FREEZE.md`; `e3-sgsl-envelope-at-freeze.json`; `e3-lane2-pending-gate-at-freeze.json`; `E3-PRE-ADR-RECONNAISSANCE.md`; then `execution_intent.json`, `E3-REMEDIATION-ORACLE.md` (frozen), `E3-EXECUTION-CONTRACT.md`, `SEALED-DISPOSITIONS.md` |
 | **20-plans-briefs/** | How it executes | `E3-DUAL-SWIM-LANE-EXECUTION-PLAN.md` (approved with amendments); `amendments.md` (ratifier's pre-H-0 review); `FIB-D1-AMENDMENT-DRAFT.md` (§A applied; §B–§C pending ruling) |
 | **lanes/** | Lane records | `_template/` (identical log skeletons), `A/`, `B/` — filled inside each lane worktree, merged back as evidence |
-| **90-status/** | Where things are | `HARNESS-FIELD-FINDINGS.md` (HF-001 …); later `E3-COMPARATIVE-RECORD.md`, `E3-EXECUTION-MODEL-RULING.md` |
+| **90-status/** | Where things are | **`E3-EXPERIMENT-LEDGER.md` (the map — read first)**; `HARNESS-FIELD-FINDINGS.md` (HF-001 …); later `E3-COMPARATIVE-RECORD.md`, `E3-EXECUTION-MODEL-RULING.md` |
 
 ## Reading order for a new session
 
 ```text
-1. This README
-2. 00-authority/FIB-H-DUAL-SWIM-LANE-E3-EXECUTION-EXPERIMENT-AUTHORITATIVE.md   (§8, §9, §23, §25 first)
-3. 00-authority/FIB-ADDENDUM-EMERGENT-ARCH-GATE-HARNESS-FIELD-TEST.md            (§2.4, §3)
-4. 20-plans-briefs/E3-DUAL-SWIM-LANE-EXECUTION-PLAN.md                          (§1 facts, §3 decisions, §4 Phase 0)
-5. 00-authority/E3-BASELINE-FREEZE.md                                           (the common problem definition)
+1. 90-status/E3-EXPERIMENT-LEDGER.md   (resume brief: where the experiment stands)
+2. This README
+3. 00-authority/FIB-H-DUAL-SWIM-LANE-E3-EXECUTION-EXPERIMENT-AUTHORITATIVE.md   (§8, §9, §23, §25 first)
+4. 00-authority/FIB-ADDENDUM-EMERGENT-ARCH-GATE-HARNESS-FIELD-TEST.md            (§2.4, §3)
+5. 20-plans-briefs/E3-DUAL-SWIM-LANE-EXECUTION-PLAN.md                          (§1 facts, §3 decisions, §4 Phase 0)
+6. 00-authority/E3-BASELINE-FREEZE.md                                           (the common problem definition)
    — a LANE session reads only what the contract cites; never this README's Phase-0 mechanics,
      never the other lane's folder, never `trees/feat/org-graph`.
 ```

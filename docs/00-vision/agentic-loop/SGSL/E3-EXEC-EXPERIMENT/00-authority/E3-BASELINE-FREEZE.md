@@ -2,7 +2,7 @@
 
 **FIB reference:** `FIB-H-DUAL-SWIM-LANE-E3-EXECUTION-EXPERIMENT-AUTHORITATIVE.md` §6 (Common Frozen Baseline), §7 (Isolation), §23 steps 0–1.
 **Plan step:** 0.2 (with 0.3, the real Lane 2 case, already opened).
-**Status:** DRAFTED 2026-09-14 for human acceptance at **H-1**. Not yet signed. `FREEZE_SHA` is assigned by the Phase 0 freeze commit (plan step 0.11) and is filled in then.
+**Status:** ACCEPTED at **H-1**, 2026-09-15. `FREEZE_SHA` is assigned by the Phase 0 freeze commit (plan step 0.11) and is filled in then.
 **Author:** planning session in `trees/feat/org-graph`.
 
 Every lane receives this record verbatim. A baseline correction discovered after execution begins is an experimental event, handled symmetrically (FIB §6).
@@ -115,4 +115,4 @@ The lanes derive the blast-radius map (FIB §11). The baseline asserts only what
 
 | Gate | Signed by | Date | Note |
 |---|---|---|---|
-| H-1 (baseline accepted as the common problem definition) | _(pending)_ | | |
+| H-1 (baseline accepted as the common problem definition) | human scope authority | 2026-09-15 | accepted verbatim; FREEZE_SHA and GitNexus indexed commit still to be filled at freeze |

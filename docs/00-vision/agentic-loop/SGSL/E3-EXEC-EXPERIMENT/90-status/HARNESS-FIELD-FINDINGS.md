@@ -30,4 +30,13 @@
 
 ---
 
-*HF-002 onward: appended at Phase 3 from `lanes/A/HARNESS-OBSERVATIONS.md` and `lanes/B/HARNESS-OBSERVATIONS.md`, each tagged with the lane that observed it and whether the same class appeared in the other lane (FIB §13).*
+## HF-002 — Governance gate density and assurance-ceremony overhead
+
+**Recorded:** 2026-09-15, pre-experiment (Phase 0 preparation), by the human scope authority. **Status:** PRESERVED / NON-BLOCKING; disposition: post-experiment harness-improvement candidate. Full record: [`HF-002 — Governance Gate Density and Assurance-Ceremony Overhead.md`](./HF-002%20%E2%80%94%20Governance%20Gate%20Density%20and%20Assurance-Ceremony%20Overhead.md).
+**Classification:** harness efficacy — friction (addendum §3.2 "creates excessive ceremony"); structural, not exemplar-local.
+**One line:** Phase 0 treats some *assurance* activities (baseline capture, bounded reconnaissance) as *authority* transitions requiring synchronous human stops; the working distinction is authority gates (human-only decisions) versus assurance gates (mechanically or independently verifiable), to be evaluated after the experiment against intervention metrics, spec churn, and which gates changed a substantive decision.
+**Effect on this experiment:** none by its own terms — it does not alter the frozen variable, lane packets, oracle, or gates mid-run. Like HF-001, it is pre-bifurcation evidence and is not attributed to either lane (addendum §3.1).
+
+---
+
+*HF-003 onward: appended at Phase 3 from `lanes/A/HARNESS-OBSERVATIONS.md` and `lanes/B/HARNESS-OBSERVATIONS.md`, each tagged with the lane that observed it and whether the same class appeared in the other lane (FIB §13).*
