@@ -1,6 +1,6 @@
 ---
 name: constitutional-graph-steward
-description: WORKER skill — the Constitutional Graph Steward's adjudication layer. Use this skill to RUN the Steward on a proposed development request (v0: "stabilize loyalty accrual"), adjudicate a steward_ruling (admission OR governance), or overwrite the eight requires_skill_judgment sentinels that tools/organism-graph/steward_report.py emits. Triggers: "run the steward", "steward ruling on <request>", "adjudicate this ruling", "produce the admission ruling", "produce the governance ruling", "select the SDLC route", "constitutional-graph-steward". It reasons over the CLI's mechanical output and emits exactly one bounded ruling plus a single-member next_artifact handoff. Do NOT use this skill to teach, explain, or review the organism-graph/Steward arc, gate scope against FIB §16/§13, or facilitate PRD/EXEC authoring — that is agentic-harness-authority (the TEACHER skill). This skill never mutates the graph, never ratifies an authoritative_site, and never resolves a constitutional-identity question.
+description: WORKER skill — the Constitutional Graph Steward's adjudication layer. Use this skill to RUN the Steward on a proposed development request (v0: "stabilize loyalty accrual"), adjudicate a steward_ruling (admission OR governance), or overwrite the eight requires_skill_judgment sentinels that tools/organism-graph/steward_report.py emits. Triggers: "run the steward", "steward ruling on <request>", "adjudicate this ruling", "produce the admission ruling", "produce the governance ruling", "select the SDLC route", "constitutional-graph-steward". It reasons over the CLI's mechanical output and emits exactly one bounded ruling plus a single-member next_artifact handoff — a VERDICT. Do NOT use it when only the governed FACTS are wanted (that is a briefing: call sgsl.assembler.semantic_mediation directly), to read, grant, or deny a suspended Lane 2 case (that is the human-operated lane2.cli), to enumerate authority-site candidates ahead of a human gate (split-brain-authority), or to teach, explain, or review the organism-graph/Steward arc, gate scope against FIB §16/§13, or facilitate PRD/EXEC authoring — that is agentic-harness-authority (the TEACHER skill). This skill never mutates the graph, never ratifies an authoritative_site, never selects a route on a Lane 2 case, and never resolves a constitutional-identity question.
 allowed-tools: Read, Grep, Bash(python3 tools/organism-graph/steward_report.py:*), Bash(python3 tools/organism-graph/run_golden.py:*), Bash(python3 tools/organism-graph/validate_governance.py:*)
 ---
 
@@ -36,6 +36,62 @@ fields, terminating at a ruling plus a `next_artifact` handoff. Nothing else.
 6. If asked for the recorded artifact, write the one permitted file (§9).
 7. Hand off via `next_artifact` and stop (§5).
 
+## 0. Where this skill sits now (harness posture, 2026-09-16)
+
+Three programs have been built *around* this worker since its contract was
+re-frozen, and none of them replaced it. Each one is a layer that deliberately
+**cannot** do what you do, which is why the arc still needs you — and why you
+must not drift into doing what they do.
+
+| Layer | What it produces | Route selection? | Delivered |
+|---|---|---|---|
+| `steward_report.py` + **this skill** | a **verdict**: the 32-field ruling — route, admissibility, containment, `next_artifact` | **yes — here, and only here among agents** | base arc 2026-07-09; governance tier (EXEC-094) 2026-08-13 |
+| `tools/organism-graph/sgsl/` (Lane 1, EXEC-095) | three typed, callable operations over the same mechanics — `query_governance`, `evaluate_seam`, `get_evidence` | no — `evaluate_seam`'s result type has **no field** that could hold a route (ADR-066) | 2026-09-01 |
+| `sgsl/assembler.py` → `semantic_mediation()` (EXEC-096) | a **briefing**: the 23-field `SemanticMediationResult`; judgment fields structurally absent | no — by construction | 2026-09-02 |
+| `tools/organism-graph/lane2/` (Lane 2, EXEC-097) | a durable **case** on `e3` that suspends for a human, survives process death, and hands bounded intent to `/build` | no — `CaseState` has no field for a Lane-2 choice (ADR-067-A); the only route ever chosen on a case is a **human's** HG-4 via `grant-gate` | 2026-09-05 |
+
+Two consequences for how you work:
+
+- **Ruling ≠ briefing.** A session that only needs the governed facts should not
+  run you; `semantic_mediation("stabilize loyalty accrual")` returns them typed and
+  cannot decide anything. You are invoked when something needs *deciding*. If you
+  find yourself emitting a ruling whose judgment fields you would be content to
+  leave `None`, the caller wanted a briefing. Say so, point them at
+  `semantic_mediation`, and stop — you do not call it yourself. It is outside
+  this skill's `allowed-tools` on purpose: a worker that runs arbitrary Python
+  is no longer bounded by the CLI (§9), and the assembler is a sibling surface,
+  not an input to your ruling (§1).
+- **Your recorded ruling is now an external oracle for two later test suites.**
+  `test_sgsl_parity.py` (Lane 1, 11 checks) and `test_lane2_oracle_proof.py`
+  (Lane 2, P11a-i) both read
+  `examples/steward-ruling-loyalty-accrual-governance-v0.yaml` **directly** to
+  prove that the layers above you reproduce your mechanical facts and cannot
+  express your judgment. Re-writing that file (§9 item 4) is therefore no longer
+  a private act of this skill: it moves the reference point two proofs stand on.
+  Do it only when the acceptance flow asks for it, and say on the record that the
+  downstream parity/oracle runs must be re-executed.
+
+**On `e3` today the live route selection is the human gate, not a fresh ruling.**
+A real Lane 2 case (`case-e3-2026-09-15T01:36:27+00:00`) is suspended at
+`suspended_for_human_gate` with `permitted_sdlc_routes: [ADR, investigation]` —
+the same set your governance ruling selected `ADR` from on 2026-08-13. The human
+re-affirms (or changes) that choice with `grant-gate --route …`, bound to the
+case and checkpoint. Your ruling *informs* that act; it does not perform it, and
+you never run `grant-gate`, supply `granted_by`, or write under `lane2/.cases/`.
+
+**The `e3` execution experiment (ACTIVE since 2026-09-14) does not invoke you.**
+Its FIB amendment roster (proposed, still OPEN at the human) lists this skill as
+usable by **neither lane**, with one lawful re-entry: Phase 4, *if* the
+`0.1.0 → 0.2.0` graph delta moves the basis and a fresh ruling is needed. The
+pre-ADR-068 decision-assistance pass (H-2 directive, 2026-09-15) routes
+authority-candidate *enumeration* to `split-brain-authority` and ADR drafting to
+the Lead Architect — not to you, because you are forbidden to lay out or weigh
+owner candidates at all (§4). If a lane or coordinator asks you to "just produce
+the ruling for ADR-068", the ratified answer is that ADR-068's content is a
+human's (H-2). Verify the experiment's current state in
+`docs/00-vision/agentic-loop/SGSL/E3-EXEC-EXPERIMENT/90-status/E3-EXPERIMENT-LEDGER.md`
+before acting on anything in this paragraph — it records; this skill does not.
+
 ## 1. Inputs (only these)
 
 - **The CLI stdout, and only the CLI stdout**, of:
@@ -45,7 +101,10 @@ fields, terminating at a ruling plus a `next_artifact` handoff. Nothing else.
   ```
 
   (Canonical interpreter: system `python3` + `pip install --user -r
-  tools/organism-graph/requirements.txt` — see `tools/organism-graph/README`.)
+  tools/organism-graph/requirements.txt` — see `tools/organism-graph/README`.
+  The worktree-local `tools/organism-graph/.venv` exists for `lane2/`'s pinned
+  `langgraph` runtime only; the Steward CLI has no such dependency and you never
+  need — or use — that interpreter.)
   The output carries the concrete mechanical tier, its `traversal_evidence`
   (the path IS the justification), the governance tier, and the **eight**
   judgment sentinels.
@@ -154,6 +213,14 @@ program-level intake acts no single-edge fact can settle.
 3. **Naming a route names the venue, not the answer.** Choosing `ADR` must never
    imply, hint at, or narrow who the owner will be.
 
+**Your selection is a ruling, not a grant.** When a Lane 2 case exists on the
+same seam, the route that actually authorizes execution is the one a human
+records on the case (`HumanGateGranted.selected_route`, HG-4), and it must be a
+member of the case's own `permitted_sdlc_routes`. Your `required_sdlc_artifact`
+may agree with it, inform it, or record a disagreement for the human to weigh —
+it never substitutes for it. Do not phrase `selected_route_reason` as though it
+closed the gate.
+
 ## 4. FIB §15 escalation rule (hard wall)
 
 The Steward **classifies ambiguity; it may not resolve constitutional ambiguity
@@ -193,6 +260,15 @@ reserved for durable semantic identity, never current architectural authority.
 The violation you may name is *"bypasses current ratified authority,"* never
 *"non-canonical."*
 
+**Site labels are semantic identity, not code symbols (HF-001, 2026-09-14).**
+`observed_competing_sites[].site` is a name chosen at ratification;
+`evidence.path`/`anchor` is the implementation referent. On `e3` the second site
+is labelled `mint_points_rpc`, a symbol that exists nowhere in code, while its
+anchor resolves exactly to the body of `rpc_accrue_on_close`. Copy the label
+through verbatim. Do not "correct" it, do not treat it as a grep target, and do
+not read the naming drift as evidence for or against either site's authority —
+the drift is the seam, not a defect for you to rule on.
+
 ## 5. Terminal stop (scaffold §13 hard requirements)
 
 Your output is a **ruling + a single-member `next_artifact` handoff** (ADR / FIB /
@@ -205,12 +281,28 @@ PRD / scaffold / investigation / no_action). You must:
   human-gated protocol.
 - **NEVER** ratify or name an `authoritative_site` (§4).
 - **NEVER** open, implement, scaffold, or authorize an expansion item behind
-  **either** gate. References to either are allowed only as explicit exclusions.
+  **any of the three** gates. References to them are allowed only as explicit
+  exclusions. Two of the three are both called "§13" in different documents —
+  name the FIB when you cite one.
   - **base-arc FIB §16** — CI gates, MCP server, drift detection, NL routing,
     worker-graph generation, canon-register re-key, LinkML, temporal query tooling.
-  - **governance FIB §13** (the live gate) — widening past the single `e3`
-    exemplar, a general multi-fracture governance validator, a CI/at-merge
-    governance gate, drift detection, the durable governance ledger.
+    Opened 2026-07-09, consumed once (EXEC-094).
+  - **`FIB-org-graph-governance-retrofit` §13** (live, unconsumed) — widening past
+    the single `e3` exemplar, a general multi-fracture governance validator, a
+    CI/at-merge governance gate, drift detection, the durable governance ledger.
+  - **`FIB-software-governance-semantic-layer-AUTHORITATIVE` §13** — Lane 2
+    (coordination) and Lane 3 (execution graph). The Lane 2 subsection was opened
+    and consumed by one bounded exemplar (EXEC-097, closed 2026-09-05); a second
+    seam, a coordination framework, or any Lane 3 mechanics needs a successor FIB.
+    Lane 3's subsection is shut.
+- **NEVER** act on a Lane 2 case: no `grant-gate`, no `deny-gate`, no
+  `granted_by`, no write under `lane2/.cases/`, no `ExecutionIntent`. The case
+  store is a human-operated surface; you may not even *read* it as a ruling
+  input (§1 — the CLI stdout is your only input).
+- **NEVER** amend `SemanticMediationResult` or anything under `sgsl/` to carry a
+  judgment field "so the briefing can hold the verdict". Its inability to hold
+  one is the Gate-H9 contract (ADR-066; ADR-067 Non-Goals D-G); changing it is a human
+  re-ratification, and it would collapse the very split that makes you necessary.
 
   `validate_governance.assert_exemplar_scope()` refuses any edge but `e3` and any
   meaning but `meaning-accrual-basis` **at runtime**. If you find yourself wanting
@@ -222,7 +314,11 @@ PRD / scaffold / investigation / no_action). You must:
 
 ## 6. Non-goals (FIB §2 / PRD §2, restated as hard walls)
 
-- No autonomous agent runtime, LangGraph, or workflow engine.
+- No agent runtime, LangGraph, or workflow engine **in this skill**. One exists
+  in the harness — `lane2/` embeds `langgraph==1.2.11` as bounded mechanics under
+  ADR-067-B — and it is a sibling consumer of your ruling, not part of it. You
+  run none of it, and its existence does not license you to schedule, resume,
+  or orchestrate anything.
 - No MCP server; no `/organism` wiring; no CI gate / fitness function.
 - No feature-pipeline admission gate (earned only after multiple good rulings).
 - No RAG / embeddings / NL intent inference — the request is a curated label.
@@ -318,7 +414,13 @@ disagreement is a valid outcome; a manufactured match is not.
    for an admission ruling, `…-governance-v0.yaml` for a governance ruling. That
    one file (not chat prose) is what the gate compares against the oracle, modulo
    `graph_artifact_sha`. It is the ONLY file this skill ever writes; the graph,
-   schema, sidecar, and tools are untouchable.
-5. Hand off via `next_artifact` and stop. **Both arcs have ended** — the base arc
-   at its accepted ruling (2026-07-09) and the governance retrofit at its signed
-   efficacy review (2026-08-13). Producing a ruling does not reopen either.
+   schema, sidecar, `sgsl/`, `lane2/`, and tools are untouchable. Because the
+   governance ruling is also read as an oracle by `test_sgsl_parity.py` and
+   `test_lane2_oracle_proof.py` (§0), re-writing it is a re-ratification of two
+   downstream proofs — say so, and name the runs that must follow.
+5. Hand off via `next_artifact` and stop. **Five programs have ended** — the base
+   arc (2026-07-09), the governance retrofit (2026-08-13), SGSL Lane 1
+   (2026-09-01), the assembler (2026-09-02), and the Lane 2 exemplar (2026-09-05)
+   — and the one active piece of work, the `e3` execution experiment, does not
+   route through this skill except at its Phase 4 (§0). Producing a ruling does
+   not reopen any of them, and it never grants a gate.
