@@ -4,6 +4,7 @@ This reference owns the **anatomy of the split-brain / semantic-crack disease**:
 
 ## Table of Contents
 1. Origin & Anatomy
+1a. Decay Genealogy — the six origin mechanisms and the missing-control class (from the ratified Loyalty RCA)
 2. The Ten Fracture Types (canonical, from SIGP §8)
 3. Concrete Manifestations Observed
 4. Legacy Artifact Catalog (remediation targets)
@@ -26,6 +27,39 @@ The disease is **accreted debt from feature-first development**, not a single ba
 **The decisive framing:** *"most issues are semantic, not computational"* — the arithmetic is usually right; the **labels lie** about authority, provenance, or completeness. *"audit shows mislabeling is primary failure; numbers are correct but misleading; user interpretation is the real risk."* (`DECISION-CONSOLIDATION.md` §1, D6)
 
 **Why split-brains hide:** they present under one name. Two numbers measuring different things share a label on screen, so the divergence is invisible until an operator acts on the wrong one. The system was modeled player-first; reality (anonymous grind, table-anchored cash) forced a parallel store (`table_buyin_telemetry`) that then drifted into *"shadow ledger behavior"* (`DECISION-CONSOLIDATION.md` D4).
+
+---
+
+## 1a. Decay Genealogy — How a Fracture Comes to Be
+
+The ten types in §2 say **what** a fracture is. They do not say **how** it got there, and a cure that ignores origin tends to add one more site to the pile. The origin axis comes from `docs/issues/loyalty-split-brain/LOYALTY-DECAY-GENEALOGY-RCA.md` (2026-07-17; **ratified as observations 2026-08-12**, a bounded act under ADR-065 that establishes what was seen and expressly not who owns the meaning). Read that file, not this summary, whenever a Loyalty fact is at stake — it carries the ratification record and the evidence appendix by migration and line. This section carries only what generalizes to any domain.
+
+**The RCA's one-paragraph verdict, generalized:** a bounded context rarely fails from a bad design; it fails from an *unenforced* one. It is coherent about the thing it truly owns (a ledger with real controls) and merely hopeful about everything derived from it (a balance, a theo, a settlement), each protected only by prose. Every later pressure is then answered by *adding a second place to compute or settle the fact*, with "reconcile it back to the owner" as the standing deferral — and because no conserving invariant sits across the sites, nothing ever notices them disagreeing. Root cause, stated once: **point-of-need authority accretion under a missing-control substrate.** *"The organism grew a second mouth at every point of need without ever deciding which mouth swallows."*
+
+### The six origin mechanisms (frequency over 28 Loyalty fractures)
+
+| Mechanism | Role in the disease | The tell |
+|---|---|---|
+| **MISSING-CONTROL** (~20) | The **substrate** — the "why-uncaught" for nearly every fracture | an invariant asserted in prose, a schema comment, or a DoD with no constraint / trigger / contract test / fitness function behind it |
+| **SHORTCUT** (16) | **Origin engine #1** | default-to-zero, inline copy of a formula, fire-and-forget with a swallowed catch, un-locked `+=`, a detector that is DDL-only and never wired |
+| **DUPLICATION** (14) | **Origin engine #2** | a second computation or vocabulary added without retiring the first — cache beside ledger, N snapshot constructors, a forked estimate formula, two names for one reason |
+| **DESIGN-GAP** (9) | **Genesis condition** | a model shipped unspecified — reversal/correction, gaming-day, fact class, SRL binding, cross-context write ownership |
+| **LATER-ADDITION** (5) | Low count, **highest concentration of S4** | a feature bolted on months after the core loop that fails to inherit its pin-at-event discipline (Loyalty: the whole ADR-039 cluster) |
+| **CROSS-CONTEXT-LEAK** (3–4) | Low count, hardest to cure | one context creates, writes, or corrects another's authority state (crosses SRM ownership) |
+
+Reading: the disease is *born* as design-gaps, *grows* by shortcut + duplication, and *survives* on the missing-control vacuum; later-addition and cross-context-leak are rare but produce the load-bearing damage. When classifying, name the §2 type **and** the origin mechanism — the pair predicts the cure. A DUPLICATION over MISSING-CONTROL wants single-formula-owner plus an enforcing artifact; a SHORTCUT bridging a legitimate boundary wants the transactional outbox, not a bigger transaction; a DESIGN-GAP wants an SRL admission before any code.
+
+### The missing-control class (what would have prevented all of it)
+
+1. **A single named owner per derived fact**, declared *and subordinated* — new sites consume the owner, never recompute.
+2. **A conserving invariant with an enforcing artifact** — generated column or trigger, shared golden vectors across languages, a reconciliation test, a recurring sweep. *Prose is not a control.*
+3. **A state representation that makes a violation visible** rather than on-disk-identical to success — a `settlement_state`, a discrepancy view promoted to a gate.
+
+This is the fitness-function / policy-as-code posture the org-graph arc defers behind its expansion gates; the genealogy is the empirical case for it.
+
+### The genealogical method (reusable)
+
+Four evidence streams, run in parallel and then reconciled against the fracture register and the graph encoding: (1) the **as-designed baseline** — what was coherent *and enforced* at birth vs coherent only in prose; (2) the **migration decision timeline** — every migration is a dated decision, and the inflections where coherence was lost are legible as a table; (3) **fracture → origin mapping** with mechanism frequency; (4) **deep RCA on the two worst fractures**, looking for the spatial/temporal pair (the same value computed in N places; the same value settled in a different transaction than the event that produced it). Two boundary rules carry over: a genealogy is a **discovery** artifact and the graph is an **admission-control** artifact — complementary, never substitutes (RCA §6); and a ratified genealogy ratifies *observations only* — it never assigns an `authoritative_site`, and quoting it as if it did breaches the ADR-065 firewall (RCA Ratification Record).
 
 ---
 
@@ -127,3 +161,5 @@ These are the canonical worked examples — use them as recognition templates.
 8. *"Activity is not drop. Removal is not amount. Estimated is not final. Posted is not final. Complete inputs do not upgrade custody status."* — `TABLE_INVENTORY_ACCOUNTING_UBIQUITOUS_LANGUAGE_BASELINE.md`
 9. *"The system does not have a single 'financial truth.' It has: authoritative truth (ledger) and operational truth (observation). These must coexist — but never be confused."* — `FACT-AUTHORITY-MATRX-FIN-DOMAIN.md` §10
 10. *"Surface the fracture. Do not worship the fracture."* — SIGP §15
+11. *"The organism grew a second mouth at every point of need — without ever deciding which mouth swallows, and under no invariant that would notice the two disagreeing."* — `LOYALTY-DECAY-GENEALOGY-RCA.md` §4
+12. *"Prose is not a control."* — `LOYALTY-DECAY-GENEALOGY-RCA.md` §7

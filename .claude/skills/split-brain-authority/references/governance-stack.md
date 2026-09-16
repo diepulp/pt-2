@@ -24,6 +24,8 @@ This reference owns the **governance layers that now contain the split-brain dis
 
 **Notable asymmetry to remember:** the detection and meaning/ownership layers (SIGP findings, SRL, SRM) have reached canonical/active status, but the *front-door prevention* layer (FCTSS + ADR-058) is still **Proposed**. The gate that detects existing split-brain is live; the gate that prevents new split-brain at intake is not yet ratified.
 
+**A fifth mechanism, outside this table by design.** The org-graph harness (`agentic-harness-authority`) consumes SIGP's diagnoses as graph fracture nodes and can re-check, brief on, and carry one of them (`e3`) to a human decision. It never detects, classifies, or rates a fracture, so it is not a layer of this stack; it is a downstream consumer of the SIGP layer. SKILL.md § "The Org-Graph Harness" has the four-layer summary and the ADR-065 vocabulary bridge.
+
 ---
 
 ## 2. The Interlock
@@ -93,9 +95,9 @@ The two exemplar cures plug into this: TIA's SIGP-002 review → Canonicalizatio
 
 ---
 
-## 5. The ADR Spine (052–061)
+## 5. The ADR Spine (052–061 cures; 064–067 harness boundaries)
 
-The decisions that froze the two cures. Route conformance questions to the domain skills; this is the index.
+The decisions that froze the two cures, plus the four that bound the org-graph harness that now consumes this skill's diagnoses. Route conformance questions to the domain skills; this is the index.
 
 **Financial (route to `financial-model-authority`):**
 - ADR-052 Financial Fact Model (dual-layer: Class A ledger / Class B operational)
@@ -110,6 +112,13 @@ The decisions that froze the two cures. Route conformance questions to the domai
 - ADR-059 Ownership & Formula (single formula owner; three-result-state model; canonical DTO)
 - ADR-060 Drop Taxonomy & Naming (approved/deprecated/forbidden vocabulary; `source_authority` correction)
 - ADR-061 Session-Scope Aggregation (session window not gaming-day; null-SUM semantics; no COALESCE)
+
+**Org-graph harness (route to `agentic-harness-authority`; all Accepted):**
+- ADR-064 Governance Ruling Schema Re-freeze (v0.1.0, 31 required fields; narrows `human_decision_required` to three named triggers) — ⚠ the number is collided with an unrelated *loyalty-printing browser-pilot transport exception* ADR-064; cite by title
+- ADR-065 Observed-vs-Ratified Authority Firewall (`observation_status` ⟂ `authority_status`; at most one active ratified `authoritative_site` per `(meaning, authority_scope)`; retires "canonical author")
+- ADR-066 SGSL Interface Responsibility & Judgment Boundary (a semantic layer may expose/compose/normalize/type/bound; never choose/ratify/reinterpret/invent/promote/mutate — `evaluate_seam` checks, never selects)
+- ADR-067 A–D Lane 2 Coordination Boundary (coordinates, never decides; checkpoint is a cache with a stated basis; a human grant is the only route authorization; convergence is over obligations, never results)
+- ADR-068 (pending, human decision H-2) — the `e3` theo `authoritative_site` and its relation to ADR-039 D3; decision-only, seam-level
 
 Frozen ADRs are **superseded via new ADRs, never silently patched.**
 
@@ -128,6 +137,8 @@ Frozen ADRs are **superseded via new ADRs, never silently patched.**
 | SIGP-001 review | Active (findings classified, dispositions assigned) |
 | SIGP-002 review | S4, Risk Registered |
 | ADR-059 / 060 / 061 | Accepted (2026-05-29) |
+| ADR-064 (ruling re-freeze) / 065 / 066 / 067 | Accepted (2026-08-13 → 2026-09-05) |
+| ADR-068 (`e3` theo owner) | Pending — human decision H-2 |
 
 ---
 
