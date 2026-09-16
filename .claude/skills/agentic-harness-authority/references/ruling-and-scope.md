@@ -109,9 +109,12 @@ Human-accepted 2026-08-13 (`docs/.../90-status/PRD-094-efficacy-review.md`). Bli
 | `run_golden.py` | **12/12** (was 11/11) |
 | `test_steward_report.py` | **7/7** (was 6/6) |
 | `test_governance_binding.py` | **8/8** (new) |
-| `test_validate_regression.py` | GREEN |
+| `test_validate_regression.py` | GREEN (2/2) |
+| `test_sgsl_parity.py` (EXEC-095) | **11/11** |
+| `test_sgsl_assembler.py` (EXEC-096) | **10/10** |
+| **Lane 2 gates (EXEC-097)** — `verify_lane2_script_tests.py` (O-2 guard) · 11 `test_lane2_*.py` · `verify_requirements_delta.py` · `verify_lane2_runtime_pin.py` (7/7) · containment comparison · sgsl-regression ×5 under system `python3` · EXEC-097 validator | **all exit 0** under `tools/organism-graph/.venv/bin/python`, one module at a time |
 
-If a session cites 11/11 or 6/6 as the target, it is reading a superseded record. The 9 review obligations are **standing, not failures** — they are C2.4 semantic-support items that were discharged by the human at the WS8 gate and re-emit every run by design.
+If a session cites 11/11 or 6/6 as the *golden/steward-report* target, it is reading a superseded record. The 9 review obligations are **standing, not failures** — they are C2.4 semantic-support items that were discharged by the human at the WS8 gate and re-emit every run by design. **For anything under Lane 2, the evidence is the canonical runner's exit code — a pytest pass count is inadmissible**, and `python3 test_lane2_*.py` is a double false green (glob runs one file; system `python3` has no `langgraph`, so a pytest-idiom module defines tests and never calls them).
 
 ## Frozen build decision — D1 = Option A
 
@@ -129,7 +132,7 @@ References to any are allowed **only as explicit exclusions**. Nothing may be op
 |---|---|---|---|
 | Gates | base-arc CI/tooling/inference items | governance-validator/ledger/multi-fracture items | Lane 2 (coordination) / Lane 3 (execution) |
 | Opened | 2026-07-09 | 2026-08-12 | 2026-08-17, corrected 2026-08-29 |
-| Consumed | once, by EXEC-094 | not yet | **Lane 2: entered 2026-09-02** via ratified `FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE` (one `e3` exemplar only). **Lane 3: not yet** |
+| Consumed | once, by EXEC-094 | not yet | **Lane 2: entered 2026-09-02** via ratified `FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE` and **consumed by EXEC-097 (closed 2026-09-05)** — one `e3` exemplar, arc STOPS. **Lane 3: not yet** |
 
 ### Base-arc FIB §16 — opened 2026-07-09, consumed once (by EXEC-094)
 
@@ -150,18 +153,46 @@ References to any are allowed **only as explicit exclusions**. Nothing may be op
 
 EXEC-094's own ruling carries a containment rule forbidding its use as licence to open any of these.
 
-### SGSL FIB's own §13 — the LIVE gate, unlocked-eligible but not opened
+### SGSL FIB's own §13 — split: Lane 2 opened and consumed, Lane 3 shut
 
-- Lane 2: the coordination plane / case blackboard / capability selection across multiple SGSL calls
-- Lane 3: the execution graph
-- Any capability that would let a caller (agent or otherwise) select among `permitted_sdlc_routes` rather than merely read the set — this is ADR-066's boundary, not a separate rule, but it recurs here because Lane 2 is exactly where the temptation to cross it lives
+- Lane 2: the coordination plane / case blackboard / capability selection across multiple SGSL calls — **delivered as one bounded exemplar by EXEC-097**
+- Lane 3: the execution graph — **still gated**
+- Any capability that would let a caller (agent or otherwise) select among `permitted_sdlc_routes` rather than merely read the set — this is ADR-066's boundary, not a separate rule, and Lane 2 honoured it structurally: `CaseState` has no field for a Lane-2 choice, and the only lawful selection for `e3` is a human's HG-4 through `grant-gate`
 - Widening `evaluate_seam`/`query_governance`/`get_evidence` beyond the single `e3` seam
 
-WS_EFFICACY accepting the Lane-1 exemplar pair against P1–P6 satisfies the SGSL FIB's own named unlocking condition for this gate's *eligibility* — it does not authorize a directive to enter it. The semantic-mediation assembler is a **prerequisite** for Lane 2, named by its own directive, and that directive is explicit that it authorizes nothing beyond itself.
+WS_EFFICACY accepting the Lane-1 exemplar pair against P1–P6 satisfied the SGSL FIB's own named unlocking condition for this gate's *eligibility* — it did not authorize a directive to enter it. The semantic-mediation assembler was a **prerequisite** for Lane 2, named by its own directive, and that directive was explicit that it authorized nothing beyond itself.
 
 **That prerequisite was DELIVERED (EXEC-096, closed 2026-09-02, build `62bfaf22`), and the Lane 2 subsection was then OPENED the same day** by human ratification of `FIB-H-LANE-2-E3-COORDINATION-001-AUTHORITATIVE`. The sequence matters and is worth stating precisely, because the shortcut through it still sounds correct: *the assembler exists, so Lane 2's blocker is gone, so Lane 2 may start.* That reasoning was wrong then and remains wrong as a rule — satisfying a prerequisite makes a gate **eligible**, never authorized. What opened this one was the ratified FIB, an independent human act, which also explicitly accepted the distinction between *embedding the OSS library as bounded mechanics* (authorized, one exemplar) and *adopting a LangGraph-style orchestration platform* (still deferred, an expansion trigger).
 
-**Lane 3's subsection is still shut**, and the same rule applies to it verbatim. Nothing about Lane 2's opening bears on it.
+**EXEC-097 then consumed the opening and closed 2026-09-05 with the disposition STOP HERE.** What remains an expansion trigger *after* Lane 2, each needing a successor FIB or an amendment — never an inference from the exemplar having worked:
+- a second seam (`assert_exemplar_scope()` refuses any edge but `e3` at runtime; widening means opening a gate, never editing the guard)
+- a reusable coordination framework, a capability registry, a rule engine, a router, a policy DSL (P11a-ii counted 124 defined constructs against 112 exercised — the smallness predicate is sensitive to two lines)
+- cross-case scheduling, distributed coordinators, any concurrency-safety claim (not exercised)
+- adopting the LangGraph Platform/Server, its client SDK, a hosted control plane, or LangSmith coupling (denied, ADR-067-B §2.3)
+- any Lane 3 responsibility inside Lane 2 (workstream execution, retry/resume mechanics, execution-specific gates)
+- an SRM entry, migration, RLS policy, or UI surface for the case store — or any operator surface beyond the three-command CLI
+- amending the Lane 1 envelope from Lane 2 (ADR-067-D §4.4) or minting a digest / snapshot identity locally (SEC C4)
+
+**Lane 3's subsection is still shut**, and the same rule applies to it verbatim. Nothing about Lane 2's opening *or completion* bears on it. `LANE-2/30-reference/LANE-3-DIRECTION-PROVISIONAL.md` is direction only; the experiment's Phase 4 ruling (thin / detailed / hybrid) is what will shape a Lane 3 directive, if one is written.
+
+## The Lane 2 / ADR-067 coordination boundary (teacher altitude — mechanism lives in `delt-python-harness/references/`)
+
+**ADR-067** (`docs/80-adrs/ADR-067-lane-2-coordination-boundary.md`, Accepted 2026-09-02, owner Human; cite as `ADR-067-A §1.3`, never a bare section) was pre-fired as **REQUIRED** by the Lane 2 FIB §J because the generic pipeline's "ADR (if needed)" gate had already failed once in this family — PRD-095 drifted straight to PRD and a human caught it. It defines no schema, field list, persistence placement, or package layout; those are PRD/EXEC content.
+
+| Sub-decision | What it freezes | The structural form it took |
+|---|---|---|
+| **-A Coordination authority** | Lawful verbs *expose · compose · order · bound*; forbidden *choose · ratify · reinterpret · invent · promote · mutate* (§1.1). Four structural negatives (§1.2). Four field-authority classes, exactly one per leaf (§1.3). Humans pass gates (§1.5) | no route field in `CaseState`; one `RouteAuthorization` constructor; `converge()` cannot take `ExecutionResult`; deep-immutable projection; 22 assignments enforced at the write path |
+| **-B Runtime and reopening** | Embedded OSS library only; Platform/Server/LangSmith denied. Documentation-authority rule (§2.3). Exact pin as evidentiary baseline (§2.4). Comparative re-examination trigger (§2.8) | `langgraph==1.2.11` + `checkpoint-sqlite==3.1.1`; context7 on the OSS surface, in-phase, or "probe-only"; GATE_R6 fired §2.8 and narrowed the rationale to R3/R4/R5 |
+| **-C Execution boundary** | Convergence hands bounded intent to execution without absorbing execution's responsibilities | `ExecutionIntent` as a handoff document in `lane2/.handoff/`; `/build` consumes; cycle 2 ran on a different adapter with zero coordination change (P9) |
+| **-D Durable semantic identity** | No Lane 2 artifact amends the Lane 1 contract (§4.4). Freshness, not digests, for v0 (§4.5) | `ImmutableProjection` on the Lane 2 side; resume/gate/proof each re-run `semantic_mediation`, compare, invalidate, then progress; a stale grant is `superseded: true` and cannot construct `HumanGateGranted` |
+
+**Threats and controls (`SEC-NOTE-LANE-2-CONTROL-PLANE`, one line each — name the SEC note; these C-numbers collide with the retrofit's):** T1 checkpoint becomes a shadow governance DB (*drift, not attack — highest likelihood*) / C1 checkpoint is a cache · T2 forged or replayed gate decision / C2 bound to case **and** checkpoint · T3 unbounded write authority / C3 per-field authority enforced, not documented · T4 stale basis undetectable / C4 basis re-established on resume, no local digests · T5 authority capture via `CaseState` / C5 structural absence · T6 accidental second SGSL / C6 `semantic_mediation()` sole intake · T7 execution success mistaken for resolution / C7 convergence is a governance predicate · T8 filesystem-layering rule widened / C8 placement outside `sgsl/`.
+
+**The proof oracle was frozen before the PRD** (`LANE-2/00-authority/LANE-2-E3-PROOF-ORACLE.md`, 2026-09-02): 12 predicates, 14 checks, every one naming an artifact or observation *outside* the build; **P11a-i / P11a-ii / P11b non-discretionary**; amendment rule 3 permits widening only. Admissibility: a pytest pass count is inadmissible (SGSL modules *return* failure lists — 19/19 green under pytest at RED 10/11 under the runner); a predicate discharged solely by a Lane 2 test passing is inadmissible. The 14 checks with falsifiers are in `delt-python-harness/references/ORACLE-CHECKS.md`.
+
+**Three human gates, three kinds of act.** GATE_L2_H1 ratified the four human-only leaves *individually* (a container with mixed-authority members cannot be ratified as one class). GATE_R6 was a *comparative re-examination* that re-opened a ratified selection — interpretation belongs to this skill, disposition to a human, the builder skill supplies only pin evidence. WS_EFFICACY re-derived every claim at the gate and confirmed the oracle was **not narrowed** (one commit since freeze, zero diff); the human ruled F-1 (accept R10-1's reading of P10) and F-2 (delete the dead accessor) and wrote **STOP HERE**.
+
+**Source files:** `docs/10-prd/PRD-096-lane-2-control-plane-e3-exemplar.md` (AC-1..AC-21; Appendix C), `docs/21-exec-spec/EXEC-097-lane-2-control-plane-e3-exemplar.md` (DEC-097-1..13, V-1..V-5), `SGSL/LANE-2/90-status/EXEC-097-PRECIS.md` (start here), `LANE-2-E3-ORACLE-PROOF-RUN.md`, `LANE-2-E3-EFFICACY-REVIEW.md`, `tools/organism-graph/lane2/`.
 
 ## The SGSL / ADR-066 judgment boundary and Gate H9
 

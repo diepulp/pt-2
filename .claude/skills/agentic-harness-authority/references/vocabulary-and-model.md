@@ -22,6 +22,21 @@ This is the #1 thing that stalled prior sessions. Several authoritative-looking 
 | "canonical author" | casual usage | **ratified `authoritative_site`** + `authority_status` + `authority_scope` (ADR-065 reserves "canonical" for semantic identity) |
 | assuming all 5 `get_evidence` `claim_type` namespaces are pre-existing field names | shipped Lane-1 docstrings (original wording, corrected post-ratification) | only **2 of 5** are: `invariant_id`, `edge_id`. `rule_id`/`control_id`/`finding_id` are **new labels** over differently-named existing fields (`decision_id`/`posture`/`site`) |
 | "§13" without naming the FIB | casual usage after EXEC-095 | `FIB-org-graph-governance-retrofit` §13 and `FIB-software-governance-semantic-layer-AUTHORITATIVE` §13 are unrelated gates in unrelated documents — always name the FIB |
+| "Lane 2 is open / being worked / in flight" | this skill and memory before 2026-09-05 | **CLOSED 2026-09-05** (EXEC-097, WS_EFFICACY GRANTED, STOP HERE). The *active* arc is the post-Lane-2 `e3` execution experiment, blocked on ADR-068 |
+| "EXEC-096" for the Lane 2 spec | the collided counters | **EXEC-097** — EXEC-096 is the closed assembler arc; PRD-096 pairs with EXEC-097 |
+| "C1–C8" without naming the SEC note | casual usage after EXEC-097 | Lane 2's `SEC-NOTE-LANE-2-CONTROL-PLANE` C1–C8 and the retrofit's `SEC-NOTE-ORG-GRAPH-RETROFIT` C2/C5/C6/C8/C9 are unrelated control sets — name the note |
+| "the runtime was chosen for fork/replay" | `LANE-2-LANGGRAPH-OSS-EVIDENCE-PACKET.md` §7, pre-GATE_R6 prose | **superseded by GATE_R6**: E3-R6 not load-bearing; selection survives on R3/R4/R5 + narrowness. WS10 cites R6, not the packet |
+| "the tests are green" / a pytest count as evidence | any Lane 2 record | **inadmissible** — the canonical script runner's **exit code** is the evidence; SGSL modules report 19/19 green under pytest while RED 10/11 under the runner |
+| `python3 test_lane2_*.py` | shell habit | **double false green** — the glob makes Python run only the first file, and system `python3` has no `langgraph`. Use `./.venv/bin/python <module>.py`, one at a time |
+| "the checkpoint is the authority" / "read the route from the persisted case" | resume-path drift (SEC T1) | the checkpoint is a **cache with a stated basis**; every governance-dependent act re-runs `semantic_mediation` first (ADR-067-D §4.5) |
+| `granted_by` from `$USER` / `getlogin()` / git identity | helpful-default instinct | an **explicit operator argument** (DEC-097-10); attribution, not non-repudiation; deriving it silently invalidates HG-2 |
+| "`update_state` was rejected" as a blanket verdict | Phase 7 prose | rejected on a **suspended** thread (drops the pending interrupt, can vanish a grant — FINDING 3); **lawful at END** as the one persistence path past the gate (FINDING 4). The verdict was re-probed under the new precondition, not inherited |
+| "the build succeeded, so the case is closed" | execution-centric instinct (SEC T7) | success moves the case to **`awaiting_post_build_proof`**; `closed` requires governed resolution on the *current* basis |
+| `mint_points_rpc` is a function / RPC / symbol | the graph's `e3.observed_competing_sites[1].site` label | it exists **nowhere in code** (HF-001). The evidence anchor resolves to `rpc_accrue_on_close` (`20260318131945_snapshot_rounding_policy.sql:270-276`). `site` is semantic identity; `evidence.path/anchor` is the implementation referent. Do not edit the label |
+| "the envelope carries digests" / "compare `graph_artifact_sha`" | conflating the ruling with the envelope | the **ruling** carries five digests; the **envelope** carries version strings only. Freshness (re-run and compare) is the ruled v0 answer; Lane 2 may not mint digests |
+| "the graph is at 0.2.0" | the Lane 2 proof run | the moved basis was a **loader-path injection over an alternate sidecar**; the live graph is still **`0.1.0`**. The real `0.1.0 → 0.2.0` delta is the experiment's Phase 4, not done |
+| `D-R8` | Lane 2 FIB | a **dangling label** — no referent; do not cite it as a decision |
+| "agentic-harness-authority builds Lane 2" | executor confusion | every EXEC-097 workstream's `executor` is **`delt-python-harness`**; this skill is Stage-1 design authority and preparer-only on human gates |
 
 `ORG-GRAPH-CARD-TO-GRAPH-MAPPING-001 §1` is the **sole ID authority** for join keys. Shared IDs are pinned to as-built ids (`loyalty-service`, `e3`, `meaning-accrual-basis`).
 
@@ -68,6 +83,30 @@ For `e3` today: `observation_status: ratified`, `authority_status: contested`, `
 
 **`control_coverage` has no `controlled` or `satisfied` member.** The vocabulary structurally cannot claim an invariant is controlled (SEC threat T2, false-control recursion). If a session wants to record that something *is* controlled, that is a vocabulary extension and it is gated.
 
+## Coordination vocabulary (EXEC-097, `tools/organism-graph/lane2/contract.py`)
+
+Own these so a session reads Lane 2 by its *types*, not its runtime values — oracle P6 is literally "read the `CaseState` type." The 22-row field table is `delt-python-harness/references/FIELD-AUTHORITY.md`; this is the conceptual layer above it.
+
+| Term | What it is | The rule that makes it safe |
+|---|---|---|
+| `CaseState` | the one durable case record — 17 top-level fields, **sealed after construction** | has **no** field for a Lane-2-selected route, no ranking over competing sites, no merged "is it settled?" value — absent, not nullable |
+| `ImmutableProjection` | the deep-immutable, fully-typed view of the Lane 1 `SemanticMediationResult` stored as `sgsl_projection` | written only by intake or revalidation; never re-shaped, normalized, or re-derived by Lane 2 (a two-field extraction *is* a re-shape, which is why `sgsl_basis` is classed *derived*) |
+| `SgslBasis` | `{graph_version, ruling_schema_version}` — both nullable upstream | the whole of what identifies "the governed state this reasoning was based on"; no digest exists |
+| `RevalidationLogEntry[]` | append-only Lane 2 metadata *about* each `semantic_mediation` call: basis observed, divergence detected, invalidations emitted | written only by `semantic_boundary.py` |
+| `CapabilityFinding[]` | one entry per `(capability_id, finding_id)`, per-branch producer identity `site_observer@<site>` | merge = **union, no cross-capability dedup** — two capabilities agreeing is information |
+| `ContradictionMark` | a property *of the set* of findings, computed by the join | **never resolved by Lane 2**; blocks convergence until a current grant adjudicates it |
+| `HumanGateDecision` | one immutable record per gate act; six leaves — HG-1 `decision`, HG-2 `granted_by`, HG-3 `rationale`, HG-4 `selected_route` (human-only) + `granted_at`, `bound_checkpoint_id` (capability-produced) | bound to `case_id` **and** the checkpoint the human was shown; the capability *assembles*, the human *authors* |
+| `RouteAuthorization` = `HumanGateGranted` | the only constructor for a route | constructible solely from a grant whose bound basis is still current; a superseded grant stays readable but cannot build one |
+| `Eligibility` | `eligible` \| `blocked{unsatisfied_predicate}` | a bare `blocked` with no named predicate is a defect |
+| `Obligation` / `Convergence` | for `e3`: `human_route_authorized`, `contradictions_adjudicated` → `{converged, unsatisfied_obligations[]}` | `converge()` takes `(CaseState, tuple[Obligation, ...])` and **cannot accept `ExecutionResult`** |
+| `ExecutionIntent` | `intent_ref, case_id, basis_ref, route_authorization, scope=e3, obligations_at_convergence` — a handoff document in `lane2/.handoff/` | carries a `RouteAuthorization`, never a free route field; replaceable adapter (P9) |
+| `ExecutionResult` | written only by the build adapter | its `status` is read at exactly one site, as a term of *no* status rule |
+| `PostBuildProof` / `Invalidation` | the governed-resolution check on the **current** basis; three invalidation kinds — a *claim*, an *evidence dependency*, a *remediation assumption* | marks are additive, never destructive; the proof marks the contradiction, never the grant |
+| `CaseStatus` | `open · suspended_for_human_gate · converged · executing · awaiting_post_build_proof · closed · reopened` | `closed` requires governed resolution, never execution success; `closed` appears exactly once in a lineage |
+| `EXEMPLAR_SEAM_ID` / `assert_exemplar_scope()` | `"e3"`, refused for anything else at runtime | widening = opening a gate, never editing the guard |
+
+**Four authority classes (ADR-067-A §1.3):** *SGSL-projected* · *capability-produced* · *deterministically derived* · *human-only*. Exactly one per **leaf**. The provenance test: a pure function over existing state is derived; new information from a clock, the runtime, a tool, or a human is produced by a named authority. **Threats T1–T8 / controls C1–C8** belong to `SEC-NOTE-LANE-2-CONTROL-PLANE` — always name it.
+
 ## Temporal fields (R2 — bi-temporal supersession)
 
 `ratified_by`, `valid_from`, `superseded_by`, `invalidated_by`. Corrections **preserve history — invalidate, never delete.** Fields are adopted in v0; temporal *query tooling* is §16-deferred.
@@ -97,6 +136,8 @@ Each returns a `result` plus `traversal_evidence` (the path *is* the justificati
 - **RS→Loyalty accrual is edge `e3`** — the deep exemplar *within* the full mirror. `from: loyalty-service` (consumer) → `to: rating-slip-service` (producer). Regulation absent, recovery-owner null, authorship contested (modeled `disputed` / `split_brain_fracture`).
 - **`e3` also carries the sole `governance_binding` block** (EXEC-094 WS1) — one nested block on `$defs/edge`, which is `additionalProperties: false`, so this required a graph-schema amendment (DEC-094-1). No other edge has one, and `validate_governance.assert_exemplar_scope()` refuses any other edge at runtime.
 - Arrow convention: `consumes` points **consumer→producer**; data flows **producer→consumer** (RatingSlip → Loyalty). Do not flip it.
+- **The live graph is still `0.1.0`** (sidecar sha `d0af404f…` at the E3 baseline freeze). The `0.2.0` basis seen in the Lane 2 proof run was a *real* Lane 1 call over an *alternate sidecar copy* injected at the loader path — a moved basis for the test, not a ratified delta. The ratified `0.1.0 → 0.2.0` delta is the experiment's Phase 4 and does not exist yet.
+- **`e3`'s two competing sites are labels, not symbols** (HF-001): `rpc_close_rating_slip` resolves by name and anchor; `mint_points_rpc` resolves *only* by anchor, to `rpc_accrue_on_close`. Treat `site` as ratified semantic identity and `evidence.path/anchor` as the implementation referent that survives naming drift.
 
 ## Memory layering (R10)
 
