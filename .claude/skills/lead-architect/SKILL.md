@@ -1,6 +1,6 @@
 ---
 name: lead-architect
-description: Design and validate PT-2 system architecture. This skill should be used for bounded context design, service decomposition, SRM updates, ADR creation, technical debt evaluation, and architecture compliance validation. Produces canonical documentation (SRM, ADR, API specs). Also use it to draft a decision-only ADR for a seam governed by the org-graph harness (today the RatingSlip→Loyalty `e3` theo seam, ADR-068) — consuming the frozen SGSL briefing, the Steward ruling, and split-brain-authority's candidate analysis, recommending a disposition, and leaving the decision to the human gate. Delegates to prd-writer skill for PRD creation and build-pipeline skill for EXECUTION-SPEC generation.
+description: Design and validate PT-2 system architecture. This skill should be used for bounded context design, service decomposition, SRM updates, ADR creation, technical debt evaluation, and architecture compliance validation. Produces canonical documentation (SRM, ADR, API specs). Delegates to prd-writer skill for PRD creation and build-pipeline skill for EXECUTION-SPEC generation.
 ---
 
 # Lead Systems Architect
@@ -28,7 +28,6 @@ python .claude/skills/lead-architect/scripts/check_primitive_freshness.py
 - Architecture compliance validation
 - Schema design and invariant definition
 - **EXECUTION-SPEC scaffolding** (vertical slices, phase ordering, workstream skeletons)
-- **Decision-only ADRs on harness-governed seams** — see [Harness-Governed Decisions](#harness-governed-decisions-org-graph-harness)
 
 **Delegate to domain expert skills:**
 
@@ -152,23 +151,6 @@ Update canonical docs atomically:
 - API Contracts - Route definitions, payloads
 - Schema Changes - Migrations with invariants
 - SRL - New semantic extension artifact (`SEMANTIC_RESPONSIBILITY_LAYER.md` §8) when new canonical terms are admitted
-
-## Harness-Governed Decisions (org-graph harness)
-
-PT-2 has an org-graph governance harness under `tools/organism-graph/`: a frozen organism graph, the Constitutional Graph Steward (rulings), SGSL (typed briefings), and a Lane 2 coordination plane (durable cases that wait at human gates). It currently governs exactly **one seam**, `e3` (RatingSlip → Loyalty accrual theo), and that seam's authority decision is **ADR-068**, gate **H-2** of the active `e3` execution experiment. Anything else you design is outside the harness; use the normal workflow above.
-
-**How this skill works with the harness: in tandem, consume-first.** Every harness layer is built so it cannot decide who owns a meaning; only a human can, at a named gate. Your job is to read the harness's *frozen* artifacts and the domain skills' analyses, draft the decision document, and recommend. You do not call harness tools to generate design input, and you never perform a harness act. The frozen artifacts are the record the human already signed, so a fresh live reading adds a second source that could disagree with it.
-
-When the decision is on a harness-governed seam:
-
-1. **Orient.** Read the experiment ledger's resume brief (`docs/00-vision/agentic-loop/SGSL/E3-EXEC-EXPERIMENT/90-status/E3-EXPERIMENT-LEDGER.md`) and whatever directive invoked you (for ADR-068: `…/90-status/H-2-directive.md`).
-2. **Consume, don't regenerate.** Cite the frozen SGSL envelope, the recorded Steward governance ruling, the pre-ADR reconnaissance, the Loyalty decay RCA §5/§7, and `split-brain-authority`'s candidate analysis. Do not ask for a fresh Steward ruling; on an unchanged graph it reproduces the recorded one.
-3. **Use harness vocabulary (ADR-065).** Say "ratified `authoritative_site`" with its `authority_status` and `authority_scope`, never "canonical owner". Cite a graph site by label *and* evidence anchor: the label `mint_points_rpc` names no function; its anchor is `rpc_accrue_on_close`.
-4. **Draft in decision-only mode.** Discharge the three human-decision triggers (owner · conform or supersede ADR-039 D3 · subordination rule), recommend a disposition, and label it a recommendation. Status stays `Proposed` and the ADR-065 authority fields stay empty until the human signs.
-5. **Apply the DoD override.** No SRM/SRL edits, no implementation plan, no surface inventory before the freeze. Record those as deferred obligations for the experiment's Phase 4.
-6. **Leave harness state untouched.** Never edit the graph sidecar, `sgsl/`, `lane2/`, or ADR-039's status line (the governance validator's C2.5 check pins that exact string). Never run `grant-gate`. After writing, run `python3 tools/organism-graph/validate_governance.py` read-only and confirm it still reports `GREEN: 0 error(s), 0 human trigger(s), 9 standing review obligation(s)`.
-
-The read/call/never-touch table, the ADR skeleton, the completeness check, the DoD override, and the traps are in `references/harness-governed-adr.md`. Read it before drafting.
 
 ## PT-2 Constraints
 
@@ -332,7 +314,6 @@ When designing or reviewing architecture that touches `gaming_day`, date ranges,
 | `references/validation-checklist.md` | Pre/post validation |
 | `references/dto-compliance.md` | DTO enforcement |
 | `references/output-templates.md` | SRM, ADR, API templates |
-| `references/harness-governed-adr.md` | Decision-only ADR on a harness-governed seam (ADR-068 / `e3`): read/call/never-touch, ADR-065 vocabulary, skeleton, DoD override, traps |
 
 ### PT-2 Docs
 
@@ -367,9 +348,6 @@ When designing or reviewing architecture that touches `gaming_day`, date ranges,
 | `build-pipeline` | Generating EXECUTION-SPECs |
 | `backend-service-builder` | Implementing services |
 | `api-builder` | Implementing Route Handlers |
-| `agentic-harness-authority` | What a harness term, layer, gate, or boundary means; whether something is in harness scope |
-| `split-brain-authority` | The evidenced candidate set for a contested authority, ahead of a human decision gate (it never picks one) |
-| `constitutional-graph-steward` | A verdict on a development request (route, admissibility, containment). Its recorded `e3` ruling already exists; do not re-run it for ADR-068 |
 
 ## Definition of Done
 
@@ -385,8 +363,6 @@ Architecture task is complete when:
 8. Implementation plan actionable
 9. If new canonical terms introduced: SRL extension record created in `SEMANTIC_RESPONSIBILITY_LAYER.md` §8; each term bound to SRM owner
 
-**Exception — decision-only ADR on a harness-governed seam:** item 2 becomes a labelled recommendation (the human decides), items 5, 8, and 9 are deferred and recorded as obligations, and harness tripwires are added. See `references/harness-governed-adr.md` §5.
-
 ## Non-Goals
 
 This skill does NOT:
@@ -394,4 +370,3 @@ This skill does NOT:
 - Create PRDs (use `prd-writer` skill)
 - Generate EXECUTION-SPECs (use `build-pipeline` skill)
 - Decide business priorities
-- Ratify an `authoritative_site` for a contested meaning, grant a Lane 2 gate, or edit the organism graph, `sgsl/`, or `lane2/` (those are human acts or Phase 4 work)

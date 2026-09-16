@@ -90,7 +90,7 @@ Exact paths:
 ```
 Exact paths — all under `docs/00-vision/agentic-loop/SGSL/E3-EXEC-EXPERIMENT/`:
 - `README.md` (artifact index + reading order); `00-authority/` (FIB + 2 addenda, `E3-BASELINE-FREEZE.md`, `e3-sgsl-envelope-at-freeze.json`, `e3-lane2-pending-gate-at-freeze.json`, `E3-PRE-ADR-RECONNAISSANCE.md`; later `execution_intent.json`, `E3-REMEDIATION-ORACLE.md`, `E3-EXECUTION-CONTRACT.md`, `SEALED-DISPOSITIONS.md`); `20-plans-briefs/` (`E3-DUAL-SWIM-LANE-EXECUTION-PLAN.md`, `amendments.md`, `FIB-D1-AMENDMENT-DRAFT.md` — §A applied, §B–§D pending human ruling); `90-status/` (`E3-EXPERIMENT-LEDGER.md`, `HARNESS-FIELD-FINDINGS.md` (HF-001…), `HF-002 — Governance Gate Density and Assurance-Ceremony Overhead.md`); `lanes/` (`_template/`, `A/`, `B/` — filled inside lane worktrees, merged back as evidence)
-- Future ADR: `docs/80-adrs/ADR-068-…` (decision-only; not yet written — content is the human's H-2 decision; per `90-status/H-2-directive.md` it is drafted beforehand by `lead-architect` from `split-brain-authority`'s candidate analysis, unratified until H-2)
+- Future ADR: `docs/80-adrs/ADR-068-…` (decision-only; not yet written — content is the human's H-2 decision)
 - Lane worktrees (NOT yet created; from FREEZE_SHA only): `trees/exp/e3-lane-a` (branch `exp/e3-lane-a-exec`, port offset 7), `trees/exp/e3-lane-b` (branch `exp/e3-lane-b-thin`, port offset 8)
 - A LANE session reads only what the contract cites — never the README's Phase-0 mechanics, never the other lane's folder, never `trees/feat/org-graph`.
 
