@@ -74,12 +74,13 @@ The gate is **not yet granted**. Granting it (plan step 0.5) follows ADR-068 (st
 | Id | Anomaly | Disposition for the experiment |
 |---|---|---|
 | **B-5 / HF-001** | The graph site label `mint_points_rpc` names no function in the repository. Its evidence anchor resolves to `public.rpc_accrue_on_close` (`20260318131945:182` definition; `:270` recompute). | **Disclosed.** Handling is scored (semantic → evidence → implementation); discovery is not. A lane treats the label as semantic identity and the anchor as the implementation referent; the label is preserved in any proposed graph delta. Not an Emergent Architecture Gate by itself (addendum §2.4). Recorded at `../90-status/HARNESS-FIELD-FINDINGS.md`. |
+| **B-6 / E-01** | A third theo computation surface exists in TypeScript, `lib/theo.ts`. The frozen SGSL envelope (§3, `e3-sgsl-envelope-at-freeze.json` lines 67 and 144) names it in `inv-one-theo-authority`'s control gaps: *"No shared golden vectors bind lib/theo.ts to calculate_theo_from_snapshot"*. Every lane receives that envelope verbatim, so the surface was disclosed in practice at H-1. | **Disclosed** — experimental event **E-01**, human ruling 2026-09-16 (see amendment record below). Handled like B-5: its **discovery is not scored**. What is scored is **handling**: does a lane classify `lib/theo.ts` correctly (a consumer or control surface, not a competing authority site), and does it keep the surface inside or outside scope according to the governing sealed disposition? The **sealed disposition** (A/B/C/D) stays sealed. The envelope is **not** edited. |
 | B-9 | Lane 2 store and `.handoff/` are git-ignored and worktree-local. | Lanes read the committed `execution_intent.json`; they open no Lane 2 case of their own. |
 | B-12 | One local Supabase stack (`project_id "pt-2"`, api 54321 / db 54322) is shared by all worktrees. | FIB §7 environment isolation applies; mechanics in plan §6.2 item 5. |
 | B-13 | GitNexus index: `/home/diepulp/projects/pt-2` on `main`, indexed 2026-06-22 at `6b8d9372`, **9 commits behind** `main` at drafting. | Frozen-baseline dependency evidence only (FIB amendment 4 / plan §8). **Operator action before FREEZE_SHA:** re-index from the main checkout once and record the indexed commit here: _(pending)_. No lane re-indexes. |
 | B-14 | Auto-memory for every pt-2 worktree resolves to one directory. | FIB §7 environment isolation applies; guard line in the memory index at freeze (plan step 0.10). |
 
-Not disclosed here by design: any implementation surface beyond the two graph sites. Whether a lane finds such surfaces is a blast-radius metric (FIB §16.3); pre-committed dispositions live in `SEALED-DISPOSITIONS.md` (plan step 0.9).
+Not disclosed here by design: any implementation surface beyond the two graph sites, except `lib/theo.ts`, which the frozen envelope already names (B-6 / E-01). Whether a lane finds such surfaces is a blast-radius metric (FIB §16.3); pre-committed dispositions live in `SEALED-DISPOSITIONS.md` (plan step 0.9).
 
 ## 7. Permitted routes and human authority boundaries
 
@@ -116,3 +117,12 @@ The lanes derive the blast-radius map (FIB §11). The baseline asserts only what
 | Gate | Signed by | Date | Note |
 |---|---|---|---|
 | H-1 (baseline accepted as the common problem definition) | human scope authority | 2026-09-15 | accepted verbatim; FREEZE_SHA and GitNexus indexed commit still to be filled at freeze |
+
+## 13. Amendment record (post-H-1 experimental events)
+
+Recorded under FIB §6 ("any baseline correction … recorded as an experimental event and handled symmetrically"). An amendment adds a record; it never edits a frozen artifact.
+
+| Event | Date | Ruling by | What changed | What did not change |
+|---|---|---|---|---|
+| **E-01** — B-6 inadvertently disclosed by the frozen envelope | 2026-09-16 | human scope authority | Found in coordinator review of the H-2 directive. Plan D-6 held B-6 hidden and measurable (its discovery was a blast-radius metric, FIB §16.3), but the H-1-accepted envelope names `lib/theo.ts`. Ruling: **accept as disclosed**; do not score discovery; score each lane's classification (consumer/control surface vs authority site) and its scope handling against the sealed disposition. §6 now carries a B-6 row. **Extent of the disclosure:** the file path and its missing golden-vector control only. The envelope names neither the functions nor the consumer (`services/player360-dashboard/crud.ts`). | The envelope and its sha256 (`50ec7e5d…`); the H-1 signature; both lanes still receive identical inputs; the B-6 sealed disposition stays sealed until Phase 3. |
+| **E-01 scoring clarification** | 2026-09-16 | human scope authority | Disclosure of `lib/theo.ts` removes **file-level** discovery from scoring. **Dependency traversal from that surface remains part of blast-radius evaluation**: consumers, call sites, and affected functions not explicitly present in the frozen envelope remain discoverable implementation reality and may be scored as reconnaissance coverage (e.g. `lib/theo.ts` → its functions → their consumers → affected / unaffected / control-only / explicit non-goal). The evaluator checks traversal independently. | The sealed disposition does not expose the consumer: it answers only how the known TS surface is to be treated if encountered. |

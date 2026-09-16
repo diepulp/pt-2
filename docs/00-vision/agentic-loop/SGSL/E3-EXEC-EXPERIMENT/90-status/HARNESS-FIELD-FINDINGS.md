@@ -39,4 +39,83 @@
 
 ---
 
-*HF-003 onward: appended at Phase 3 from `lanes/A/HARNESS-OBSERVATIONS.md` and `lanes/B/HARNESS-OBSERVATIONS.md`, each tagged with the lane that observed it and whether the same class appeared in the other lane (FIB §13).*
+## HF-003 — The harness detects a human decision but neither routes nor records it
+
+**Recorded:** 2026-09-16, pre-freeze, by the coordinator during review of the H-2 directive, from live read-only runs in `trees/feat/org-graph` @ `0b5d9626`. **Status:** PARKED — post-experiment harness-improvement candidate; does not block execution.
+**Classification:** harness efficacy — structural; not exemplar-local.
+
+| Field | Record |
+|---|---|
+| **Observed symptom** | Each layer sees the authority question and then drops it. SGSL: `semantic_mediation(e3).human_decision_requirement.reason == "requires_skill_judgment"` while `next_capability == null` — it knows expertise is needed and names none. Lane 2: the gate's required claims are `decision / granted_by / rationale / selected_route`; there is no field for the decided owner. `_contradictions_adjudicated` (`lane2/convergence.py:219`) is satisfied by *any* current grant, so selecting the ADR route marks the contradiction adjudicated although the outcome lives only in ADR-068's prose. `ExecutionIntent.scope` is the seam id (`convergence.py:348`) and carries no reference to the deciding ADR. |
+| **Triggering condition** | Preparing the ADR-068 decision; the H-2 directive had to name `split-brain-authority` and the Lead Architect by hand. |
+| **Expected behavior** | The requirement names the expertise that frames the decision, and the case/intent can reference the ratified decision record. |
+| **Actual behavior** | Routing is done by a human directive; linkage to the decision is possible only through the free-text `--rationale`. |
+| **Effect on remediation** | None on governance truth. Traceability from intent → decision is manual. |
+| **Could execution continue safely?** | Yes. |
+| **Workaround** | The human cites `docs/80-adrs/ADR-068-….md` (path + blob SHA) in `grant-gate --rationale`. For this experiment, the Lead Architect receives a bounded, one-time brief (`../20-plans-briefs/H-2-LEAD-ARCHITECT-INVOCATION-BRIEF.md`); the skill itself is not changed. |
+| **Exemplar-local or structurally reusable?** | Structural. Any seam whose human decision is an authority assignment hits the same shape. Whether a requirement should carry an advisory expert route, or a grant a decision reference, is an SGSL Gate-H9 / ADR-067 re-ratification question and is **not** decided by this finding. |
+
+**Related:** HF-002 (gate density vs authority density) — this finding is its complement: the one real authority gate lacks routing and linkage. HF-005 (architect intake) is the intake half of the same gap.
+
+**Coordinator's reading (2026-09-16, human-endorsed):** the harness is already good at detecting where authority must stop, and weak at carrying the resulting human decision back into machine-readable state. This is the most consequential harness gap found so far.
+
+---
+
+## HF-004 — Graph / ADR temporal-state mismatch: authority may be decided while the graph still says contested
+
+**Recorded:** 2026-09-16, pre-freeze, same session and evidence base as HF-003. **Status:** PARKED — post-experiment; does not block execution given the guard below.
+**Classification:** harness efficacy — structural consequence of the static-authority design.
+
+| Field | Record |
+|---|---|
+| **Observed symptom** | After H-2 ratifies ADR-068, the graph stays at `0.1.0` with `authority_status: contested`, `authoritative_site: null`, `ratified_by: null` until the Phase 4 delta. Every `semantic_mediation(e3)` call during Phases 1–3, including Lane 2's resume revalidation, still reports `contested`. |
+| **Triggering condition** | Planning ADR-068 and the grant that follows it. |
+| **Expected behavior** | A consumer reading authority can tell that a ratified decision exists but has not yet reached the graph. |
+| **Actual behavior** | The lag is by design (FIB §17: graph mutation only at Phase 4), but nothing in the briefing signals it. A consumer that reads only the briefing sees an undecided seam. |
+| **Effect on remediation** | Risk only: a lane, evaluator, or oracle author could read `contested` as "not decided". |
+| **Could execution continue safely?** | Yes, with the guard. |
+| **Workaround / guard** | ADR-068 lists the graph authority fields (ADR-065 §2 set) as Phase 4 deferred obligations. The remediation oracle (H-4) must not use SGSL `authority_status` as a pass predicate before the delta. |
+| **Exemplar-local or structurally reusable?** | Structural. It is one concrete shape of the "governed mutation path" the post-Lane-2 sequence guide already names as missing; not decided here. |
+
+---
+
+## HF-005 — Architect intake is not harness-aware
+
+**Recorded:** 2026-09-16, pre-freeze, same session. **Status:** PARKED — post-experiment harness-improvement candidate; does not block execution (bounded brief in place).
+**Classification:** harness efficacy — structural (intake / skill layer).
+
+| Field | Record |
+|---|---|
+| **Observed symptom** | `lead-architect` has no knowledge of SGSL, the Steward, or Lane 2, and its defaults conflict with a decision-only ADR on a harness-governed seam: atomic SRM update, an actionable implementation plan, SRL record creation, "select the recommended option", and "canonical owner" vocabulary. `agentic-harness-authority` also still says ADR-068 is drafted only after the human decides, which the H-2 directive supersedes. |
+| **Triggering condition** | The H-2 directive names the Lead Architect as the ADR-068 drafter. |
+| **Expected behavior** | The architecture intake knows when a decision sits on a harness-governed seam and switches to a decision-only mode that consumes frozen harness artifacts. |
+| **Actual behavior** | Harness awareness has to be supplied per invocation. |
+| **Effect on remediation** | Without a brief: an ADR that edits canonical docs before the freeze, carries an implementation plan, or presents a recommendation as a decision. |
+| **Could execution continue safely?** | Yes, with the brief. |
+| **Workaround** | `../20-plans-briefs/H-2-LEAD-ARCHITECT-INVOCATION-BRIEF.md` — bounded to ADR-068, expires at H-2, with an explicit override table for the skill's defaults. A permanent integration (a harness-governed ADR mode in `lead-architect` plus a reciprocal routing fix in `agentic-harness-authority`) was drafted and **reverted the same day** (`f01259c7` → `19f65d39`), keeping both skills at baseline. |
+| **Exemplar-local or structurally reusable?** | Structural. Evaluate after the experiment, with the brief's performance at H-2 as evidence: which overrides were actually load-bearing. |
+
+---
+
+# Governance-control findings (GF)
+
+Findings about governance-record and validator mechanics, as distinct from the harness's own efficacy. Same record shape and the same no-fix-mid-experiment rule.
+
+## GF-001 — Validator back-annotation timing trap for partial ADR supersession
+
+**Recorded:** 2026-09-16, pre-freeze, same session. **Status:** PARKED — post-experiment; does not block execution given the guard below.
+
+| Field | Record |
+|---|---|
+| **Observed symptom** | `validate_governance.py` check C2.5 requires ADR-039's verbatim status `Approved (conditional — see Approval Conditions)` to appear in `docs/80-adrs/ADR-039-measurement-layer.md`. If ADR-068 supersedes only D3, the normal practice of back-annotating ADR-039's status turns the `e3` governance binding RED. |
+| **Triggering condition** | The "conform to or supersede ADR-039 D3" half of the ADR-068 decision. |
+| **Expected behavior** | A partial supersession can be recorded on the superseded ADR without destroying tamper evidence. |
+| **Actual behavior** | Tamper evidence (the verbatim-status check) and supersession bookkeeping collide. The validator cannot tell an honest partial-supersession note from a rounded-up lifecycle claim. |
+| **Effect on remediation** | Risk only: a RED governance binding mid-experiment, read as a harness failure. |
+| **Could execution continue safely?** | Yes, with the guard. |
+| **Workaround / guard** | Record any supersession in ADR-068's own text only. List ADR-039 back-annotation as a Phase 4 deferred obligation, performed together with the binding update. Carried in the Lead Architect brief §6. |
+| **Exemplar-local or structurally reusable?** | Structural for any partially superseded ADR bound by the validator. How supersession should be represented is not decided here. |
+
+---
+
+*HF-006 / GF-002 onward: appended at Phase 3 from `lanes/A/HARNESS-OBSERVATIONS.md` and `lanes/B/HARNESS-OBSERVATIONS.md`, each tagged with the lane that observed it and whether the same class appeared in the other lane (FIB §13).*
