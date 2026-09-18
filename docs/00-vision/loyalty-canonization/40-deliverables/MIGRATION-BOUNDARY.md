@@ -30,8 +30,8 @@ This page lists **what** must change and what must not. It does not say how, it 
     - settled theo keeps its `estimated` envelope; completeness comes from settlement state plus the H-4.6 gap posture; `not_computable` and `abandoned` never render `complete` [H-6].
     (CD-07, CD-12, CD-52, CD-54)
 12. **Governance records.** These follow ratification; this arc writes none of them (FIB §17):
-    - a loyalty SRL §9.2 record [H-1];
-    - SRM: register the mint site and clarify "telemetry only" [H-1];
+    - SRL-RS-001 + SRL-LOY-001, authored after H-4 and H-5 [H-1 ruled];
+    - SRM: clarify `:455`; correct the `:1114` writer list and the `:462` column name; register the mint and ledger writers; add loyalty lint rules [H-1];
     - ADR-019 D2 and Path 1 amendments [H-5a];
     - ADR-039 D1 §5 re-read or amendment [H-5b];
     - an ADR-019 D1 rounding text change, if H-4.1 requires one;
@@ -40,6 +40,7 @@ This page lists **what** must change and what must not. It does not say how, it 
 13. **Pre-target records** take the chosen posture for value and for obligation. [H-4.8, H-4.11] Without these decisions, no historical row may be recomputed or retro-minted.
 14. **Correction path.** An `adjustment` / `reversal` path exists; no settled record, pin or minted row is ever edited. [H-4.9] (CD-39)
 15. **Dead surfaces** CD-43…CD-53 are removed unless TLA §7 names a reader. [mid-session reward: H-4.10]
+16. **Sole author of `base_accrual`** [H-1; blocks PRD entry]: once-per-record uniqueness plus sole-author enforcement; the PRD picks the mechanism. Live second-author paths: `rpc_issue_mid_session_reward` (caller-chosen reason; fate H-4.10) and the `loyalty_ledger_insert` RLS policy (direct inserts; 6 of 7 writers are INVOKER on it). `docs/issues/loyalty-ledger/ISSUE-LOYALTY-LEDGER-BASE-ACCRUAL-SECOND-AUTHOR.md`
 
 ## Must not change
 

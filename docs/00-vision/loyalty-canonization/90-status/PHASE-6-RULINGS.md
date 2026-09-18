@@ -2,7 +2,7 @@
 arc: loyalty-accrual-architecture-discovery
 phase: 6
 artifact: human rulings on TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md §13 (H-1…H-6)
-status: IN PROGRESS — H-6, H-3, H-2 frozen; H-1, H-4, H-5 pending
+status: IN PROGRESS — H-6, H-3, H-2, H-1 frozen; H-4, H-5 pending
 ---
 
 # Phase 6 Rulings (record of human decisions)
@@ -77,4 +77,22 @@ Recorded consequences:
   - The terminal still says "rated play record" (§0 item 2, §1 PM row, §2 settlement state); H-1 corrects it.
 - **Evidence caveat.** The compliance-only ground rests on code paths. The local DB has 0 `compliance_only` slips, and production was not observed.
 
-## H-1, H-4, H-5 — pending.
+## H-1 — RATIFIED WITH CLARIFICATIONS (frozen 2026-09-18 by the human)
+
+Provenance: proposal `docs/02-design/RFC-LOYALTY-ACCRUAL-SEMANTIC-OWNERS.md` · provisional ruling `90-status/H-1-ratification-provisional.md` (two rounds; the file holds the second) · coordinator review `90-status/H-1-ratification-review.md`. Round 1: 4 corrections substantiated, A1–A4 proposed. Round 2: R1 and R3 accepted; R2's "authoritative" qualifier refuted as a narrowing of H-3; N-1 found. The human froze the round-2 text.
+
+> **H-1 — RATIFIED WITH CLARIFICATIONS.** *Owner binding.* SRL ownership is bound to existing SRM services, not the arc's PM/LA/LD/PR analytical responsibilities. RatingSlipService owns settled theo, in-flight theo estimate and settlement state. LoyaltyService owns loyalty terms, accrued and suggested points, derived accrual disposition, loyalty balance and balance projection. *Settled theo class.* `settled_theo` is admitted as `telemetry_fact`. RatingSlipService remains the semantic authority for this meaning; `telemetry_fact` expresses its non-authoritative financial posture as an estimated operational measurement and does not negate canonical semantic ownership (record fields: `owning_context: RatingSlipService`, `authority_posture: estimated`). *Vocabulary.* Admit positive terms only. Do not admit theo_posture or play_measurement as new canonical terms. rated_play remains governed by ADR-014/VisitService. Ambiguous legacy forms are handled through aliases and hard-fail phrases. *Accrual disposition.* Admit `accrual_disposition` as a derived LoyaltyService lifecycle meaning (`may_be_authored_by: none`; `may_be_derived_by: LoyaltyService`). No persisted representation of it may exist; derived exposure through a DTO, API or non-materialized view is permitted; the successor PRD chooses the check. "Owed" is never a disposition value. *Packaging.* Use two owner-specific extensions, SRL-RS-001 and SRL-LOY-001. H-1 fixes their intended owner/term structure; the successor records are authored only after the remaining H-4 policy decisions and H-5 ADR reconciliation provide their final semantic/ADR basis (until then the structure is held in PHASE-6-RULINGS and the gap inventory in the migration boundary). *SRM gaps.* Current writer mismatches are registered as target-to-current gaps and block PRD entry until reconciled. `accrued_points` means the immutable `loyalty_ledger` `base_accrual` fact produced from settled play and authored solely through LoyaltyService's canonical accrual boundary. Promotion, manual reward, redemption, adjustment and reversal are distinct ledger fact kinds. `rpc_issue_mid_session_reward` can currently author `base_accrual` through its caller-supplied reason, and the `loyalty_ledger_insert` RLS policy permits direct table inserts of any reason by `pit_boss`/`cashier`/`admin` sessions; these are registered second-author gaps blocking PRD entry, with that RPC's fate reserved to H-4.10. The semantic enforcement obligation is once-per-record uniqueness plus sole-author enforcement of `base_accrual`; the successor PRD determines the enforcement mechanism. *SRM clarification.* "RatingSlip stores telemetry only" is clarified, not reversed: settled theo is a RatingSlip-owned telemetry fact carrying the estimated financial envelope.
+
+Recorded consequences:
+- **Sequencing.** H-1 → H-4 → H-5 → SRL-RS-001 + SRL-LOY-001 (successor acts) → PRD. Until the records exist, this ruling holds the owner/term structure, and `MIGRATION-BOUNDARY.md` holds the gap inventory.
+- **Evidence caveat.** Both second-author paths (C-2, N-1) come from static reading of the live catalog and were not executed. Out-of-arc visibility: `docs/issues/loyalty-ledger/ISSUE-LOYALTY-LEDGER-BASE-ACCRUAL-SECOND-AUTHOR.md` (OPEN, unrated).
+- **Mechanism entanglement.** 6 of 7 ledger writers are `SECURITY INVOKER` on the same insert policy. Closing the hole is PRD scope, and it interacts with H-3's internal accrual function, H-4.9 and H-4.10.
+- **Successor acts (FIB §17):**
+  - SRM `:455` clarified;
+  - `:1114` settled-theo writer list corrected (4 writers; exclusion omitted today);
+  - mint and ledger writers registered (1 of 6 today);
+  - `:462` column name corrected (`current_balance`);
+  - loyalty hard-fail rules added to `scripts/semantic/srl_intake_lint.py`.
+- **Record-authoring notes (carried to SRL-LOY-001):** `accrued_points` is the original settled-play fact, not the effective position after corrections. The effective position is `loyalty_balance`. "Owed" is an invariant violation, never a disposition value.
+
+## H-4, H-5 — pending.
