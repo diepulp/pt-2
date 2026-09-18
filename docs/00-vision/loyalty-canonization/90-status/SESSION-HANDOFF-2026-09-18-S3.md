@@ -49,6 +49,20 @@
 5. The human freezes the text (via AskUserQuestion).
 6. The coordinator records it in: `PHASE-6-RULINGS.md`; terminal §13 (collapsed to a pointer, keeping the terminal ≤ 200 lines and passing `check_anchors.py --strict`); `MIGRATION-BOUNDARY.md` (≤ 60 lines); RFC status + §7 struck through; the ledger; memory.
 
+## 3a. Standing method for the remaining gates: plpgsql_check (user directive 2026-09-18)
+
+Use `plpgsql_check` when **designing** each remaining gate (H-2, H-1, H-5, H-4), not only to check evidence afterwards. It lists which tables and functions a stored function uses, from the database's own final bodies. That replaces reconstructing 416 `CREATE OR REPLACE` definitions from migration files; the migrations stay the source of `file:line` anchors.
+
+- **Recipe (verified 2026-09-18; nothing persists):**
+  `docker exec supabase_db_pt-2 psql -U postgres -At -c "BEGIN; CREATE EXTENSION plpgsql_check; SELECT type||' '||schema||'.'||name FROM plpgsql_show_dependency_tb('public.<fn>(<argtypes>)'); ROLLBACK;"`
+  Example: `rpc_accrue_on_close(uuid,uuid)` → `calculate_theo_from_snapshot`, `set_rls_context_from_staff`, `loyalty_ledger`, `player_loyalty`, `rating_slip`, `visit`.
+- **Where it bears on the remaining gates:**
+  - **H-2 (A vs B):** which functions read or write `computed_theo_cents` and call `calculate_theo_from_snapshot`. That shows the real producer/consumer set for settled theo under each candidate.
+  - **H-1 (SRL owners):** each proposed owner's functions should touch only that owner's tables. Use the tool to prove SRM table ownership against actual function dependencies.
+  - **H-5 (ADR amendments):** which functions read `policy_snapshot.loyalty` (ADR-019 D2's game parameters in the loyalty pin).
+  - **H-4 (policy):** which functions each policy item's change would touch (rounding, defaults, pause), which sizes the migration boundary per item.
+- **Limits (LH-12):** it shows that a function *uses* a table, not whether it reads or writes it. It can't see dynamic `EXECUTE`. It **cannot see copy-paste duplication**, so pair it with a search of function bodies for the formula's terms (the modal BFF inline formula is invisible to it). Confirm the local database matches worktree HEAD before treating a result as Class B evidence.
+
 ## 4. Remaining questions (suggested order: H-2 → H-1 → H-5 → H-4)
 
 - **H-2: A vs B.** After H-6 and H-3, B is weak: it fails S-11 (Loyalty would compute theo for non-accruing play), needs every formula version kept evaluable, and gains nothing from the ruled mechanism. Suggested: a short decision RFC (~100 lines).
