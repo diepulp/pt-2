@@ -2,7 +2,7 @@
 arc: loyalty-accrual-architecture-discovery
 phase: 6
 artifact: human rulings on TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md §13 (H-1…H-6)
-status: IN PROGRESS — H-6, H-3 frozen; H-1, H-2, H-4, H-5 pending
+status: IN PROGRESS — H-6, H-3, H-2 frozen; H-1, H-4, H-5 pending
 ---
 
 # Phase 6 Rulings (record of human decisions)
@@ -60,4 +60,21 @@ Recorded consequences:
   - the actor on rollover;
   - owed-assertion exposure (CI vs admin);
   - move's new-slip pin.
-## H-1, H-2, H-4, H-5 — pending.
+
+## H-2 — RATIFIED WITH CLARIFICATIONS (frozen 2026-09-18 by the human)
+
+Provenance: proposal `docs/02-design/RFC-LOYALTY-ACCRUAL-THEO-OWNER.md` (first gate designed with plpgsql_check) · provisional ruling `90-status/H-2-ratification-provisional.md` · coordinator review `90-status/H-2-ratification-review.md` (5 clauses accepted, none refuted; amendments A1 and A2 adopted by the human).
+
+> **H-2 — RATIFIED WITH CLARIFICATIONS.** Candidate A is ratified. Play Measurement owns settled theo; PM establishes it once under the unified settlement discipline and publishes it as `rating_slip.theo` under the governed `estimated` envelope. Loyalty does not own or re-derive the measurement. PM's measurement responsibility is independent of `accrual_kind`: PM attempts to establish settled theo for every rating-slip record, whether its visit is rated or ADR-014 unrated (compliance-only), according to the governed settlement-state rules; Loyalty alone determines accrual eligibility. LA consumes settled theo and settlement state and never evaluates theo, whether from raw play inputs or from the frozen settled record. Any future correction of the measurement remains PM-owned; Loyalty correction/reversal consumes the governed measurement fact authorized under H-4.9. Ratifying A commits H-5 to reconciling ADR-019 Path 1 and D2 with this ownership model; H-5 determines the form. B is rejected: with H-3 it gains no settlement-timing advantage; it would displace the Wave-1 `rating_slip.theo` label whose `estimated` envelope H-6 ratified; and repository code paths show settled theo serving compliance-only/analytics use independently of Loyalty accrual, so B either transfers non-Loyalty measurement into LA or preserves multiple producers.
+
+Recorded consequences:
+- **Correction ownership (recorded reading).** The owner is fixed now. Whether a measurement correction exists, and its form, stay with H-4.9. A settled record is never edited under any reading (TARGET control 1).
+- **H-5 scope narrowed.** Reconciling ADR-019 Path 1 and D2 is no longer optional; only its form is open. ADR-039 D1 §5 (H-5(b)) is not bound by H-2.
+- **Carried to H-1 (vocabulary):**
+  - *rating-slip record*: PM's measurement unit;
+  - *rated play*: ADR-014's classification for identified, Loyalty-feeding play;
+  - the two are not synonyms.
+  - The terminal still says "rated play record" (§0 item 2, §1 PM row, §2 settlement state); H-1 corrects it.
+- **Evidence caveat.** The compliance-only ground rests on code paths. The local DB has 0 `compliance_only` slips, and production was not observed.
+
+## H-1, H-4, H-5 — pending.

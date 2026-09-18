@@ -8,15 +8,15 @@ serves: ../00-authority/TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md (TLA) §12 · FIB
 
 # Migration Boundary — current reality → target (Candidate A)
 
-This page lists **what** must change and what must not. It does not say how, it does not set an order, and it is not an EXEC or a migration spec (FIB §15.2, §17). **[H-n]** marks an item that is blocked on that TLA §13 decision. Items marked [H-2] are void if the human ratifies B instead of A.
+This page lists **what** must change and what must not. It does not say how, it does not set an order, and it is not an EXEC or a migration spec (FIB §15.2, §17). **[H-n]** marks an item that is blocked on that TLA §13 decision. [H-2] items are confirmed: the human ratified A on 2026-09-18.
 
 ## Must change
 
-1. **Settlement discipline.** All four settle paths (close, move, stale rollover, forced exclusion) freeze the bet of record and the active duration, record a settlement state, and write settled theo once. [H-2; which bet, pause rule, abandoned play: H-4.4, .6, .7] (CD-09, CD-26, CD-27)
+1. **Settlement discipline.** All four settle paths (close, move, stale rollover, forced exclusion) freeze the bet of record and the active duration, record a settlement state, and write settled theo once, for every rating-slip record regardless of `accrual_kind` (rated or ADR-014 unrated). [H-2 ruled; which bet, pause rule, abandoned play: H-4.4, .6, .7] (CD-09, CD-26, CD-27)
 2. **Sentinel `0` withdrawn.** `not_computable` and `abandoned` become states, not values. (CD-08, C-6)
 3. **One pin constructor** on every open path (start, move, rollover), with one `policy_version` that is bumped on any change to the body, a default, or rounding. [defaults: H-4.2] (CD-17, CD-33)
 4. **One live formula body per version.** The inline modal body and the backfill body (going forward) leave; `lib/theo.ts` leaves production reads; golden vectors per version bind what remains. (CD-01…05, CD-11)
-5. **Accrual stops evaluating theo.** It consumes settled theo and applies the pinned conversion, rounding and multiplier once. [H-2, H-5a; rounding and multiplier: H-4.1, .5] (CD-01 T5, CD-13, CD-14)
+5. **Accrual stops evaluating theo.** It consumes settled theo and settlement state and applies the pinned conversion, rounding and multiplier once. It never evaluates theo, from raw inputs or from the frozen record, on any path including repair. [H-2 ruled; H-5a; rounding and multiplier: H-4.1, .5] (CD-01 T5, CD-13, CD-14)
 6. **The accrual obligation moves server-side into LA** [H-3 ruled]: it is invoked synchronously from the one settlement routine before commit, on all 4 settle paths, including the `ActiveSlipsPanel` close and the server close route. The browser hooks, `useAccrueOnClose` and the client-callable `rpc_accrue_on_close` are retired. The owed set becomes an invariant assertion (no queue, no scheduler). (CD-41)
 7. **Totality.** Deterministic accrual preconditions are resolved at settlement. LA provisions a missing balance row instead of raising. (CD-19, CD-37)
 8. **One accrual fact per record with one envelope.** The metadata theo stops acting as an authority, and the duplicate unique index goes. The actor is `app.actor_id` of the enclosing command, with `settle_path` in the metadata. **Retain** the existing ledger-plus-projection idempotency (a replay skips the balance update). The disposition is derived, not stored. [H-3] (CD-06, CD-36, CD-40)
@@ -44,7 +44,7 @@ This page lists **what** must change and what must not. It does not say how, it 
 ## Must not change
 
 - The ledger stays append-only and immutable; the canonical `loyalty_reason` write set (ADR-019 P1) and ADR-029 D5 `points_earned` stay as they are.
-- Eligibility: ADR-014 (identified ∧ gaming ∧ rated) and the pinned `accrual_kind`. There is no re-accrual on later ghost association.
+- Eligibility: ADR-014 (identified ∧ gaming ∧ rated) and the pinned `accrual_kind`, applied by LA only [H-2]. There is no re-accrual on later ghost association.
 - Liability valuation (governed by ADR-039 Artifact 4 + Wave-1 §6.2/§6.3, not ADR-052/053), financial fact classes, the financial outbox and relay, and ADR-052/053/054 boundaries [H-6]. The liability composite fix is a consumer fix only.
 - Rewards, redemption catalogue, instruments and printing (ADR-033, ADR-062…064); the ADR-044 entitlement boundary. Comp/entitlement `face_value_cents` authoring does not change under the unified lock discipline [H-6].
 - The theo formula algebra (ADR-019 D1), and the financial authority class `estimated` on rating-slip theo.
