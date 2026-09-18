@@ -109,7 +109,7 @@ The `authority` block uses exactly the ADR-065 §2 field set, so the Phase 4 gra
 ```bash
 python3 tools/organism-graph/validate_governance.py | tail -1
 #   expect: GREEN: 0 error(s), 0 human trigger(s), 9 standing review obligation(s)
-tools/organism-graph/.venv/bin/python -m lane2.cli list-pending-gates
+cd tools/organism-graph && .venv/bin/python -m lane2.cli list-pending-gates   # must run from tools/organism-graph
 #   expect: the case still suspended_for_human_gate, human_gate_decisions: []
 ```
 

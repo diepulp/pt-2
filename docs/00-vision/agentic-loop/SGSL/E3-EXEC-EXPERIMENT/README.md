@@ -12,6 +12,11 @@ Lane 1 + Lane 2 harness. Folder taxonomy inherited from `../` and `../LANE-2/`.
 
 ## Current state
 
+- **FAIL-CLOSED 2026-09-17 as an execution direction, before bifurcation.** Superseded by the Loyalty Accrual
+  Architecture Discovery FIB at `docs/00-vision/loyalty-canonization/`. Closure record:
+  `docs/00-vision/loyalty-canonization/90-status/E3-CLOSURE-RECORD.md`. The bullets below describe the
+  state at closure and are retained as history; nothing in this folder is deleted or moved.
+
 - **FIB + two addenda RATIFIED 2026-09-14 (H-0)** after the pre-H-0 amendments (main FIB §25).
 - **Phase 0 (freeze) IN PROGRESS** on `feat/org-graph`: the real Lane 2 case is open and suspended at
   the human gate (`case-e3-2026-09-15T01:36:27+00:00`); baseline freeze record and pre-ADR
