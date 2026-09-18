@@ -2,7 +2,7 @@
 arc: loyalty-accrual-architecture-discovery
 phase: 6
 artifact: human rulings on TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md §13 (H-1…H-6)
-status: IN PROGRESS — H-6, H-3, H-2, H-1 frozen; H-4, H-5 pending
+status: IN PROGRESS — H-6, H-3, H-2, H-1 frozen; H-4 PARTIAL (item 4 + containment frozen); H-5 pending
 ---
 
 # Phase 6 Rulings (record of human decisions)
@@ -95,4 +95,25 @@ Recorded consequences:
   - loyalty hard-fail rules added to `scripts/semantic/srl_intake_lint.py`.
 - **Record-authoring notes (carried to SRL-LOY-001):** `accrued_points` is the original settled-play fact, not the effective position after corrections. The effective position is `loyalty_balance`. "Owed" is an invariant violation, never a disposition value.
 
-## H-4, H-5 — pending.
+## H-4 — PARTIAL: item 4 and lifecycle containment frozen 2026-09-18 by the human
+
+Provenance: proposal `docs/02-design/RFC-LOYALTY-ACCRUAL-POLICY-ITEMS.md` (§3.1 containment rule added after the human flagged drift into the Visit and rating-slip lifecycles) · provisional ruling `90-status/H-4-ratification-provisional.md` (covers containment and item 4 only) · coordinator review `90-status/H-4-ratification-review.md`. W-1…W-4 accepted, none refuted. Amendments B1 (`abandoned` vs `not_computable`) and B2 (boundary item 1 narrowed) adopted by the human.
+
+> **H-4 item 4 — CONTAINED.** Under the current VisitService and PlayerService contracts, rollover- and exclusion-caused settlements do not provide the complete governed measurement inputs required to establish settled theo. They therefore resolve to `abandoned`, with no settled theo and no base accrual. `settle_path` records the cause of settlement but does not itself define settlement state. Both `abandoned` and `not_computable` mean that governed inputs are insufficient: `abandoned` when settlement was forced by an upstream command rather than an operator ending play, `not_computable` on an operator settlement; sufficient inputs yield `settled` on any path. This preserves today's effective no-theo/no-accrual outcome while removing the literal-zero sentinel. Whether these lifecycle paths should eventually provide sufficient inputs for measurement and accrual is deferred to a successor Visit/Exclusion lifecycle arc.
+>
+> **Lifecycle containment (standing; migration boundary "must not change").** Loyalty canonization may not alter VisitService or PlayerService rules governing when or why a rating slip terminates, stale-rollover triggering, visit/slip status transitions, exclusion enforcement, or upstream `end_time` semantics. Cross-context interaction is limited to the ratified H-3 seam: upstream commands invoke RatingSlipService settlement and provide the data and `settle_path` already available to them. Any proposed Loyalty/measurement rule requiring additional upstream state or changed upstream behaviour is an out-of-arc finding and requires a successor lifecycle decision. §3.1's test applies to every H-4 item and to H-5. Migration boundary item 1 is narrowed accordingly: bet and active duration freeze where the settling path supplies them.
+
+Recorded consequences:
+- **Settlement-state semantics (carried to SRL-RS-001).**
+  - `settled`: sufficient governed inputs, on any path.
+  - `abandoned`: insufficient inputs on an upstream-forced settlement; an expected outcome.
+  - `not_computable`: insufficient inputs on an operator settlement; a defect signal.
+  - `settle_path` is evidence of the cause, not a definition of the state.
+- **Out-of-arc findings, deferred to a Visit/Exclusion lifecycle arc:**
+  - lazy stale rollover (`end_time` = the player's return, not the end of play);
+  - forced close freezes neither bet nor duration;
+  - no distinct status for upstream-forced closes;
+  - whether forced-exclusion play should earn.
+- **H-5 is bound by the containment test** (W-4): ADR reconciliation may not change upstream lifecycle behaviour.
+
+## H-4 items 1, 2, 3, 5, 6, 7, 8, 9, 10, 11 and H-5 — pending.

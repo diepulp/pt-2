@@ -154,7 +154,7 @@ See `../40-deliverables/MIGRATION-BOUNDARY.md`: what must change and what must n
   1. Rounding: ADR-019 D1 `round` or the pinned `floor` [C-2, CD-13].
   2. Missing-pin defaults: 1.5/70/10, 0/60/0, or `not_computable` with no defaults [CD-02, CD-33].
   3. Precision and unit of settled theo [CD-06].
-  4. Abandoned play (stale rollover, forced exclusion): does it get theo, and does it earn? [CD-08, S-07]
+  4. ~~Abandoned play~~ — **RULED 2026-09-18 (CONTAINED; see `90-status/PHASE-6-RULINGS.md`).** Upstream-forced settlements lacking governed inputs → `abandoned`, no theo, no accrual. `abandoned` vs `not_computable` is forced vs operator. The lifecycle containment rule is standing.
   5. `point_multiplier`: apply it or retire it [CD-14].
   6. Pause treatment on every path [CD-26, S-02].
   7. Bet of record: the last live bet or the operator's final bet [CD-27, CD-28].

@@ -12,7 +12,7 @@ This page lists **what** must change and what must not. It does not say how, it 
 
 ## Must change
 
-1. **Settlement discipline.** All four settle paths (close, move, stale rollover, forced exclusion) freeze the bet of record and the active duration, record a settlement state, and write settled theo once, for every rating-slip record regardless of `accrual_kind` (rated or ADR-014 unrated). [H-2 ruled; which bet, pause rule, abandoned play: H-4.4, .6, .7] (CD-09, CD-26, CD-27)
+1. **Settlement discipline.** All four settle paths (close, move, stale rollover, forced exclusion) pass through the one settlement routine. It freezes the bet of record and the active duration **where the settling path supplies them**, records a settlement state (insufficient inputs → `abandoned` if upstream-forced, `not_computable` if operator-settled [H-4.4]), and writes settled theo once when `settled`, for every rating-slip record regardless of `accrual_kind` (rated or ADR-014 unrated). [H-2 ruled; which bet, pause rule, abandoned play: H-4.4, .6, .7] (CD-09, CD-26, CD-27)
 2. **Sentinel `0` withdrawn.** `not_computable` and `abandoned` become states, not values. (CD-08, C-6)
 3. **One pin constructor** on every open path (start, move, rollover), with one `policy_version` that is bumped on any change to the body, a default, or rounding. [defaults: H-4.2] (CD-17, CD-33)
 4. **One live formula body per version.** The inline modal body and the backfill body (going forward) leave; `lib/theo.ts` leaves production reads; golden vectors per version bind what remains. (CD-01…05, CD-11)
@@ -50,4 +50,8 @@ This page lists **what** must change and what must not. It does not say how, it 
 - Rewards, redemption catalogue, instruments and printing (ADR-033, ADR-062…064); the ADR-044 entitlement boundary. Comp/entitlement `face_value_cents` authoring does not change under the unified lock discipline [H-6].
 - The theo formula algebra (ADR-019 D1), and the financial authority class `estimated` on rating-slip theo.
 - No new event bus, no loyalty outbox for accrual, no second ledger, no reconciliation machinery, and no promotion of the cache to authority [H-6b].
+- **Lifecycle containment [H-4.4, standing]:**
+  - no change to VisitService or PlayerService rules on when or why a slip terminates, stale-rollover triggering, visit/slip status transitions, exclusion enforcement, or upstream `end_time` semantics;
+  - cross-context interaction is only the H-3 seam (invoke settlement with the data and `settle_path` already available);
+  - anything needing more upstream state is an out-of-arc finding.
 - No graph mutation and no Lane 2 grant from this arc. The S-01 graph-label correction is a successor act (FIB §17).
