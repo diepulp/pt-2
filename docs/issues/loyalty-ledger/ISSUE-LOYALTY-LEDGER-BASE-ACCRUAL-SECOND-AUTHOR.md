@@ -29,7 +29,7 @@ Two other paths can insert a `base_accrual` row:
 
 ## Why it is not trivially fixable
 
-Six of the seven ledger-writing RPCs, including `rpc_accrue_on_close`, are `SECURITY INVOKER` and insert through the same `loyalty_ledger_insert` policy. The exception is `rpc_redeem_loyalty_locally` (`SECURITY DEFINER`). Tightening the policy alone would break the legitimate writers. The fix is entangled with H-3 (internal, non-client-callable accrual function), H-4.9 (correction writers) and H-4.10 (mid-session reward fate).
+Five of the six ledger-inserting RPCs, including `rpc_accrue_on_close`, are `SECURITY INVOKER` and insert through the same `loyalty_ledger_insert` policy. The exception is `rpc_redeem_loyalty_locally` (`SECURITY DEFINER`). *(Erratum 2026-09-18: first written as "six of the seven", conflating the seven balance writers with the six ledger inserters.)* Tightening the policy alone would break the legitimate writers. The fix is entangled with H-3 (internal, non-client-callable accrual function), H-4.9 (correction writers) and H-4.10 (mid-session reward fate).
 
 ## Exposure notes
 

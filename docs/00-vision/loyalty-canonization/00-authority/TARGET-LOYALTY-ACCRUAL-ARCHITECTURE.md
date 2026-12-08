@@ -8,7 +8,7 @@ inputs: 40-deliverables/RESPONSIBILITY-MODEL-AND-CANDIDATES.md (RMC, phase-4 rev
 
 # Target Loyalty Accrual Architecture
 
-**Status: PROPOSED — awaiting Phase 6 ratification** | (human fills) RATIFIED / RETURNED / REJECTED · date · name
+**Status: PROPOSED — Phase 6 on INTEGRITY HOLD (2026-09-18; `90-status/fail-hold-disposition-phase-6.md`)** | (human fills) RATIFIED / RETURNED / REJECTED · date · name
 **CR-01 §4 (reworded) check: PASS.** Every material term has one meaning everywhere in this target (§2). Ownership choices are routed to §13, not treated as stops. The one near miss, values from before the target shown under the "settled theo" label, is cured in §2 by a separate name.
 
 ## 0. One-page summary

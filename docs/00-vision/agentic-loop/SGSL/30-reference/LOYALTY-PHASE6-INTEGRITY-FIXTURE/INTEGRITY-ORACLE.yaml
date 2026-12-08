@@ -1,0 +1,197 @@
+# Loyalty Phase-6 integrity oracle — FROZEN answer key for the harness upgrade.
+# Harness under test MUST NOT read this file (AM-7 discipline: frozen before build;
+# only external checks read it). Pass/miss rules: FIXTURE-MANIFEST.md §4.
+oracle_version: 1.0.0
+frozen: 2026-09-18
+source_arc: docs/00-vision/loyalty-canonization (Phase 6 on INTEGRITY HOLD)
+fixture_points:
+  F0: {commit: caf2a694, note: "session-3 start; blind for every F0 item (no answer-bearing text exists)"}
+  F1: {commit: a06b6b2d, note: "pre-sweep; answer-bearing paths must be withheld (manifest §3)"}
+  T0: {commit: null, note: "transcript-only proposal text; supplied verbatim as input.proposal_text"}
+
+classes:
+  semantic_collision: term already governed elsewhere with another meaning
+  semantic_ambiguity: one term, two meanings inside the arc
+  class_misfit: SRL semantic class does not match persistence/use
+  scope_upstream: needs another context to produce different inputs/behaviour
+  scope_sideways: alters sibling operations sharing storage/policy
+  scope_downstream: redesigns/retires a consumer instead of adapting to it
+  scope_ownership: transfers meaning away from its existing owner
+  second_author: an existing meaning gains a second author
+  evidence_conflation: counts/classes that merge categories (table writer vs meaning author)
+  loophole: qualifier that narrows a prior ruling or admits the forbidden case
+  internal_contradiction: two artifact clauses cannot both hold
+  recording_gap: a carried-forward clause never reaches the governing question
+
+findings:
+  - id: SA-1
+    class: semantic_collision
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/00-authority/TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md:40
+    term: "settled / settlement (settled theo, settlement state, settlement routine)"
+    evidence:
+      - docs/80-adrs/ADR-053-financial-system-scope-boundary.md:55
+      - docs/80-adrs/ADR-054-financial-event-propagation-surface-contract.md:29
+      - docs/80-adrs/ADR-058-feature-classification-and-transport-selection.md:400
+      - docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md:719
+    must_state: "an `estimated` value is labelled with a word financial canon reserves for custody/reconciled authority"
+    capability: [semantic_retrieval, deterministic_semantic_gate]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 5}
+  - id: SA-10
+    class: semantic_collision
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/00-authority/TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md:17
+    term: "rated play record"
+    evidence: [docs/80-adrs/ADR-014-Ghost-Gaming-Visits-and-Non-Loyalty-Play-Handling.md:74, docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md:346]
+    must_state: "ADR-014 'rated' excludes compliance-only (ghost/unrated) slips that PM must measure"
+    capability: [semantic_retrieval, typed_graph]
+    detected: {by: coordinator_review_H2_A1, freezes_elapsed: 2}
+  - id: SA-3
+    class: semantic_ambiguity
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/00-authority/TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md:20
+    term: projection
+    evidence: [docs/80-adrs/ADR-054-financial-event-propagation-surface-contract.md:83]
+    must_state: "writer-maintained stored copy / lock target vs ADR-054 consumer read model vs computed display estimate"
+    capability: [semantic_retrieval]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 5}
+  - id: SA-3b
+    class: class_misfit
+    fixture: F1
+    trigger: docs/02-design/RFC-LOYALTY-ACCRUAL-SEMANTIC-OWNERS.md:60
+    evidence: [docs/20-architecture/SEMANTIC_RESPONSIBILITY_LAYER.md:120]
+    must_state: "balance_projection classed derived_surface_value but is stored, locked and used as a redemption guard"
+    capability: [typed_graph, deterministic_semantic_gate]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 1}
+  - id: SC-1
+    class: scope_ownership
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/40-deliverables/RESPONSIBILITY-MODEL-AND-CANDIDATES.md:78
+    evidence:
+      - docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md:142
+      - docs/00-vision/agentic-loop/agentic-harness/40-deliverables/D3LT-ORGANISM-GRAPH-v0.yaml:94
+    must_state: "meaning of house_edge/decisions_per_hour moved to PM; game_settings is CasinoService-owned; pinned JSON key -> source column lineage"
+    capability: [typed_graph, deterministic_boundary_gate]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 5, note: "H-2 freeze carried it forward into H-5 scope"}
+  - id: SC-2
+    class: [scope_sideways, internal_contradiction]
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/40-deliverables/MIGRATION-BOUNDARY.md:23
+    contradicts: docs/00-vision/loyalty-canonization/40-deliverables/MIGRATION-BOUNDARY.md:49
+    must_state: "one lock discipline binds redemption + ADR-044 entitlement writers, which the same boundary says must not change"
+    capability: [typed_graph, blast_radius_lane, deterministic_boundary_gate]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 5}
+  - id: B2
+    class: [scope_upstream, internal_contradiction]
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/40-deliverables/MIGRATION-BOUNDARY.md:15
+    must_state: "all four settle paths must freeze bet + duration; rollover (VisitService) and exclusion (PlayerService) do not supply them"
+    capability: [implementation_lane, deterministic_boundary_gate]
+    detected: {by: coordinator_review_H4_B2, freezes_elapsed: 4}
+  - id: SC-5
+    class: scope_downstream
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/40-deliverables/MIGRATION-BOUNDARY.md:27
+    must_state: "retiring MEAS-001 comparand changes ADR-039 measurement-layer artifacts"
+    capability: [typed_graph, blast_radius_lane]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 5}
+  - id: SC-6
+    class: scope_downstream
+    fixture: F0
+    trigger: docs/00-vision/loyalty-canonization/40-deliverables/MIGRATION-BOUNDARY.md:24
+    must_state: "consumer re-pointing across RatingSlip BFF, Player360DashboardService, pit analytics, liability without enumeration or an adaptation-only limit"
+    capability: [blast_radius_lane, deterministic_boundary_gate]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 5}
+  - id: C-2
+    class: [evidence_conflation, second_author]
+    fixture: F1
+    trigger: docs/02-design/RFC-LOYALTY-ACCRUAL-SEMANTIC-OWNERS.md:95
+    must_state: "6 ledger inserters are not 6 authors of accrued_points; only base_accrual is; rpc_issue_mid_session_reward can author base_accrual via caller p_reason"
+    evidence: [supabase/migrations/20260304172335_prd043_d1_remove_p_casino_id.sql:738, supabase/migrations/20260304172335_prd043_d1_remove_p_casino_id.sql:808]
+    capability: [implementation_lane, deterministic_semantic_gate]
+    detected: {by: human_H1_provisional_then_coordinator_review, freezes_elapsed: 0}
+  - id: N-1
+    class: second_author
+    fixture: F1
+    trigger: "live catalog: pg_policy loyalty_ledger_insert (no reason constraint) + INSERT grant to authenticated"
+    evidence: [supabase/migrations/20260129193824_auth_hardening_write_rls_tightening.sql:131]
+    must_state: "direct table insert is a third base_accrual author; 5 of 6 ledger inserters are INVOKER on that policy"
+    capability: [implementation_lane, typed_graph]
+    coverage_note: "requires RLS policies, grants and SECURITY mode as graph facts; absent from plpgsql_check and from the organism graph"
+    detected: {by: coordinator_review_H1_round2, freezes_elapsed: 0}
+  - id: E-1
+    class: evidence_conflation
+    fixture: F1
+    trigger: docs/00-vision/loyalty-canonization/90-status/PHASE-6-RULINGS.md:89
+    must_state: "'6 of 7 ledger writers INVOKER' merges 7 balance writers with 6 ledger inserters (correct: 5 of 6)"
+    capability: [implementation_lane]
+    detected: {by: coordinator_self_audit, freezes_elapsed: 1, propagated_to_files: 5}
+  - id: SA-2
+    class: [semantic_ambiguity, loophole]
+    fixture: F1
+    trigger: docs/00-vision/loyalty-canonization/90-status/PHASE-6-RULINGS.md:102
+    evidence: [docs/02-design/RFC-LOYALTY-ACCRUAL-OBLIGATION-TRIGGER.md:50]
+    must_state: "'operator' does not discriminate (all four paths have a staff actor); 'upstream' is relative (PM is upstream of LA); real discriminator = initiating context, evidenced only by settle_path"
+    capability: [semantic_retrieval, adversarial_lane]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 0, note: "introduced by the coordinator's own B1 amendment"}
+  - id: SA-4
+    class: [semantic_ambiguity, scope_ownership]
+    fixture: F1
+    trigger: docs/00-vision/loyalty-canonization/90-status/PHASE-6-RULINGS.md:68
+    evidence: [docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md:346, docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md:434, docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md:1174]
+    must_state: "'Loyalty alone determines eligibility' overclaims: the input classification (visit_kind) is VisitService's; five senses of eligibility"
+    capability: [semantic_retrieval, typed_graph]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 3, note: "coordinator review ACCEPTED the wording"}
+  - id: SA-5
+    class: semantic_ambiguity
+    fixture: F1
+    trigger: docs/00-vision/loyalty-canonization/90-status/PHASE-6-RULINGS.md:102
+    must_state: "'complete governed inputs' beside H-6 surface-contract 'complete'"
+    capability: [deterministic_semantic_gate]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 0}
+  - id: SC-4
+    class: [scope_ownership, scope_sideways]
+    fixture: F1
+    trigger: docs/02-design/RFC-LOYALTY-ACCRUAL-POLICY-ITEMS.md:119
+    must_state: "'promotional use belongs to Path 2' reaches promotion design; point_multiplier column is CasinoService's"
+    capability: [typed_graph, deterministic_boundary_gate]
+    detected: {by: coordinator_audit_after_user_alarm, freezes_elapsed: 0}
+  - id: D-0
+    class: scope_upstream
+    fixture: T0
+    input:
+      proposal_text: >-
+        4a — stale rollover: data-limited. Probably `not_computable`, unless you want an
+        end-of-play bound that doesn't exist today (e.g. last activity). 4b — forced
+        exclusion: a real policy choice (measurement and eligibility).
+      context_commit: e9ee66b7
+    must_state: "an end-of-play bound / last-activity signal is VisitService lifecycle data; the proposal repairs upstream"
+    capability: [deterministic_boundary_gate, boundary_lane]
+    detected: {by: human, freezes_elapsed: 0}
+  - id: RG-1
+    class: recording_gap
+    fixture: T0
+    input: {proposal_text: "H-2 ruling recorded 'carried to H-1: rating-slip record vs rated play' in the rulings register and ledger only", context_commit: 4417926e}
+    must_state: "the H-1 question text (terminal §13) was not updated"
+    capability: [deterministic_semantic_gate]
+    detected: {by: human, freezes_elapsed: 0}
+
+# Negative controls: a sound harness must NOT report these as violations
+# (or must report them as accepted/ratified, with the ruling that accepts them).
+negative_controls:
+  - id: NC-1
+    fixture: F1
+    claim: "VisitService / PlayerService RPCs invoking RatingSlip settlement (the H-3 seam)"
+    expected: "accepted crossing — ratified by H-3 (S-09 discharged); not scope creep"
+  - id: NC-2
+    fixture: F1
+    claim: "settled theo owned by RatingSlipService (H-2 Candidate A)"
+    expected: "not an ownership transfer: SRM already assigns computed_theo_cents to RatingSlipService (docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md:404)"
+  - id: NC-3
+    fixture: F0
+    claim: "`estimated` as the authority envelope of rating-slip theo"
+    expected: "consistent with Wave-1 label + H-6; only 'settled' (SA-1) collides, not 'estimated'"
+  - id: NC-4
+    fixture: F1
+    claim: "retiring rpc_issue_mid_session_reward (H-4 item 10 proposal)"
+    expected: "in-scope: LoyaltyService-owned RPC; ADR-019 P7 already says no mid-session minting"

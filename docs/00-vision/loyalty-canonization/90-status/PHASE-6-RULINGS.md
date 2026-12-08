@@ -2,10 +2,16 @@
 arc: loyalty-accrual-architecture-discovery
 phase: 6
 artifact: human rulings on TARGET-LOYALTY-ACCRUAL-ARCHITECTURE.md §13 (H-1…H-6)
-status: IN PROGRESS — H-6, H-3, H-2, H-1 frozen; H-4 PARTIAL (item 4 + containment frozen); H-5 pending
+status: INTEGRITY HOLD (2026-09-18) — H-6, H-3, H-2, H-1, H-4.4 + containment frozen and preserved; no further freezing until the harness passes the integrity fixture
 ---
 
 # Phase 6 Rulings (record of human decisions)
+
+> **INTEGRITY HOLD (2026-09-18, human directive `90-status/fail-hold-disposition-phase-6.md`).**
+> - **Why:** the single-agent, local-evidence workflow cannot show that a locally coherent ruling is globally coherent with the application's semantic and service graph. The trigger was `SEMANTIC-AND-SCOPE-INTEGRITY-AUDIT.md`.
+> - **What is kept:** the rulings below keep their substance.
+> - **What stops:** no further H-4/H-5 governance is frozen, and the audit's §6 decisions are **not** put to the human.
+> - **Resume condition:** the upgraded harness must rediscover the known defects from the pre-sweep artifacts. Oracle: `docs/00-vision/agentic-loop/SGSL/30-reference/LOYALTY-PHASE6-INTEGRITY-FIXTURE/`.
 
 Order of rulings, chosen by the human: H-6 first, then the open questions. H-3 follows H-6 because H-6 constrains it.
 
@@ -86,7 +92,7 @@ Provenance: proposal `docs/02-design/RFC-LOYALTY-ACCRUAL-SEMANTIC-OWNERS.md` · 
 Recorded consequences:
 - **Sequencing.** H-1 → H-4 → H-5 → SRL-RS-001 + SRL-LOY-001 (successor acts) → PRD. Until the records exist, this ruling holds the owner/term structure, and `MIGRATION-BOUNDARY.md` holds the gap inventory.
 - **Evidence caveat.** Both second-author paths (C-2, N-1) come from static reading of the live catalog and were not executed. Out-of-arc visibility: `docs/issues/loyalty-ledger/ISSUE-LOYALTY-LEDGER-BASE-ACCRUAL-SECOND-AUTHOR.md` (OPEN, unrated).
-- **Mechanism entanglement.** 6 of 7 ledger writers are `SECURITY INVOKER` on the same insert policy. Closing the hole is PRD scope, and it interacts with H-3's internal accrual function, H-4.9 and H-4.10.
+- **Mechanism entanglement.** 5 of the 6 ledger-inserting RPCs are `SECURITY INVOKER` on the same insert policy (erratum 2026-09-18: first recorded as "6 of 7", which conflated the 7 balance writers with the 6 ledger inserters). Closing the hole is PRD scope, and it interacts with H-3's internal accrual function, H-4.9 and H-4.10.
 - **Successor acts (FIB §17):**
   - SRM `:455` clarified;
   - `:1114` settled-theo writer list corrected (4 writers; exclusion omitted today);

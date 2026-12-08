@@ -4,6 +4,15 @@
 **Supersedes:** `SESSION-HANDOFF-2026-09-18-S3.md`, which is kept for provenance.
 **Read next:** `LEDGER.md` resume brief → `PHASE-6-RULINGS.md` → `docs/02-design/RFC-LOYALTY-ACCRUAL-POLICY-ITEMS.md` → terminal §13.
 
+## 0. SUPERSEDING NOTICE: Phase 6 is on INTEGRITY HOLD (2026-09-18)
+
+- **Directive:** `fail-hold-disposition-phase-6.md`.
+- **Do not** put the audit §6 decisions or the second H-4 ruling to the human, and do not draft H-5.
+- **This arc now supplies evidence only.** The fixture is `docs/00-vision/agentic-loop/SGSL/30-reference/LOYALTY-PHASE6-INTEGRITY-FIXTURE/` (a frozen oracle; the harness under test must not read it).
+- **Active work** moves to the harness tooling arc (`docs/00-vision/agentic-loop/SGSL/20-plans-briefs/`: provisional direction + Amendment 01). Its FIB still waits on 4 human decisions (Amendment 01 §5).
+- **Resume Phase 6** only when the upgraded harness hits the fixture's must-hit set (manifest §4).
+- §2–§5 below describe the state that is *held*. §4's work list is suspended.
+
 ## 1. Where the arc stands
 
 | Phase | State |
@@ -50,9 +59,26 @@
 **Standing checks, applied during design, not only after:**
 - **plpgsql_check** (S3 handoff §3a recipe) plus a **body search**. The dependency graph can't see copy-paste duplication or read-vs-write (LH-12).
 - **Containment test** (H-4 RFC §3.1): an answer must be satisfiable using only PM settlement, LA's accrual boundary, and data the upstream paths already hand over. Otherwise contain it and defer.
+- **Scope and semantic triggers** (audit §4): watch for
+  - a fix stated in another context's data;
+  - "one X for all writers or consumers";
+  - reassigning meaning stored in another context's table;
+  - a word another canon governs (settled, projection, eligibility, complete);
+  - relative words used as definitions (upstream, operator);
+  - counts that merge categories.
 - **When recording a ruling,** any "carried to H-n" clause must also change H-n's question text (lesson from the H-1 vocabulary gap).
 
 ## 4. Remaining work
+
+- **FIRST: the integrity audit decisions.** Read `SEMANTIC-AND-SCOPE-INTEGRITY-AUDIT.md` §6 and put its 6 decisions to the human before any further ruling:
+  - SA-1: rename `settle*`?
+  - SA-2: re-word H-4.4's discriminator?
+  - SC-6: adopt a downstream containment rule?
+  - SC-2/SC-3: limit the sideways reach?
+  - SC-1: bind H-5 to leave game-parameter meaning with CasinoService?
+  - SA-3/SA-4: reclassify `balance_projection`, and say eligibility "applies"?
+
+  SA-1 and SA-2 affect frozen wording (H-1 term naming, H-4.4). Decide them before the SRL records or H-5.
 
 - **H-4, second provisional ruling.** See the RFC `RFC-LOYALTY-ACCRUAL-POLICY-ITEMS.md` §4 and §7.
   - Constrained proposals awaiting ratification:
