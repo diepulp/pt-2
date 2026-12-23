@@ -72,7 +72,7 @@ For trivial changes (bug fixes, copy changes, config tweaks), the gate can be sk
 | Command | Pipeline | Purpose |
 |---------|----------|---------|
 | `/feature <name>` | feature-pipeline | Start/resume design-time pipeline (Phases 0-5) |
-| `/feature-status` | feature-pipeline | Read-only status display |
+| `/feature status` | feature-pipeline | Read-only status display |
 | `/build <input>` | build-pipeline | Start build-time pipeline from PRD or EXEC-SPEC |
 
 See GOV-012 (`docs/70-governance/PIPELINE-CONSOLIDATION-SPEC.md`) for full pipeline specification.

@@ -107,13 +107,13 @@ export default async function Page() {
 }
 ```
 
-### Pattern 2: Client + Server Action
+### Pattern 2: Client + Route Handler
 
 ```typescript
-// Mutation via Server Action (NOT fetch)
+// Mutation via the service HTTP function
 const mutation = useMutation({
-  mutationFn: createPlayerAction,  // ✅ Server Action
-  // mutationFn: () => fetch('/api/players', { method: 'POST' }),  // ❌
+  mutationFn: createPlayer,  // ✅ from services/player/http.ts
+  // mutationFn: () => fetch('/api/players', { method: 'POST' }),  // ❌ raw fetch
   onSuccess: () => {
     queryClient.invalidateQueries({ queryKey: playerKeys.lists() })
   },
@@ -437,7 +437,7 @@ export default async function Page() {
 | Mutations without optimistic updates | Slow perceived performance | TanStack Query `onMutate` |
 | `eslint-disable exhaustive-deps` | Masking useEffect problems | Fix the pattern instead |
 | Prop drilling > 2 levels | Poor composition | Context or Zustand |
-| `fetch()` for mutations | Bypass Server Actions | Use Server Action |
+| Raw `fetch()` for mutations | Bypasses the service HTTP layer | `services/{domain}/http.ts` function |
 | Inline styles | Inconsistent styling | Tailwind utilities |
 | Pages Router | Deprecated pattern | App Router only |
 

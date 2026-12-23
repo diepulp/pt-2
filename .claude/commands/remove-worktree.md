@@ -141,7 +141,7 @@ If --keep-branch was used:
 ```
 💡 Branch Preserved:
    The branch '<BRANCH_NAME>' still exists and can be used later.
-   Create a new worktree with: /create-worktree <BRANCH_NAME>
+   Check it out again with: git worktree add trees/<BRANCH_NAME> <BRANCH_NAME>
 ```
 
 If branch was deleted:

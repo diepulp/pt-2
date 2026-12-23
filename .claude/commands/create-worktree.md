@@ -151,15 +151,12 @@ After successful worktree creation, provide a detailed report:
    npm run dev -- --port <DEV_PORT>  # Start on isolated port
    npm run build            # Production build
    npm run test             # Run Jest tests
-   npm run db:types         # Regenerate Supabase types
+   npm run db:types-local   # Regenerate Supabase types
    npm run e2e:playwright   # Run Playwright E2E tests
 
 🗑️  To Remove This Worktree:
 
-   git worktree remove trees/<NEW_BRANCH>
-
-   # Or force remove if needed:
-   git worktree remove trees/<NEW_BRANCH> --force
+   /remove-worktree <NEW_BRANCH>    # Checks for untracked files first
 
 💡 Tips:
    • This is a NEW branch - commit and push when ready

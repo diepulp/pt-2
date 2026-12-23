@@ -501,15 +501,15 @@ memori.record_memory(
 # Check if Memori schema exists
 docker exec memori-db psql -U memori -d memori -c "\dt memori.*"
 
-# Check if Supabase is running
-docker ps | grep supabase
+# Check if the Memori database is running
+docker ps | grep memori-db
 ```
 
 ### Connection Issues
 
 ```bash
-# Restart Supabase
-npx supabase stop && npx supabase start
+# Restart the Memori database
+docker restart memori-db
 ```
 
 ### Check for Expired Checkpoints

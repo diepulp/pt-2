@@ -15,7 +15,7 @@
 │  Server Components          Client Components               │
 │  ┌──────────────┐          ┌──────────────────┐           │
 │  │ Direct call  │          │ TanStack Query   │           │
-│  │ to service   │          │ + Server Actions │           │
+│  │ to service   │          │ + Route Handlers │           │
 │  └──────┬───────┘          └────────┬─────────┘           │
 │         │                           │                       │
 │         └───────────┬───────────────┘                       │
@@ -112,20 +112,20 @@ function InteractivePlayers() {
 }
 ```
 
-### Mutation (Write) - Use Server Actions
+### Mutation (Write) - Use Route Handlers via `http.ts`
 
 ```typescript
 'use client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { createPlayerAction } from '@/app/actions/player/create-player-action'
+import { createPlayer } from '@/services/player/http'
 import { playerKeys } from '@/services/player/keys'
 
 function CreatePlayerForm() {
   const queryClient = useQueryClient()
 
-  // ✅ Use Server Action (NOT fetch to API route)
+  // ✅ Service HTTP function (calls the Route Handler)
   const createMutation = useMutation({
-    mutationFn: createPlayerAction,
+    mutationFn: createPlayer,
     onSuccess: () => {
       // Invalidate and refetch
       queryClient.invalidateQueries({ queryKey: playerKeys.lists() })
@@ -138,14 +138,10 @@ function CreatePlayerForm() {
       email: formData.get('email') as string,
     }
 
-    const result = await createMutation.mutateAsync(input)
-
-    if (!result.success) {
-      // Handle error
-      toast.error(result.error.message)
-    } else {
-      toast.success('Player created!')
-    }
+    createMutation.mutate(input, {
+      onSuccess: () => toast.success('Player created!'),
+      onError: (error) => toast.error(error.message),
+    })
   }
 
   return (
@@ -332,7 +328,7 @@ export async function GET(request: NextRequest) {
 ```
 
 **Note**: Prefer Server Components over API routes for internal data. Use API routes only when:
-- Called from Client Components that can't use Server Actions
+- Called from Client Components through React Query
 - Need to expose public API endpoints
 - Integrating with external services
 
@@ -614,7 +610,7 @@ When building PT-2 frontend components:
 
 - ✅ Use Server Components by default (direct service layer access)
 - ✅ Use Client Components + TanStack Query for interactivity
-- ✅ Use Server Actions for all mutations (not fetch to API routes)
+- ✅ Use Route Handlers via `services/{domain}/http.ts` for React Query mutations, Server Actions for form and RSC flows
 - ✅ Always use service key factories (never hardcode query keys)
 - ✅ Import DTOs from service types (never redefine or use Database types directly)
 - ✅ Handle `ServiceResult<T>` success/error cases

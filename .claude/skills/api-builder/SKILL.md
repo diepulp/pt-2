@@ -24,7 +24,7 @@ This skill guides implementation of PT-2 API endpoints following the SDLC docume
 
 **Do NOT use for:**
 - Backend service implementation → use `backend-service-builder` skill
-- Frontend development → use `frontend-design` skill
+- Frontend development → use `frontend-design-pt-2` skill
 - Architecture design → use `lead-architect` skill
 - RLS policies or database security → use `rls-expert` skill
 - Simple code fixes without API changes
@@ -140,7 +140,7 @@ app/api/v1/{domain}/{action}/route.ts # Action (POST)
 - `requireIdempotencyKey(request)` for writes
 - `withServerAction()` wrapper for all service calls
 - Zod validation before service call
-- Next.js 15: `await segmentData.params` for dynamic routes
+- `await segmentData.params` for dynamic routes
 
 ---
 
@@ -181,21 +181,11 @@ casino_id = COALESCE(
 
 **SEC-006 Critical Finding: SECURITY DEFINER Bypass**
 
-SECURITY DEFINER RPCs **bypass RLS entirely**. If your API calls an RPC:
-- Verify it validates `p_casino_id` against context (SEC-001 Template 5)
-- Never trust caller-provided `p_casino_id` without validation
-- See ADR-018 for SECURITY DEFINER governance
-
-**SEC-001 Template 5 Pattern (required for all SECURITY DEFINER RPCs):**
-```sql
-v_context_casino_id uuid := COALESCE(
-  NULLIF(current_setting('app.casino_id', true), '')::uuid,
-  (auth.jwt() -> 'app_metadata' ->> 'casino_id')::uuid
-);
-IF p_casino_id IS DISTINCT FROM v_context_casino_id THEN
-  RAISE EXCEPTION 'casino_id context mismatch';
-END IF;
-```
+SECURITY DEFINER RPCs **bypass RLS entirely**. If your API calls an RPC, verify that it:
+- Calls `set_rls_context_from_staff()` before any data access (ADR-024 INV-7)
+- Takes no `casino_id` or `actor_id` parameter (ADR-024 INV-8). An existing RPC that still accepts `p_casino_id` must reject a value that differs from the context.
+- Filters by the casino from that context
+- Follows ADR-018 for SECURITY DEFINER governance
 
 **API Builder Responsibilities:**
 - Ensure DTOs include `casino_id` where required by the schema
@@ -206,7 +196,7 @@ END IF;
 
 **When to use `rls-expert` skill:**
 - Creating new database tables that need RLS policies
-- Implementing SECURITY DEFINER RPCs (requires Template 5 validation)
+- Implementing SECURITY DEFINER RPCs (requires ADR-024 context derivation)
 - Troubleshooting multi-tenant data access issues
 - Auditing policies for ADR-015/SEC-006 compliance
 
@@ -258,7 +248,7 @@ All endpoints MUST return `ServiceHttpResult<T>`.
 ```bash
 .claude/skills/api-builder/scripts/validate_route.py app/api/v1/{domain}/route.ts
 ```
-Checks: file location, imports, idempotency, withServerAction, response contract, Next.js 15 params
+Checks: file location, imports, idempotency, withServerAction, response contract, awaited params
 
 **7b. OpenAPI Alignment**
 ```bash
@@ -379,7 +369,7 @@ The existing `GET /api/v1/casino/gaming-day` route handler correctly calls Layer
 - `any` types or `as any` casts
 - `ReturnType<typeof ...>` inference
 - Skipping Zod validation
-- Forgetting to await params Promise (Next.js 15)
+- Forgetting to await params Promise
 - **JS gaming day computation** in route handlers (use DB RPCs — TEMP-003)
 
 ### Required

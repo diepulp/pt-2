@@ -113,7 +113,7 @@ npx playwright show-report      # View HTML report
 
 ## CI Status
 
-E2E tests are **advisory** — they do not block merge. Playwright is not yet wired to CI. Do not cite E2E coverage as governance-grade proof until promoted to Required tier.
+E2E tests are **advisory** — they do not block merge. The `e2e` job in `ci.yml` runs only the two player-exclusion specs, with `continue-on-error`; every other spec runs locally. Do not cite E2E coverage as governance-grade proof until promoted to Required tier.
 
 **Promotion path:** Local → CI Advisory → CI Required. See `references/qa006-compliance.md` for prerequisites and CI workflow YAML.
 
@@ -137,7 +137,7 @@ Target the highest-priority uncovered workflow first. Raw test count is non-auth
 ```
 e2e/
 ├── fixtures/
-│   ├── auth.ts                    # Shared auth helpers (Mode B + C) [P1 extraction]
+│   ├── auth.ts                    # Shared auth helpers (Mode B + C)
 │   ├── seed-constants.ts          # Seed data IDs and dev credentials [P2 extraction]
 │   ├── test-data.ts               # Base scenario factory (createTestScenario)
 │   ├── rating-slip-fixtures.ts    # Rating slip domain factory
@@ -176,26 +176,22 @@ python .claude/skills/e2e-testing/scripts/scaffold-e2e-test.py table-fills --typ
 
 ## Shared Auth Helper (QA-006 §3)
 
-Auth logic is currently duplicated across 4+ fixture files. A single shared module at `e2e/fixtures/auth.ts` must export:
+`e2e/fixtures/auth.ts` is the shared auth module. It exports:
 
 ```typescript
 // Browser-based auth (Mode B)
-export async function authenticateViaLogin(
-  page: Page, email: string, password: string, targetUrl?: string
+export async function authenticateAndNavigate(
+  page: Page, email: string, password: string, targetUrl: string
 ): Promise<void>;
 
-// JWT-based auth (Mode C)
-export async function getAuthenticatedClient(
-  email: string, password: string
-): Promise<{ client: SupabaseClient; token: string }>;
+// JWT-based auth (Mode C); get the token from signInWithPassword()
+export function createAuthenticatedClient(authToken: string): SupabaseClient;
 
 // Service-role client for setup/teardown
 export function createServiceClient(): SupabaseClient;
 ```
 
-When writing new fixtures, import from `e2e/fixtures/auth.ts` — do not copy-paste auth logic. See `references/qa006-compliance.md` for the full extraction plan.
-
-**Status:** P1 remediation — not yet extracted.
+When writing new fixtures, import from `e2e/fixtures/auth.ts` — do not copy-paste auth logic.
 
 ---
 
@@ -318,7 +314,7 @@ For the full RPC→Mode table (~40+ RPCs), see `references/qa006-compliance.md`.
 
 ### TDD Workflow
 
-Follow the `superpowers:test-driven-development` skill for the full TDD cycle:
+Follow the TDD cycle:
 
 1. **Write tests first** based on expected behavior
 2. **Verify they fail** before writing implementation
@@ -331,6 +327,7 @@ Follow the `superpowers:test-driven-development` skill for the full TDD cycle:
 import { test, expect } from "@playwright/test";
 import { createTestScenario } from "../fixtures/test-data";
 import type { TestScenario } from "../fixtures/test-data";
+import { authenticateAndNavigate } from "../fixtures/auth";
 
 test.describe("Player Registration — E2E — Mode B (browser login)", () => {
   let scenario: TestScenario;
@@ -345,10 +342,11 @@ test.describe("Player Registration — E2E — Mode B (browser login)", () => {
 
   test("should register new player with valid data", async ({ page }) => {
     // Browser login (Mode B)
-    await authenticateViaLogin(page, scenario.email, scenario.password);
+    await authenticateAndNavigate(
+      page, scenario.email, scenario.password, '/players/new',
+    );
 
-    // Navigate and interact with real app surface
-    await page.goto('/players/new');
+    // Interact with real app surface
     await page.getByLabel('First Name').fill('John');
     await page.getByLabel('Last Name').fill('Doe');
     await page.getByRole('button', { name: 'Save' }).click();

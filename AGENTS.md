@@ -25,7 +25,8 @@ pt-2/
 npm run dev              # Dev server at localhost:3000
 npm run build            # Production build
 npm run test             # Jest tests
-npm run db:types         # Regenerate types after migrations (CRITICAL)
+npm run db:types-local   # Regenerate types after local migrations (CRITICAL)
+npm run db:types         # Regenerate types from remote (validation only)
 npm run type-check       # TypeScript strict check
 npm run lint             # ESLint
 npm run e2e:playwright   # Playwright E2E tests
@@ -42,7 +43,7 @@ npm run e2e:playwright   # Playwright E2E tests
 ## Documentation
 
 Start at `docs/INDEX.md` for full navigation. Key docs:
-- **SRM** (`docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md`) - Bounded context registry (v4.11.0)
+- **SRM** (`docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md`) - Bounded context registry
 - **SLAD** (`docs/20-architecture/SERVICE_LAYER_ARCHITECTURE_DIAGRAM.md`) - Implementation patterns
 - **Over-Engineering Guardrail** (`docs/70-governance/OVER_ENGINEERING_GUARDRAIL.md`) - Complexity rules
 
@@ -51,7 +52,7 @@ Use `docs/patterns/SDLC_DOCS_TAXONOMY.md` to locate docs by SDLC category.
 
 ## Critical Guardrails
 
-1. **Types**: Import from `types/remote/database.types.ts` only. Run `npm run db:types` after migrations.
+1. **Types**: Import from `@/types/database.types` for all application code. Run `npm run db:types-local` after local migrations. Run `npm run db:types` for remote validation only.
 2. **Services**: Functional factories, not classes. Explicit interfaces, no `ReturnType<>`.
 3. **DTOs**: Derive from `Database` types using Pick/Omit/Partial. Cross-context consumption via published DTOs only. During active migration slices, check the Transitional DTO Governance Caveat for any bridge DTO exceptions declared by the active PRD / EXEC-SPEC.
 4. **Code Quality**: No `as any`, no `console.*` in production code.
@@ -87,7 +88,7 @@ Casino-scoped multi-tenancy with hybrid RLS (Track A per ADR-020).
 **RLS Patterns (ADR-015):**
 - Pattern C hybrid: `COALESCE(current_setting('app.casino_id'), jwt.app_metadata.casino_id)`
 - All policies include `auth.uid() IS NOT NULL`
-- SECURITY DEFINER RPCs self-inject context (ADR-015 Phase 1A, 86% compliant)
+- SECURITY DEFINER RPCs self-inject context (ADR-015 Phase 1A)
 
 **Key ADRs:**
 - ADR-015: Connection pooling strategy, self-injection pattern

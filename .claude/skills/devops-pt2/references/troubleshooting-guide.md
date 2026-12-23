@@ -85,9 +85,9 @@ npm run test:ci                # CI mode with coverage
 npm run e2e:playwright         # E2E tests
 
 # Database
-supabase db reset              # Reset local DB
+supabase db reset              # Drops and rebuilds local DB; ask the user first
 supabase migration new <name>  # Create migration
-npm run db:types               # Regenerate types
+npm run db:types-local         # Regenerate types
 
 # Deployment
 vercel                         # Preview deploy

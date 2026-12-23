@@ -14,20 +14,22 @@ Start a new feature or resume an existing one through the design-time pipeline.
 ```
 /feature csv-player-import
 /feature csv-player-import          # resumes if checkpoint exists
+/feature csv-player-import --fib-h <path> --fib-s <path>   # explicit FIB paths
 /feature status                     # read-only status display
 ```
 
 ## Arguments
 
-- `$ARGUMENTS` - Feature name in kebab-case, or `status` for read-only display
+- First word of `$ARGUMENTS` - Feature name in kebab-case, or `status` for read-only display. `{feature-name}` below means this word only.
+- `--fib-h <path>`, `--fib-s <path>` - Optional FIB artifact paths. When omitted, the pipeline derives them from the feature name.
 
 ## Smart Detection Logic
 
 ```
-If $ARGUMENTS == "status":
-  -> display status (read-only, same as /feature-status)
+If {feature-name} == "status":
+  -> display status (read-only)
 
-If checkpoint exists for $ARGUMENTS:
+If checkpoint exists for {feature-name}:
   -> resume from last phase
   -> re-check current gate if previously failed
 
@@ -54,17 +56,17 @@ HANDOFF -> /build PRD-###
 
 ### Path A: Status Display
 
-If `$ARGUMENTS` is `status`:
+If `{feature-name}` is `status`:
 - List all checkpoint files in `.claude/skills/feature-pipeline/checkpoints/`
 - Load the most recently modified checkpoint
-- Display status (see `/feature-status` format)
+- Display status (see the `feature status` format in `.claude/skills/feature-pipeline/commands.yaml`)
 - Exit
 
 ### Path B: Resume Existing Feature
 
-If checkpoint exists at `.claude/skills/feature-pipeline/checkpoints/$ARGUMENTS.json`:
+If checkpoint exists at `.claude/skills/feature-pipeline/checkpoints/{feature-name}.json`:
 
-1. Load checkpoint
+1. Load checkpoint. If `current_phase` is 6, it comes from the retired 7-phase pipeline: report the design as complete and stop. Otherwise migrate it to the current schema (`.claude/skills/feature-pipeline/references/checkpoint-schema.md`).
 2. Display resume context:
 
 ```
@@ -97,26 +99,7 @@ If no checkpoint exists:
 
 #### Step 1: Initialize Checkpoint
 
-Create checkpoint at `.claude/skills/feature-pipeline/checkpoints/$ARGUMENTS.json`:
-
-```json
-{
-  "feature_id": "$ARGUMENTS",
-  "current_phase": 0,
-  "status": "initialized",
-  "gates_passed": [],
-  "gates_pending": ["srm-ownership", "scaffold-approved", "design-approved", "sec-approved", "adr-frozen", "prd-approved"],
-  "artifacts": {
-    "feature_boundary": null,
-    "scaffold": null,
-    "design_brief": null,
-    "sec_note": null,
-    "adr": null,
-    "prd": null
-  },
-  "timestamp": "<current ISO timestamp>"
-}
-```
+Run the FIB Context Load in `.claude/skills/feature-pipeline/SKILL.md`, then create the checkpoint at `.claude/skills/feature-pipeline/checkpoints/{feature-name}.json` using the JSON schema in `.claude/skills/feature-pipeline/references/checkpoint-schema.md`.
 
 #### Step 2: Execute Phase 0 - SRM-First Ownership
 
@@ -127,13 +110,13 @@ Create checkpoint at `.claude/skills/feature-pipeline/checkpoints/$ARGUMENTS.jso
 
 > "This feature belongs to **{OwnerService}** and may only touch **{Writes}**; cross-context needs go through **{Contracts}**."
 
-5. Create `docs/20-architecture/specs/$ARGUMENTS/FEATURE_BOUNDARY.md` using `.claude/skills/feature-pipeline/references/feature-boundary-template.md`
+5. Create `docs/20-architecture/specs/{feature-name}/FEATURE_BOUNDARY.md` using `.claude/skills/feature-pipeline/references/feature-boundary-template.md`
 
 #### Step 3: Gate Approval
 
 ```
 ---------------------------------------------
-Feature Pipeline: $ARGUMENTS
+Feature Pipeline: {feature-name}
 Phase 0: SRM-First Ownership
 ---------------------------------------------
 
@@ -142,7 +125,7 @@ Ownership Sentence:
   **{Tables/RPCs}**; cross-context needs go through **{Contracts}**.
 
 Feature Boundary created:
-  docs/20-architecture/specs/$ARGUMENTS/FEATURE_BOUNDARY.md
+  docs/20-architecture/specs/{feature-name}/FEATURE_BOUNDARY.md
 
 Gate: srm-ownership
 Is this ownership correct? [y/n/edit]
@@ -151,7 +134,7 @@ Is this ownership correct? [y/n/edit]
 
 #### Step 4: On Approval
 
-1. Update checkpoint: add gate to `gates_passed`, increment `current_phase`
+1. Update checkpoint: mark the gate passed in `gates`, increment `current_phase`
 2. Continue to next phase
 
 ## Phase Execution

@@ -19,7 +19,7 @@ Design doesn't build. **Build-pipeline does.**
 ## Quick Start
 
 ```
-/feature-start player-identity-enrollment --fib-h docs/60-release/FIB-H-player-identity-enrollment.md --fib-s docs/60-release/FIB-S-player-identity-enrollment.json
+/feature player-identity-enrollment --fib-h docs/60-release/FIB-H-player-identity-enrollment.md --fib-s docs/60-release/FIB-S-player-identity-enrollment.json
 ```
 
 This starts (or resumes) the 6-phase design pipeline with gates at each transition. `--fib-h` and `--fib-s` are optional; when omitted the pipeline derives paths from the feature name by convention.
@@ -366,9 +366,9 @@ Primary enforcement is at the Phase 2 exit gate. Phase 4 precondition is a verif
 
 **Gate:** `prd-approved` — Criteria must be provable by a test. Feature Classification and Transport Selection section must be complete (ADM-1 through ADM-10 all answered). If ADM-9 is true (new surface/actor/integration/workflow introduced), ADM-10 must provide a FIB amendment link — gate fails without it. No unresolved P0 findings from adversarial review.
 
-**Adversarial review:** After `prd-writer` produces the PRD, run the DA review per `references/da-team-protocol.md`. That reference covers: temporal integrity check (including FIB artifacts), magnitude assessment (Tier 0/1/2), DA team dispatch, two-phase review, synthesis, retry protocol, and gate logic.
+**Adversarial review:** After `prd-writer` produces the PRD, run one `devils-advocate` pass per `references/prd-review-protocol.md`. That reference covers the pre-review staleness check, the PRD-specific attack angles, and the gate logic.
 
-**Delegates to:** `prd-writer` skill, then `references/da-team-protocol.md` for review
+**Delegates to:** `prd-writer` skill, then `devils-advocate` per `references/prd-review-protocol.md`
 
 ---
 
@@ -445,7 +445,7 @@ Full migration protocol (v1→v8): `references/checkpoint-schema.md`. Current sc
 | Phase 2 (RFC) | `lead-architect` | Skill invocation with FIB context, boundary, and scaffold |
 | Phase 3 (SEC Note) | `rls-expert` | Skill invocation with boundary, tables, ADRs |
 | Phase 4 (ADR) | `lead-architect` | Skill invocation, then freeze |
-| Phase 5 (PRD) | `prd-writer` then DA review | `prd-writer` invocation; DA review per `references/da-team-protocol.md` |
+| Phase 5 (PRD) | `prd-writer` then DA review | `prd-writer` invocation, then one `devils-advocate` invocation per `references/prd-review-protocol.md` |
 
 ---
 
@@ -474,7 +474,7 @@ Full migration protocol (v1→v8): `references/checkpoint-schema.md`. Current sc
 | `docs/60-release/zachman_interpolated_feature_intake_recommendation.md` | FIB-S schema, Zachman field mapping |
 | `references/feature-boundary-template.md` | Phase 0 boundary template |
 | `references/sec-note-template.md` | Phase 3 SEC note template |
-| `references/da-team-protocol.md` | Phase 5 DA review: magnitude assessment, team protocol, retry logic |
+| `references/prd-review-protocol.md` | Phase 5 DA review: staleness check, attack angles, gate logic |
 | `docs/01-scaffolds/TEMPLATE.md` | Phase 1 scaffold template |
 | `docs/02-design/TEMPLATE.md` | Phase 2 RFC template |
 | `docs/70-governance/feature-intake/FEATURE-CLASSIFICATION-AND-TRANSPORT-SELECTION-STANDARD.yaml` | Phase 1 classification decision tree (§how.decision_tree steps 2–8); transport selection matrix; scope expansion triggers; Phase 5 PRD required section schema (ADM-1–10); audit checklist AUD-01–12 |

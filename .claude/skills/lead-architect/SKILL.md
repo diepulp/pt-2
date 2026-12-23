@@ -288,7 +288,7 @@ When designing or reviewing architecture that touches `gaming_day`, date ranges,
 ### Database
 - [ ] Migration: `YYYYMMDDHHMMSS_description.sql`
 - [ ] RLS policies
-- [ ] Run `npm run db:types`
+- [ ] Run `npm run db:types-local`
 
 ### Service Layer
 - [ ] `dtos.ts` with Pick/Omit types
@@ -334,7 +334,7 @@ When designing or reviewing architecture that touches `gaming_day`, date ranges,
 | `docs/20-architecture/temporal-patterns/TEMP-001-gaming-day-specification.md` | Gaming day computation (3-layer contract) |
 | `docs/20-architecture/temporal-patterns/TEMP-002-temporal-authority-pattern.md` | CasinoService temporal authority |
 | `docs/20-architecture/temporal-patterns/TEMP-003-temporal-governance-enforcement.md` | Banned patterns, CI gates, remediation |
-| `docs/10-prd/PRD-027-temporal-standardization-v0.1.md` | System time standardization PRD |
+| `docs/10-prd/_archive/PRD-027-temporal-standardization-v0.1.md` | System time standardization PRD |
 | `docs/70-governance/SIGP/SEMANTIC_INTEGRITY_GOVERNANCE_PROTOCOL.md` | SIGP - Domain semantic coherence |
 | `docs/70-governance/EXEMPLAR_SLICE_DISCIPLINE.md` | VErtical collapse exemplar rollout doctrine |
 | `docs/20-architecture/SEMANTIC_RESPONSIBILITY_LAYER.md` | Semantic Responsibility Layer — canonical term admission registry; admission paths (§9), enforcement rules (§7), class registry (§6) |

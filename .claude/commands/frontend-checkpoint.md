@@ -184,15 +184,6 @@ WHERE user_id = 'pt2_project'
 
 ## When to Use Checkpoints
 
-### Context Threshold (60%)
-
-When context usage approaches 60%:
-
-1. Proactively suggest checkpoint save
-2. Save checkpoint with reason `context_threshold_60pct`
-3. Inform user context is high and recommend `/clear`
-4. After `/clear`, restore checkpoint to resume
-
 ### Long Component Creation Sessions
 
 For extended frontend implementation work:

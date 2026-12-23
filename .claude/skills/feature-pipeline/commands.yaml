@@ -3,9 +3,9 @@
 # AUTHORITATIVE SOURCE: SKILL.md — this file mirrors it exactly.
 
 commands:
-  feature-start:
+  feature:
     description: "Start a new feature development pipeline (FIB context load + Phase 0: SRM)"
-    usage: "/feature-start <feature-name> [--fib-h <path>] [--fib-s <path>]"
+    usage: "/feature <feature-name> [--fib-h <path>] [--fib-s <path>]"
     arguments:
       - name: feature-name
         required: true
@@ -16,7 +16,7 @@ commands:
       - name: --fib-s
         required: false
         description: "Explicit path to the FIB-S artifact (e.g., docs/60-release/FIB-S-transactional-outbox.json)"
-    example: "/feature-start transactional-outbox --fib-h docs/60-release/FIB-H-transactional-outbox.md --fib-s docs/60-release/FIB-S-transactional-outbox.json"
+    example: "/feature transactional-outbox --fib-h docs/60-release/FIB-H-transactional-outbox.md --fib-s docs/60-release/FIB-S-transactional-outbox.json"
     workflow: |
       1. Resolve FIB paths:
          - If --fib-h provided: use that path. Else: derive docs/60-release/FIB-H-{feature-name}.md
@@ -37,21 +37,16 @@ commands:
                   Template: docs/60-release/FEATURE_INTAKE_BRIEF_FORM.md (§11 quick-use blank)
                   Schema:   docs/60-release/zachman_interpolated_feature_intake_recommendation.md
            Wait for user response before continuing.
-      2. Create checkpoint file with schema_version=4, status="in_progress".
+      2. Create checkpoint file with schema_version=8, status="in_progress".
       3. Create feature directory: docs/20-architecture/specs/{feature-name}/
       4. Load SRM for ownership analysis.
       5. Guide user through Phase 0: SRM-First Ownership.
       6. Generate Feature Boundary Statement draft.
       7. Wait for gate approval: srm-ownership.
 
-  feature-status:
+  feature status:
     description: "Show current feature pipeline status"
-    usage: "/feature-status [feature-name]"
-    arguments:
-      - name: feature-name
-        required: false
-        description: "Feature to check (defaults to most recent)"
-    example: "/feature-status player-identity-enrollment"
+    usage: "/feature status"
     output: |
       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
       Feature Pipeline: {feature-name}
@@ -72,7 +67,7 @@ commands:
         ⬜ adr-frozen
         ⬜ prd-approved
 
-      DA Review: {not-run | passed | failed (attempt N/2)}
+      DA Review: {not-run | passed | failed}
 
       Artifacts:
         Boundary: docs/20-architecture/specs/{feature}/FEATURE_BOUNDARY.md
@@ -84,14 +79,9 @@ commands:
 
       Next Action: Complete Design Brief / RFC for design review
 
-  feature-resume:
-    description: "Resume feature pipeline from last checkpoint"
-    usage: "/feature-resume [feature-name]"
-    arguments:
-      - name: feature-name
-        required: false
-        description: "Feature to resume (defaults to most recent)"
-    example: "/feature-resume player-identity-enrollment"
+  feature resume:
+    description: "Resume from the last checkpoint. /feature does this when a checkpoint exists."
+    usage: "/feature <feature-name>"
     workflow: |
       1. Load checkpoint from .claude/skills/feature-pipeline/checkpoints/{feature}.json
       2. Migrate if needed:
@@ -116,14 +106,8 @@ commands:
       4. Show next action required.
       5. Continue from current phase.
 
-  feature-gate:
-    description: "Run validation for a specific gate"
-    usage: "/feature-gate <gate-name>"
-    arguments:
-      - name: gate-name
-        required: true
-        description: "Gate to validate (srm-ownership, scaffold-approved, design-approved, sec-approved, adr-frozen, prd-approved)"
-    example: "/feature-gate srm-ownership"
+  gate validation:
+    description: "Checks /feature runs at each gate"
     gates:
       srm-ownership:
         validation: "Ownership sentence exists and bounded context table is complete"

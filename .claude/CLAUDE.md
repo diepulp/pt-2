@@ -43,7 +43,7 @@ npm run e2e:playwright   # Playwright E2E tests
 ## Documentation
 
 Start at `docs/INDEX.md` for full navigation. Key docs:
-- **SRM** (`docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md`) - Bounded context registry (v4.11.0)
+- **SRM** (`docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md`) - Bounded context registry
 - **SLAD** (`docs/20-architecture/SERVICE_LAYER_ARCHITECTURE_DIAGRAM.md`) - Implementation patterns
 - **Over-Engineering Guardrail** (`docs/70-governance/OVER_ENGINEERING_GUARDRAIL.md`) - Complexity rules
 
@@ -119,7 +119,7 @@ Casino-scoped multi-tenancy with hybrid RLS (Track A per ADR-020).
 **RLS Patterns (ADR-015):**
 - Pattern C hybrid: `COALESCE(current_setting('app.casino_id'), jwt.app_metadata.casino_id)`
 - All policies include `auth.uid() IS NOT NULL`
-- SECURITY DEFINER RPCs self-inject context (ADR-015 Phase 1A, 86% compliant)
+- SECURITY DEFINER RPCs self-inject context (ADR-015 Phase 1A)
 
 **Key ADRs:**
 - ADR-015: Connection pooling strategy, self-injection pattern
@@ -144,7 +144,7 @@ Project skills (`.claude/skills/`) provide specialized agent workflows:
 - `/lead-architect` - System design, SRM updates, ADR creation
 - `/backend-service-builder` - Service layer implementation
 - `/api-builder` - Route handlers and API endpoints
-- `/prd-pipeline` - PRD execution with gate approvals
+- `/build` - PRD/spec execution with gate approvals
 - `/rls-expert` - RLS policy implementation
 - `/e2e-testing` - Playwright test workflows
 - `/qa-specialist` - Quality gates and test coverage

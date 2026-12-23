@@ -1,6 +1,7 @@
 ---
 name: split-brain-authority
-description: > Root authority and knowledge base on PT-2's split-brain / semantic-crack systemic problem — the recurring disease where the same fact is computed,stored, or labeled in two or more independent places that diverge in formula, gate, source, sign, or vocabulary while presenting under one name. Use this skill whenever a task involves: diagnosing whether a domain has a split-brain or semantic fracture; classifying a fracture authority ambiguity, aggregate split-brain, projection drift, surface misrepresentation, vocabulary overload, lifecycle ambiguity, propagation ambiguity, reconciliation leak, domain-boundary leak, attribution ambiguity.
+description: >-
+  Root authority and knowledge base on PT-2's split-brain / semantic-crack systemic problem — the recurring disease where the same fact is computed, stored, or labeled in two or more independent places that diverge in formula, gate, source, sign, or vocabulary while presenting under one name. Use this skill whenever a task involves: diagnosing whether a domain has a split-brain or semantic fracture; classifying a fracture authority ambiguity, aggregate split-brain, projection drift, surface misrepresentation, vocabulary overload, lifecycle ambiguity, propagation ambiguity, reconciliation leak, domain-boundary leak, attribution ambiguity.
 ---
 
 # Split-Brain Authority — PT-2

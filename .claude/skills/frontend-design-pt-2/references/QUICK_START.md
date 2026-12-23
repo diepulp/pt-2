@@ -28,7 +28,7 @@ Skip this step for component-only work (no new surface/page).
 | Scenario | Pattern | Key Files |
 |----------|---------|-----------|
 | Static page load | Server Component | Direct service call |
-| Interactive view | Client + TanStack Query | `keys.ts`, Server Action |
+| Interactive view | Client + TanStack Query | `keys.ts`, `http.ts` |
 | Real-time updates | Supabase subscription | Cache invalidation |
 | Form submission | Server Action + useActionState | `actions/{domain}/` |
 | Large list (100+ items) | Virtualized list | `@tanstack/react-virtual` |
@@ -71,7 +71,7 @@ The PT-2 established direction is **brutalist-industrial**:
 ✅ React 19 + Next.js 16 App Router (NOT Pages Router)
 ✅ Tailwind CSS v4 (NOT v3 syntax)
 ✅ shadcn/ui components via MCP (de-facto UI standard)
-✅ Server Actions for mutations (NOT fetch to API routes)
+✅ Route Handlers via services/{domain}/http.ts for React Query mutations; Server Actions for forms
 ✅ TanStack Query + service keys (NEVER hardcode keys)
 ✅ TypeScript strict mode
 ✅ Loading skeletons (NOT spinners)
@@ -340,7 +340,7 @@ npm test -- --grep "ComponentName"
 | Anti-Pattern | Correct Pattern |
 |--------------|-----------------|
 | `fetch()` in Server Component | Direct service call |
-| `fetch()` for mutations | Server Action |
+| Raw `fetch()` for mutations | `services/{domain}/http.ts` function |
 | Hardcoded query keys | Key factories from `keys.ts` |
 | Database types in components | DTOs from service |
 | Spinners for loading | Layout-aware skeletons |

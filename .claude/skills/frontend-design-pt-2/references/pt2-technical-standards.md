@@ -22,7 +22,7 @@
 ### Data Fetching Patterns
 - **Server Components**: Direct service layer access (default, preferred)
 - **Client Components**: TanStack Query for interactive views
-- **Mutations**: Server Actions (not fetch to API routes)
+- **Mutations**: React Query mutations call Route Handlers through `services/{domain}/http.ts`; form and RSC flows use Server Actions (ADR-003)
 - **Real-time**: Supabase subscriptions + TanStack Query cache invalidation
 
 ---
@@ -178,7 +178,7 @@ function PlayerForm() {
 
 ## Next.js 16 + React 19 Patterns
 
-### Server Actions (REQUIRED for mutations)
+### Server Actions (form and RSC flows)
 
 ```typescript
 // app/actions/player/create-player-action.ts
@@ -557,7 +557,7 @@ describe('PlayerForm', () => {
 - Pages Router (use App Router only)
 - Tailwind v3 syntax (`@layer`, old class names)
 - `fetch()` in Server Components for internal data (use service layer directly)
-- `fetch()` in Client Components for mutations (use Server Actions)
+- Raw `fetch()` in Client Components for mutations (use `useMutation` with a `services/{domain}/http.ts` function)
 - Manual memoization without profiling evidence
 - Prop drilling > 2 levels without Context/Zustand
 - Inline styles (use Tailwind utilities)

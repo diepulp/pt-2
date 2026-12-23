@@ -178,13 +178,6 @@ For extended debugging:
 - Record hypothesis changes
 - Track files examined
 
-### Context Threshold (60%)
-
-When context usage approaches 60%:
-1. Proactively suggest checkpoint save
-2. Save with reason `context_threshold_60pct`
-3. After `/clear`, restore to resume
-
 ---
 
 ## Related Commands

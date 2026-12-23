@@ -1,6 +1,6 @@
 ---
 name: devops-pt2
-description: DevOps specialist for PT-2 casino pit management system. This skill should be used when implementing CI/CD pipelines, configuring deployments, managing database migrations, setting up monitoring, troubleshooting infrastructure issues, investigating database performance, running Supabase advisors, upgrading Postgres, modifying GitHub Actions workflows, checking CI status, debugging build failures, managing RLS policy performance, or handling any deployment/infrastructure task. Covers GitHub Actions (4 workflows), Vercel deployment, Supabase migrations, security gates, and observability for the Next.js 16 / React 19 / Supabase stack. Also use this skill when the user mentions CI failures, branch protection, merge gates, Postgres upgrades, or Supabase MCP operations. (project)
+description: DevOps specialist for PT-2 casino pit management system. This skill should be used when implementing CI/CD pipelines, configuring deployments, managing database migrations, setting up monitoring, troubleshooting infrastructure issues, investigating database performance, running Supabase advisors, upgrading Postgres, modifying GitHub Actions workflows, checking CI status, debugging build failures, managing RLS policy performance, or handling any deployment/infrastructure task. Covers GitHub Actions, Vercel deployment, Supabase migrations, security gates, and observability for the Next.js 16 / React 19 / Supabase stack. Also use this skill when the user mentions CI failures, branch protection, merge gates, Postgres upgrades, or Supabase MCP operations. (project)
 ---
 
 # DevOps PT-2
@@ -34,7 +34,7 @@ CI/CD and branch protection are governed by the **Testing Governance Standard** 
 
 ## Current CI/CD Landscape
 
-PT-2 has **4 active GitHub Actions workflows** in `.github/workflows/`:
+PT-2 defines these GitHub Actions workflows in `.github/workflows/`:
 
 | Workflow | File | Trigger | Purpose |
 |----------|------|---------|---------|
@@ -42,6 +42,9 @@ PT-2 has **4 active GitHub Actions workflows** in `.github/workflows/`:
 | **Security Gates** | `security-gates.yml` | PR touching `supabase/migrations/**` | SEC-007 SQL assertion gates against ephemeral Postgres |
 | **Migration Lint** | `migration-lint.yml` | PR touching `supabase/migrations/**/*.sql` | RPC self-injection pattern compliance (ADR-015) |
 | **SRM Link Check** | `check-srm-links.yml` | PR/push touching `docs/**/*.md` | Verifies SRM documentation link integrity |
+| **Deploy Staging** | `deploy-staging.yml` | Push to main | Runs CI, then deploys to staging |
+| **Deploy Production** | `deploy-production.yml` | Push of a `v*` tag | Validates the tag, then deploys to production |
+| **Outbox Relay Trigger** | `outbox-relay-trigger.yml` | Cron every 5 minutes, manual | POSTs to `/api/internal/outbox-relay` |
 
 The CI job uses `.nvmrc` for Node version (currently 24) and `npm install` (not `npm ci`). Unit tests run via `jest.node.config.js`, not the default jest config. E2E starts a local Supabase instance with most services excluded.
 
@@ -81,7 +84,7 @@ Select the appropriate workflow based on the task at hand.
 1. Load `references/migration-guide.md` for the full migration workflow and safety rules
 2. Generate timestamp: `date +"%Y%m%d%H%M%S"` — never fabricate
 3. Create the migration: `supabase migration new <name>` (verb prefix: `add_`, `create_`, `drop_`, `alter_`, `fix_`)
-4. Test locally: `supabase db reset`
+4. Test locally: `supabase migration up`. `supabase db reset` drops the local database, so ask the user before running it.
 5. Regenerate types: `npm run db:types-local` (local) or `npm run db:types` (remote validation only)
 6. For interactive safety checks, use the bundled wrapper: `scripts/safe-migrate.sh <environment>`
 7. Follow the RLS checklist in the migration guide for any new tables

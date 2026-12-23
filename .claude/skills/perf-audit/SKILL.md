@@ -79,7 +79,7 @@ Parse `$ARGUMENTS` to extract:
 
 Invoke the Explore agent to build the complete file manifest:
 
-> **Action:** Use the Task tool with `subagent_type="Explore"` to analyze the target.
+> **Action:** Use the Agent tool with `subagent_type="Explore"` to analyze the target.
 >
 > The agent should:
 > 1. List all .tsx/.ts files in the target directory

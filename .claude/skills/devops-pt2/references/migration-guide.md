@@ -57,7 +57,7 @@ date +"%Y%m%d%H%M%S"
 supabase migration new add_player_verification
 
 # Apply locally
-supabase db reset
+supabase migration up
 
 # Generate types after LOCAL migration
 npm run db:types-local
@@ -84,7 +84,7 @@ Using the wrong command will produce stale or incorrect types. After local migra
 ## Safety Rules
 
 1. **NEVER** modify existing migration files after merge
-2. **ALWAYS** test migrations locally with `supabase db reset`
+2. **ALWAYS** test migrations locally with `supabase migration up`. Ask the user before `supabase db reset`, which drops the local database
 3. **INCLUDE** rollback comments in migration files:
    ```sql
    -- Migration: add_player_verification

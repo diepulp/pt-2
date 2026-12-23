@@ -218,7 +218,7 @@ telemetry_derived_drop_estimate_cents =
   -- ts = the table_session row for this session
 ```
 
-**`rpc_shift_table_metrics` is an excluded source** — it uses gaming-day scope and applies `COALESCE(SUM(...), 0)`. Both are forbidden. The new `TableInventoryAccounting` module must implement this SUM independently.
+**`rpc_shift_table_metrics` is an excluded source** — it uses gaming-day scope and applies `COALESCE(SUM(...), 0)`. Both are forbidden. `services/table-context/table-inventory-accounting.ts` implements this SUM independently; keep it that way.
 
 **`gaming_day` is lifecycle metadata only** — it must not appear in the telemetry SUM predicate. The aggregation window is `opened_at` / `COALESCE(closed_at, NOW())`.
 
@@ -416,12 +416,12 @@ Read `references/gap-registry.md` for full detail, per-gap implementation implic
 
 | Gap ID | Description | Severity | Status |
 |---|---|---|---|
-| **GAP-TIA-1** | No `TableInventoryAccounting` service module exists | Structural | Not started — gate now OPEN (ADRs accepted 2026-05-29) |
-| **GAP-TIA-2** | No session-scoped telemetry SUM in any rundown path | Structural | Not started |
-| **GAP-TIA-3** | No `partial_table_result_cents` path — current rundown returns opaque null when drop absent | Functional | Not started |
-| **GAP-TIA-4** | No `integrity_issues` discrimination — all null inputs degrade to opaque null | Functional | Not started |
+| **GAP-TIA-1** | No `TableInventoryAccounting` service module exists | Structural | Delivered by PRD-090: `services/table-context/table-inventory-accounting.ts` |
+| **GAP-TIA-2** | No session-scoped telemetry SUM in any rundown path | Structural | Delivered in the new module by PRD-090 |
+| **GAP-TIA-3** | No `partial_table_result_cents` path — current rundown returns opaque null when drop absent | Functional | Delivered in the new module by PRD-090 |
+| **GAP-TIA-4** | No `integrity_issues` discrimination — all null inputs degrade to opaque null | Functional | Delivered in the new module by PRD-090 |
 | **GAP-TIA-5** | Opening snapshot chain can silently break (first session, force-close without snapshot) | Structural | New service must handle; not patched |
-| **GAP-TIA-6** | Legacy streams still active on operator-visible surfaces | P0 | Must suppress at exemplar delivery |
+| **GAP-TIA-6** | Legacy streams still active on operator-visible surfaces | P0 | Rundown panel moved to the canonical projection by PRD-091; check the propagation register for surfaces still open |
 | **GAP-TIA-7** | `final_table_win_loss_cents` — always null in this slice | Reserved | Do not implement |
 
 ---
@@ -462,10 +462,9 @@ When reviewing a PRD, EXEC-SPEC, service module, RPC, or surface, walk through t
 | ADR-059 | **Accepted** 2026-05-29 | Ownership and formula |
 | ADR-060 | **Accepted** 2026-05-29 | Drop taxonomy |
 | ADR-061 | **Accepted** 2026-05-29 | Session-scope aggregation |
-| PRD approval | **OPEN** — unblocked | All gates satisfied; ready for PRD execution |
-| EXEC-SPEC | Not started | Ready to draft |
-| Implementation | Not started — **UNBLOCKED** | All ADRs accepted; formula implementation may proceed |
-| Certification | Not started | — |
+| Implementation | **Delivered** 2026-06-01 | PRD-090 (`767842ec`) |
+| Exemplar acceptance | **Closed** 2026-06-14 | PRD-091 (`88eddaea`) |
+| Propagation and open drift | See register | `docs/issues/loyalty-split-brain/SYSTEM-CANON-PROPAGATION-REGISTER.yaml` |
 
 ---
 
@@ -478,12 +477,12 @@ When reviewing a PRD, EXEC-SPEC, service module, RPC, or surface, walk through t
 | `docs/issues/table-inventory-accounting-canon/thesaurus/TIA-CANON-THESAURUS-ZACHMAN.yaml` | Zachman proof — six-interrogative records for each admitted term |
 | `scripts/semantic/srl_intake_lint.py` | Semantic ambiguity preflight scanner — exits nonzero when `hard_fail_count > 0`; run before any SRL-adjacent artifact review |
 | `docs/issues/table-inventory-accounting-canon/planning/FIB-H-TIA-CANON-001-classification.yaml` | Classification YAML — deterministic fixtures, split-brain regression requirements, prd_gate_patches, deferred states |
-| `docs/issues/table-inventory-accounting-canon/planning/TABLE_INVENTORY_ACCOUNTING_UBIQUITOUS_LANGUAGE_BASELINE.md` | Canonical vocabulary — drop semantics, drop taxonomy table, forbidden collapse list, naming rules, completeness envelope, surface rendering rules |
+| `docs/issues/table-inventory-accounting-canon/split-brain/TABLE_INVENTORY_ACCOUNTING_UBIQUITOUS_LANGUAGE_BASELINE.md` | Canonical vocabulary — drop semantics, drop taxonomy table, forbidden collapse list, naming rules, completeness envelope, surface rendering rules |
 | `docs/80-adrs/ADR-059-table-inventory-accounting-canon-ownership-and-formula.md` | Ownership (D1), frozen formula (D2), DTO minimum contract (D3), included_inputs enumeration (D4), three-result-state model with invariants (D5) |
 | `docs/80-adrs/ADR-060-drop-taxonomy-and-naming-standard.md` | Drop vocabulary table (D1), telemetry kind enumeration (D2), source_authority correction (D3), naming prohibitions and allowed labels (D4), required qualifier constraints (D5) |
 | `docs/80-adrs/ADR-061-session-scope-aggregation-boundary.md` | Session scope canon (D1), frozen SQL predicate (D2), open-session upper bound (D3), gaming_day metadata rule (D4), rpc_shift_table_metrics exclusion (D5), null SUM + index coverage (D6) |
 | `docs/issues/table-inventory-accounting-canon/planning/FIB-H-TABLE-INVENTORY-ACCOUNTING-CANONIZATION-v1-exemplar.md` | Historical operator intent, containment loop (§E), non-negotiable rules (§O), exemplar direction (§P), deterministic acceptance fixtures (§P.6), legacy stream disposition (§P.7) |
 | `references/gap-registry.md` | Per-gap detail — current system state, implementation implications, structural constraints |
-| `docs/issues/table-inventory-accounting-canon/planning/TABLE-INVENTORY-GAP-FINDINGS.md` | Full current-system gap analysis — snapshot producers, formula stub, legacy streams |
+| `docs/issues/table-inventory-accounting-canon/planning/gaps/TABLE-INVENTORY-GAP-FINDINGS.md` | Full current-system gap analysis — snapshot producers, formula stub, legacy streams |
 | `docs/issues/table-inventory-accounting-canon/split-brain/WIN-LOSS-NEED-SYSTEM-POSTURE-05-26.MD` | Win/loss split-brain posture as of 2026-05-26 — what surfaces produce which values |
 | `docs/issues/table-inventory-accounting-canon/split-brain/DROP-POSTURE-05-26.md` | Drop terminology posture as of 2026-05-26 |

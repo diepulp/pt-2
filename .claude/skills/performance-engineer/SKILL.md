@@ -28,6 +28,8 @@ PT-2 performance engineering specialist owning latency budgets, regression preve
 | Check SLO compliance | `scripts/benchmark.py --suite api --slo-file .perf/slos.json` |
 | CI regression gate | `scripts/benchmark.py --threshold 10 --baseline .perf/baseline.json --fail-on-slo` |
 
+The `.perf/` files are not in the repo. Create a baseline with `--save-baseline .perf/baseline.json` and write `.perf/slos.json` before you use the commands that read them.
+
 ## Supabase MCP — First-Line Diagnostics
 
 When the Supabase MCP is authenticated, **start every investigation here**:
@@ -56,14 +58,13 @@ PT-2 uses `app.casino_id` (not `app.current_casino_id`) for casino-scoped RLS. C
 The **InitPlan subselect pattern** is critical for performance:
 
 ```sql
--- BAD: re-evaluated per-row (57 policies have this issue as of 2026-04-02)
-USING (casino_id = current_setting('app.casino_id', true)::uuid)
+-- BAD: re-evaluated per-rowUSING (casino_id = current_setting('app.casino_id', true)::uuid)
 
 -- GOOD: cached as InitPlan, evaluated once per query
 USING (casino_id = (SELECT current_setting('app.casino_id', true)::uuid))
 ```
 
-This is the single highest-impact performance fix across the database — it affects every query on 27+ tables.
+This is the single highest-impact performance fix across the database — it affects every query on the tables those policies protect.
 
 ---
 
@@ -149,7 +150,7 @@ A performance optimization replaced the canonical `useGamingDay()` → RPC path 
 
 **Lesson:** Performance optimizations that bypass shared hooks/RPCs must not replace DB-derived values with JS date math. The RPC latency is negligible (< 5ms). JS date math saves nothing and risks a P0 regression.
 
-**References:** `docs/20-architecture/temporal-patterns/INDEX.md`, `docs/issues/ISSUE-GAMING-DAY-TIMEZONE-STANDARDIZATION.md`
+**References:** `docs/20-architecture/temporal-patterns/INDEX.md`, `docs/issues/_archive/ISSUE-GAMING-DAY-TIMEZONE-STANDARDIZATION.md`
 
 ---
 

@@ -187,7 +187,7 @@ When adding `gaming_day` to a new table (per TEMP-001 §12):
 - [ ] Attach `BEFORE INSERT OR UPDATE` trigger
 - [ ] Add index on `(casino_id, gaming_day DESC)`
 - [ ] Ensure service write contract rejects `gaming_day` as input
-- [ ] Run `npm run db:types`
+- [ ] Run `npm run db:types-local`
 
 ---
 
@@ -205,31 +205,28 @@ Before marking service implementation complete, verify:
 - [ ] Migration follows `YYYYMMDDHHMMSS_description.sql` naming
 - [ ] RLS read policies use ADR-015 Pattern C (hybrid with JWT fallback)
 - [ ] RLS write policies on critical tables use session vars only — no JWT fallback (ADR-030)
-- [ ] **SECURITY DEFINER RPCs self-inject context before data access** (ADR-015)
+- [ ] **Client-callable SECURITY DEFINER RPCs call `set_rls_context_from_staff()` before data access** (ADR-024 INV-7)
 - [ ] Claims sync/clear errors surfaced, not silently caught (ADR-030 D2)
 - [ ] **Metric Provenance**: If service exposes truth-bearing metrics to surfaces, metrics are registered in `METRIC_PROVENANCE_MATRIX.md` (MEAS-001-012). New metrics require governed amendment.
 - [ ] **Data Aggregation Pattern**: If service powers a UI surface, the consuming EXEC-SPEC declares a Data Aggregation pattern from the Proven Pattern Palette (ADR-041 D2): BFF RPC Aggregation (GOV-PAT-003), BFF Summary Endpoint, Simple Query/View, or Client-side Fetch.
 
-### RPC Self-Injection Requirement (ADR-015)
+### RPC Context Requirement (ADR-024)
 
-Any `SECURITY DEFINER` RPC that accesses casino-scoped data MUST:
+Any client-callable `SECURITY DEFINER` RPC that accesses casino-scoped data MUST:
 
-1. **Pattern 1 (RLS-only)**: Extract and inject context before queries
+1. **Establish context first** (INV-7), then read the casino from it:
    ```sql
+   PERFORM public.set_rls_context_from_staff();
    v_casino_id := NULLIF(current_setting('app.casino_id', true), '')::uuid;
    IF v_casino_id IS NULL THEN
-     v_casino_id := (current_setting('request.jwt.claims', true)::jsonb ->> 'casino_id')::uuid;
-   END IF;
-   PERFORM set_config('app.casino_id', v_casino_id::text, true);
-   ```
-
-2. **Pattern 2 (with p_casino_id param)**: Also validate parameter matches context
-   ```sql
-   IF p_casino_id != v_context_casino_id THEN
-     RAISE EXCEPTION 'casino_id mismatch';
+     RAISE EXCEPTION 'UNAUTHORIZED: context not established';
    END IF;
    ```
+2. **Take no `casino_id` or `actor_id` parameter** (INV-8). Only ops-lane RPCs that clients cannot call are exempt.
+3. **Filter by `v_casino_id` explicitly**, because `SECURITY DEFINER` bypasses RLS.
 
-**Pre-commit hook enforces this.** See `docs/70-governance/anti-patterns/07-migrations.md`.
+An existing RPC that still accepts `p_casino_id` must reject a value that differs from the context, until the parameter is removed. Where a reference file or SEC-001 Template 5 shows a `p_casino_id` pattern for new RPCs, this section wins.
+
+**The pre-commit hook checks for the context call** (`.husky/pre-commit-rpc-lint.sh`).
 
 For detailed checklist, load `references/validation-checklist.md`.

@@ -63,7 +63,7 @@ PT-2 uses a warm industrial light theme + zinc-based dark theme with a single te
 
 Use CSS variable classes (`bg-card`, `text-foreground`, `border-border`, `text-accent`, `bg-accent/5`) — NEVER hardcode hex values.
 
-### Brutalist Typography Pattern (MANDATORY)
+### Brutalist Typography Pattern
 
 All section headers, stat labels, and panel titles use this pattern:
 
@@ -93,7 +93,7 @@ All section headers, stat labels, and panel titles use this pattern:
 </div>
 ```
 
-### Card & Panel Structure (MANDATORY)
+### Card & Panel Structure
 
 Use the `Card` component with `border-2` (thick brutalist border). Never use raw divs for panel sections:
 
@@ -238,7 +238,7 @@ Skeletons match the component they replace, using `animate-pulse`:
 </span>
 ```
 
-### Form & Dialog Pattern (MANDATORY)
+### Form & Dialog Pattern
 
 All dialogs and forms follow a codified structure. This is the highest-regression surface in the codebase — dialogs live in per-domain directories so Mode A ("read adjacent components") does not naturally apply. Follow these patterns explicitly.
 
@@ -410,7 +410,7 @@ function SectionHeader({
 </DialogFooter>
 ```
 
-### Dashboard Section Heading Pattern (MANDATORY)
+### Dashboard Section Heading Pattern
 
 Section headings in dashboards and panels (e.g., "Session Summary", "Activity", "Categories") must use the monospace heading treatment with an accent dot and a contextual badge:
 
@@ -440,13 +440,13 @@ Full details in `references/pt2-technical-standards.md`.
 - Next.js 16 with async params (`await params` required)
 - Tailwind CSS v4 utilities (NOT v3 syntax)
 - shadcn/ui components via MCP server
-- Server Actions for mutations (NOT fetch to API routes)
+- React Query mutations call Route Handlers through `services/{domain}/http.ts`; form and RSC flows use Server Actions (ADR-003)
 - TanStack Query for client-side data
 - TypeScript strict mode
 
 ---
 
-## React 19 Anti-Patterns (CRITICAL — Read Reference for Details)
+## React 19 Anti-Patterns
 
 **Full patterns with code examples**: `references/frontend-rules.md` → React 19 Anti-Patterns section
 
@@ -541,7 +541,7 @@ Any truth-bearing metric displayed on a surface **MUST** be registered in `docs/
 
 ## PT-2 Layout Patterns
 
-**CRITICAL**: Before building PT-2 interfaces, read `references/pt2-layout-strategy.md`.
+Before building PT-2 interfaces, read `references/pt2-layout-strategy.md`.
 
 PT-2 follows a **loop-centric, low-click workflow** optimized for pit operations:
 - **Right panels** replace detail pages (keep list visible)
@@ -571,7 +571,7 @@ When creating an entirely new page or surface that doesn't live inside an existi
 2. **Tone**: PT-2's established tone is **brutalist-industrial** — monospace typography, thick borders, teal accent, high contrast, data-forward. New surfaces should extend this, not diverge from it.
 3. **Differentiation**: What makes this surface serve its specific workflow well? (Not "unforgettable" — "purpose-built for the task.")
 
-**CRITICAL**: Even in greenfield mode, the PT-2 Visual DNA patterns above are the baseline. You're extending a cohesive system, not starting from scratch.
+Even in greenfield mode, the PT-2 Visual DNA patterns above are the baseline. You're extending a cohesive system, not starting from scratch.
 
 ---
 
@@ -626,7 +626,7 @@ See `references/QUICK_START.md` for complete workflow:
 7. **Design Consistency Check** — See checklist below
 8. **React 19 Compliance Check** — See checklist below
 
-### Design Consistency Checklist (MANDATORY)
+### Design Consistency Checklist
 
 Before marking implementation complete, verify ALL visual patterns match PT-2 Visual DNA:
 
@@ -658,7 +658,7 @@ Before marking implementation complete, verify ALL visual patterns match PT-2 Vi
 
 **If any checkbox fails, fix before committing.**
 
-### React 19 Compliance Checklist (MANDATORY)
+### React 19 Compliance Checklist
 
 Before marking implementation complete, verify ALL:
 
@@ -717,7 +717,7 @@ Key patterns:
 | Loading state props (`isSaving`, `isClosing`) | `useTransition` at action site |
 | `eslint-disable exhaustive-deps` | Fix the pattern (key-based reset) |
 | `fetch()` in Server Component | Direct service call |
-| `fetch()` for mutations | Server Action |
+| Raw `fetch()` for mutations | `useMutation` with a `services/{domain}/http.ts` function |
 | Hardcoded query keys | Key factories from `keys.ts` |
 | Database types in components | DTOs from service |
 | Spinners for loading | Layout-aware skeletons |
@@ -729,7 +729,7 @@ Key patterns:
 
 ## Session Continuity
 
-For long-running sessions approaching context limits:
+To carry design state across `/clear`:
 - See `references/context-management.md` for checkpoint protocol
 - Use `/frontend-checkpoint save` before `/clear`
 - Use `/frontend-checkpoint restore` after `/clear`

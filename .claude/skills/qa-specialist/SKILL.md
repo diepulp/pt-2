@@ -64,8 +64,8 @@ When reporting E2E coverage, every spec must be classified by its **verification
 
 - **Coverage counts**: Report E2E (Mode B) tests separately from System/Local verification. Raw test count across all modes is a supporting metric, not the primary coverage signal.
 - **SECURITY DEFINER RPCs**: All mutation RPCs are SECURITY DEFINER (ADR-024). Tests calling them directly must use **minimum Mode C**. Mode A tests hitting these RPCs will get `UNAUTHORIZED` — this is correct behavior, not a flake.
-- **Describe block compliance**: Each spec's top-level describe must follow `'Feature — Class — Mode X (description)'` format. Zero of 17 specs are currently compliant (QA-006 infrastructure gap).
-- **E2E tier status**: E2E tests are currently **advisory** (Trusted-Local only). They do not run in CI and do not block merge. Quality reports must state this tier clearly.
+- **Describe block compliance**: Each spec's top-level describe must follow `'Feature — Class — Mode X (description)'` format. Check compliance against the current specs; do not quote an earlier count.
+- **E2E tier status**: E2E tests are currently **advisory** (Trusted-Local only). CI runs only the two player-exclusion specs, with `continue-on-error`, and no E2E test blocks merge. Quality reports must state this tier clearly.
 
 For the full auth mode decision matrix and RPC→Mode table, refer to the `e2e-testing` skill's `references/qa006-compliance.md`.
 
@@ -196,7 +196,7 @@ const routeParams = createMockRouteParams({ id: '123e4567-e89b-12d3-a456-4266141
 ### Running Route Handler Tests
 
 ```bash
-# All rating-slip route tests (38 tests across 10 suites)
+# All rating-slip route tests
 npm test -- app/api/v1/rating-slips
 
 # Specific action tests
@@ -374,7 +374,7 @@ Per ADR-044 S6, use precise green semantics — distinguish compile green, local
 | Rating Slip State Machine | PASS/FAIL | trusted-local/required | B/C | [details] |
 | Rating Slip Move Player | PASS/FAIL | trusted-local/required | B/C | [details] |
 | Loyalty Rewards | PASS/FAIL | trusted-local/required | C | [details] |
-| Route Handler Tests | PASS/FAIL | trusted-local/required | n/a (Jest) | [38 tests, 10 suites] |
+| Route Handler Tests | PASS/FAIL | trusted-local/required | n/a (Jest) | [N tests, N suites] |
 
 ### Blockers
 [List any blocking issues]

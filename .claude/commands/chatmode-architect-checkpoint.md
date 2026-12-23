@@ -113,7 +113,7 @@ SELECT
     metadata->>'checkpoint_reason' as reason,
     created_at
 FROM memori.memories
-WHERE user_id = 'pt2_architect'
+WHERE user_id = 'arch_decisions'
   AND metadata->>'type' = 'session_checkpoint'
 ORDER BY created_at DESC
 LIMIT 1;
@@ -130,7 +130,7 @@ SELECT
     metadata->>'checkpoint_reason' as reason,
     created_at
 FROM memori.memories
-WHERE user_id = 'pt2_architect'
+WHERE user_id = 'arch_decisions'
   AND metadata->>'type' = 'session_checkpoint'
 ORDER BY created_at DESC
 LIMIT 10;
@@ -143,7 +143,7 @@ LIMIT 10;
 docker exec memori-db psql -U memori -d memori -c "
 SELECT COUNT(*) as checkpoint_count
 FROM memori.memories
-WHERE user_id = 'pt2_architect'
+WHERE user_id = 'arch_decisions'
   AND metadata->>'type' = 'session_checkpoint';
 "
 ```
@@ -151,15 +151,6 @@ WHERE user_id = 'pt2_architect'
 ---
 
 ## When to Use Checkpoints
-
-### Context Threshold (60%)
-
-When context usage approaches 60%:
-
-1. Proactively suggest checkpoint save
-2. Save checkpoint with reason `context_threshold_60pct`
-3. Inform user context is high and recommend `/clear`
-4. After `/clear`, restore checkpoint to resume
 
 ### Long Architecture Sessions
 
@@ -201,5 +192,5 @@ Before making significant architectural decisions:
 ## Database Namespace
 
 - **Client key:** `architect`
-- **Database user_id:** `pt2_architect`
+- **Database user_id:** `arch_decisions`
 - **Checkpoint type:** `metadata->>'type' = 'session_checkpoint'`

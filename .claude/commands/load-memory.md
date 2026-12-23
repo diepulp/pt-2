@@ -8,7 +8,7 @@
 
 ## Instructions
 
-Load all 6 memory files from the root `memory/` directory:
+Load these memory files from the root `memory/` directory:
 
 1. Read `memory/project.memory.md`
    - Recent decisions, patterns that worked, pitfalls, next steps
@@ -17,13 +17,13 @@ Load all 6 memory files from the root `memory/` directory:
    - Critical violations to avoid (enforcement checklist)
 
 3. Read `memory/architecture-decisions.memory.md`
-   - ADR index with quick reference to all 12 ADRs
+   - ADR index with quick reference to the ADRs
 
 4. Read `memory/phase-status.memory.md`
    - Current AI-native scaffold status, milestones, blockers
 
 5. Read `memory/service-catalog.memory.md`
-   - Quick index of 9 bounded contexts and ownership patterns
+   - Quick index of bounded contexts and ownership patterns
 
 6. Read `memory/domain-glossary.memory.md`
    - Canonical terminology and definitions
@@ -34,7 +34,7 @@ Load all 6 memory files from the root `memory/` directory:
 
 After loading all files, confirm:
 
-✅ **Context Loaded**: All 6 memory files read successfully
+✅ **Context Loaded**: Memory files read successfully
 ✅ **Ready**: Can answer questions about:
 
 - Current phase status
@@ -43,15 +43,12 @@ After loading all files, confirm:
 - Recent decisions and lessons learned
 - Domain terminology
 
-**Total Context**: ~123 lines (vs 1,984 in old .claude/memory/)
-**Load Time**: <5 seconds
 **Session Ready**: Lightweight project context available
 
 ---
 
 ## When to Use
 
-- **Auto-load failed**: If `.claude/CLAUDE.md` @ references didn't work
 - **Context refresh**: When returning after break
 - **Mid-session**: If memory seems incomplete
 - **Troubleshooting**: Validate memory file integrity
@@ -59,20 +56,11 @@ After loading all files, confirm:
 
 ---
 
-## Automatic Loading (Recommended)
+## Loading at Launch
 
-Instead of using this manual command, prefer automatic loading:
+No `CLAUDE.md` imports these files. To load them when a session starts:
 
-**Claude Code IDE**:
-- Memory loads automatically via `.claude/CLAUDE.md` @ references
-- No action needed on session start
-
-**Claude CLI**:
 ```bash
-# Load memory files via AGENTS.md
-claude --append-system-prompt "$(cat AGENTS.md)" "your task"
-
-# Or load memory files directly
 claude --append-system-prompt "$(cat memory/*.md)" "your task"
 ```
 

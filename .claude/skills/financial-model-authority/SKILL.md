@@ -1,6 +1,6 @@
 ---
 name: financial-model-authority
-description: Root authority on PT-2's global financial model overhaul. This skill is the final arbiter on conformance with ADR-052 through ADR-056. It governs the Wave 2 ubiquitous language (Authority Fact / Telemetry Fact / Dependency Event / Projection Input / Projection Artifact / Surface Value), the transport substrate posture (GAP-F1 closed, exemplar pair proven, Phase 2.1 authorized), and open implementation gaps.
+description: Root authority on PT-2's global financial model overhaul. This skill is the final arbiter on conformance with ADR-052 through ADR-056. It governs the Wave 2 ubiquitous language (Authority Fact / Telemetry Fact / Dependency Event / Projection Input / Projection Artifact / Surface Value), the transport substrate posture (GAP-F1 closed, Wave 2 delivered), and open implementation gaps.
 ---
 
 # Financial Model Authority — PT-2 Pilot
@@ -227,15 +227,15 @@ For the bridge retirement history see `ROLLOUT-TRACKER.json → retired_bridges[
 | Gap | Description | Severity | Status |
 |---|---|---|---|
 | **GAP-F1** | `finance_outbox` had zero producers — outbox pattern not wired to PFT or grind write paths | Structural — ADR-054 enforcement | **CLOSED** — Phase 2.0 (PRD-081, commit `8a1b8741`, 2026-05-11). Exemplar pair proven. I1–I4 PASS. |
-| **DEC-1** | Visit-level financial aggregates emit `completeness.status: 'unknown'` always — no lifecycle-aware projection exists | Functional — completeness signals | **OPEN** — resolves in Phase 2.3 (First Consumer Slice). See `WAVE-2-TRACKER.json → open_decisions`. |
+| **DEC-1** | Visit-level financial aggregates emit `completeness.status: 'unknown'` always — no lifecycle-aware projection exists | Functional — completeness signals | **RESOLVED** 2026-05-19 — Phase 2.3 (PRD-087). `VisitFinancialSummaryDTO` emits `complete`/`partial`/`unknown`. See `WAVE-2-TRACKER.json → open_decisions`. |
 | **FPT-001** | FACT-LOYALTY-REDEMPTION doc misclassified as broken; implementation is correct | Doc error (INTERIM) | Open |
 | **FPT-002** | GAP-L2 accrual caller misidentified as UNKNOWN | Doc error (INTERIM) | Open |
 | **FPT-003** | `mtlEntries={[]}` not connected; `onViewHistory` unwired — reason unestablished | Doc + omission (INTERIM) | Open |
 | **FPT-004** | Trace staleness post Phase 1.1 — 4 stale findings + 1 new gap N1 | Doc staleness (INTERIM) | Open |
 
-**GAP-F1 is closed.** Transport substrate is proven. The system now has a trustworthy spine: `finance_outbox` DDL + relay + idempotent consumer + I1–I4 harness + runtime-validated integration proof (PRD-082). What remains is controlled producer propagation (Phases 2.1–2.2) and projection consumers (Phases 2.3–2.4).
+**GAP-F1 is closed.** Transport substrate is proven. The system now has a trustworthy spine: `finance_outbox` DDL + relay + idempotent consumer + I1–I4 harness + runtime-validated integration proof (PRD-082). Producer propagation (Phases 2.1–2.2) and projection consumers (Phases 2.3–2.4) are complete.
 
-**The system does NOT yet have** real projection consumers, lifecycle-aware completeness, operational telemetry projections, or mature replay-driven derived state. These are all in Phases 2.3–2.4. The transport substrate is established; the application layer above it is not yet built.
+**Built in Phases 2.3–2.4:** lifecycle-aware completeness for visit aggregates and the operational projection consumer (`services/player-financial/outbox-operational-consumer.ts`). Phase 2.5 (PRD-089) added relay observability, outbox retention and the Wave 2 sign-off. Check the tracker and the code before you call any capability missing.
 
 Read `references/open-issues.md` for FPT-001–004 full detail. For Wave 2 phase status read `WAVE-2-TRACKER.json`.
 

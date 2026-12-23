@@ -221,15 +221,6 @@ WHERE user_id LIKE 'session_api_%'
 
 ## When to Use Checkpoints
 
-### Context Threshold (60%)
-
-When context usage approaches 60%:
-
-1. Proactively suggest checkpoint save
-2. Save checkpoint with reason `context_threshold_60pct`
-3. Inform user context is high and recommend `/clear`
-4. After `/clear`, restore checkpoint to resume
-
 ### Long API Implementation Sessions
 
 For extended API development work:

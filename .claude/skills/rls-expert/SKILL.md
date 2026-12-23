@@ -158,7 +158,7 @@ Invoke this skill when:
 3. **Connection pooling safe** - Use `set_rls_context_from_staff()` RPC (ADR-024), never legacy SET LOCAL loops
 4. **Dealers are excluded** - Dealers have `user_id = NULL` and ZERO application permissions
 5. **No service keys in runtime** - All operations use anon key + user authentication
-6. **Don't rewrite RLS again** - Fix issues incrementally, don't wholesale replace 116 policies
+6. **Don't rewrite RLS again** - Fix issues incrementally, don't wholesale replace existing policies
 
 ## Decision Tree: Which Pattern to Use
 
@@ -501,8 +501,6 @@ Post-SEC-006 audit discovered additional SECURITY DEFINER RPCs without context v
 - `rpc_pause_rating_slip` - Pause rating slip
 - `rpc_resume_rating_slip` - Resume paused rating slip
 - `rpc_close_rating_slip` - Close rating slip with duration
-
-**Status after SEC-006 + SEC-007**: 14/14 SECURITY DEFINER RPCs have Template 5 context validation.
 
 ### Template 5 Context Validation Pattern
 

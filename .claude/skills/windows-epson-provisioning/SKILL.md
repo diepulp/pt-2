@@ -70,7 +70,7 @@ Only needed if you don't already have a `dist\d3lt-print-agent-<ver>.zip`.
    ```
    (`Build-PrintAgent.ps1` runs msbuild on `services/loyalty/printing/agent/native/winspool-print-helper.vcxproj` + esbuild bundle + pinned WinSW + operator scripts.)
 4. **Package** (unsigned for validation): `.\scripts\print-agent\package-agent.ps1 -StageDir .\stage -OutputDir .\dist -PackageVersion 0.93.0 -ProtocolVersion 1`.
-   - Signing note: omit `-SigningCertThumbprint` for validation. A **real** signed package is blocked by **GAP-3** (Authenticode cannot sign a `.zip`) — see `references/docs/GAP-3-SIGNING-MODEL-AMENDMENT.md`.
+   - Signing note: omit `-SigningCertThumbprint` for validation. For a signed package, pass the thumbprint: the script signs `manifest.json` with a detached CMS signature (the GAP-3 fix). Production certification is a separate gate (W-B / E2) and still needs a real certificate — see `references/docs/GAP-3-SIGNING-MODEL-AMENDMENT.md`.
 
 ### Phase 3 — Provision (Gate W-A)
 ```powershell
@@ -135,7 +135,7 @@ Each was a real defect found by running the scripts; full symptoms + fixes are i
 |---|---------|------------------|
 | GAP-1 | Provision aborts at ACL: `IdentityNotMapped` | `-ServiceAccount .\d3lt-print-agent` is a nonexistent local account → use `NT SERVICE\d3lt-print-agent` |
 | GAP-2 | verify-integrity `manifest_missing` | it consumes the **expanded dir**, not the `.zip` → expand before verify |
-| GAP-3 | signature always `signature_invalid`, even with a cert | Authenticode can't sign a `.zip` → `-ValidationMode` for now; real fix = sign the manifest (amendment doc) |
+| GAP-3 | signature always `signature_invalid`, even with a cert | Authenticode can't sign a `.zip` → fixed by signing the manifest instead; rebuild the package with the current `package-agent.ps1`. Unsigned packages still need `-ValidationMode` |
 | GAP-4 | service crashes: `Unexpected token '﻿'` / `not valid JSON` | PS 5.1 `Set-Content -Encoding UTF8` BOM breaks `JSON.parse` → strip leading BOM at readers |
 | GAP-5 | service starts then stops; `PRINT_AGENT_CONFIG ... required` | SCM service doesn't inherit the shell env → inject via WinSW `<env>` element |
 | GAP-6 | health probe fails right after start; ACL `IdentityNotMapped` | bind races `start` → readiness retry; apply ACLs **after** service install (virtual-account SID) |
@@ -150,7 +150,7 @@ Each was a real defect found by running the scripts; full symptoms + fixes are i
 - `references/docs/PRD-093-WINDOWS-CERTIFICATION-DECISION-LEDGER.md` — DEC-WIN-01..04 (the binding decisions; don't re-inflate dropped mechanisms).
 - `references/docs/GATE-E2-CERTIFICATION-CHECKLIST.md` — the real-device certification gate (physical Y/N rows + machine cases).
 - `references/docs/PROVISIONING-EVIDENCE-REPORT-TEMPLATE.md` — the 13-step evidence report shape.
-- `references/docs/GAP-3-SIGNING-MODEL-AMENDMENT.md` — the open signing fix (sign the manifest, not the zip).
+- `references/docs/GAP-3-SIGNING-MODEL-AMENDMENT.md` — the implemented signing model (sign the manifest, not the zip) and its open follow-ups.
 - `references/docs/SUPPLY-CHAIN-ACCEPTANCE-TEMPLATE.md` — where the WinSW pin + signer authority are recorded.
 
 ## Scope discipline
@@ -159,4 +159,4 @@ This path is for **one locally-attached TM-T88V, one loopback agent, one operato
 Anything beyond that (fleet, remote printing, multi-tenant host) is a FIB-H §L amendment — stop and
 escalate, don't expand the threat model. Vocabulary stays `requested|submitted|failed|unknown`; never
 introduce `printed`/`acknowledged`/`device` failure domains, and never add a `window.print()` browser
-fallback (INV-2 / INV-5).
+fallback (INV-2 / INV-5). The PRD-095 iframe print pilot is a separate transport and does not lift this rule.

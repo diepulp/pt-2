@@ -187,7 +187,6 @@ Spec → [GOV-010 + FIB] → [Pre-Screen] → EXECUTION-SPEC → [Validate] → 
 ```
 
 **Design principles:**
-- **Sequential thinking**: Use `mcp__sequential-thinking__sequentialthinking` for EXECUTION-SPEC generation
 - **Skills-only execution**: All workstreams dispatched via Skill tool (see `expert-routing.md`)
 - **Human review is the sole gate**: No automated adversarial step in the pipeline — `y` executes, `n` pauses for manual edit + `/build --resume`.
 - **Preserve on failure**: Keep completed artifacts for manual fix and resume
@@ -613,7 +612,7 @@ After all phases complete:
 
    **Waiver discipline (FIB §F.5).** Gate A is NOT waivable. A Gate B waiver `skip-render-proof` requires BOTH: (1) explicit **human approval at the approval gate** — the orchestrator may not self-waive; and (2) a tracked follow-up `issue_id`, recorded as `render_proof_waiver: {reason, issue_id}` with `gate_b_presence: "waived:{issue_id}"`. **A waiver without an `issue_id` is invalid.** A `blocked:stack_down` verdict is never satisfied by a waiver — fix the stack.
 
-5. Update `docs/MVP-ROADMAP.md` — mark PRD as complete
+5. Update `docs/20-architecture/MVP-ROADMAP.md` — mark PRD as complete
 6. Generate summary of files created, tests passing, gates passed
 7. Display final status via `/mvp-status`
 

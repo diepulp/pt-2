@@ -162,7 +162,7 @@ After ALL workstreams in phase complete:
 
 ```bash
 # Gate validation commands
-schema-validation: npm run db:types
+schema-validation: npm run db:types-local
 type-check: npm run type-check
 lint: npm run lint
 test-pass: npm test -- -t "{feature pattern}"
@@ -279,4 +279,4 @@ Resume after fix: /exec-spec-execute --resume
 
 - Feature pipeline skill: `.claude/skills/feature-pipeline/SKILL.md`
 - Build pipeline (parallel execution pattern): `.claude/skills/build-pipeline/SKILL.md`
-- DoD template: `.claude/skills/feature-pipeline/references/dod-gate-template.md`
+- DoD template: `.claude/skills/build-pipeline/references/dod-gate-template.md`

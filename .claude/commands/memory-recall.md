@@ -34,7 +34,7 @@ from lib.memori.dynamic_recall import DynamicRecall, LearningsDiscovery
 
 # Parse arguments (query is required)
 query = "$ARGUMENTS"
-if not query or query == "$ARGUMENTS":
+if not query:
     print("ERROR: Query is required. Usage: /memory-recall <search terms>")
     sys.exit(1)
 
@@ -114,7 +114,7 @@ if any(term in query_lower for term in ["service", "layer", "architecture"]):
     related_docs.append("docs/20-architecture/SERVICE_LAYER_ARCHITECTURE_DIAGRAM.md")
     related_docs.append("docs/20-architecture/SERVICE_RESPONSIBILITY_MATRIX.md")
 if any(term in query_lower for term in ["pattern", "anti-pattern", "guard"]):
-    related_docs.append("docs/patterns/OVER_ENGINEERING_GUARDRAIL.md")
+    related_docs.append("docs/70-governance/OVER_ENGINEERING_GUARDRAIL.md")
     related_docs.append("memory/anti-patterns.memory.md")
 if any(term in query_lower for term in ["prd", "requirement", "feature"]):
     related_docs.append("docs/10-prd/PRD-STD-001_PRD_STANDARD.md")
